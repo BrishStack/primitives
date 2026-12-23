@@ -1,15 +1,20 @@
 import { effect, memo, signal, untrack } from '@brishstack/js';
 import { createControllable } from '../internal/controllable.js';
 import {
+  calendarSystem,
+  monthLength,
+  sameMonth,
+  shiftMonths,
+  shiftYear,
+  startOfMonth,
+} from '../internal/calendar-system.js';
+import {
   addDays,
-  addMonths,
   type CalendarDate,
   compareDates,
   dayOfWeek,
-  daysInMonth,
   defaultLocale,
   firstDayOfWeek,
-  toDate,
   today,
   toISODate,
   weekendDays,
@@ -20,6 +25,11 @@ export interface CalendarOptions {
   defaultValue?: CalendarDate | null | undefined;
   onValueChange?: ((value: CalendarDate) => void) | undefined;
   locale?: string | undefined;
+  /**
+   * The calendar shown: `'gregory'` (default), one `Intl` knows (`'persian'`, `'islamic-umalqura'`,
+   * `'buddhist'`, …) or `'bangla-bd'`. Dates in and out are Gregorian whichever it is.
+   */
+  calendar?: string | undefined;
   /** 0 is Sunday. By default the locale's. */
   firstDayOfWeek?: number | undefined;
   min?: CalendarDate | undefined;
@@ -48,15 +58,16 @@ export function createCalendar(options: CalendarOptions = {}) {
     const chosen = value();
     if (chosen) setRaw(chosen);
   });
-  const monthKey = memo(() => toISODate({ ...focused(), day: 1 }));
-  const month = () => {
-    const [year, number] = monthKey().split('-').map(Number) as [number, number];
-    return { year, month: number };
+  const system = () => calendarSystem(options.calendar);
+  const monthKey = memo(() => toISODate(startOfMonth(system(), focused())));
+  /** The first day of the month shown, as a Gregorian date. */
+  const month = (): CalendarDate => {
+    const [year, number, day] = monthKey().split('-').map(Number) as [number, number, number];
+    return { year, month: number, day };
   };
   const weekStart = () => options.firstDayOfWeek ?? firstDayOfWeek(locale());
   const column = (date: CalendarDate) => (dayOfWeek(date) - weekStart() + 7) % 7;
-  const format = (date: CalendarDate, style: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale(), { ...style, timeZone: 'UTC', calendar: 'gregory' }).format(toDate(date));
+  const format = (date: CalendarDate, style: Intl.DateTimeFormatOptions) => system().format(date, style, locale());
   const outOfRange = (date: CalendarDate) => compareDates(date, clamp(date)) !== 0;
 
   return {
@@ -64,6 +75,10 @@ export function createCalendar(options: CalendarOptions = {}) {
     focused,
     setFocused,
     month,
+    /** A date's day of the month, in the calendar shown. */
+    day: (date: CalendarDate) => system().day(date),
+    /** Whether a date belongs to the month shown, not to a neighbour that fills out its weeks. */
+    inMonth: (date: CalendarDate) => sameMonth(system(), date, month()),
     locale,
     format,
     outOfRange,
@@ -75,13 +90,13 @@ export function createCalendar(options: CalendarOptions = {}) {
       setValue(date);
       return true;
     },
-    showMonth: (offset: number) => setFocused(addMonths(untrack(focused), offset)),
-    title: () => format({ ...month(), day: 1 }, { month: 'long', year: 'numeric' }),
+    showMonth: (offset: number) => setFocused(shiftMonths(system(), untrack(focused), offset)),
+    title: () => format(month(), { month: 'long', year: 'numeric' }),
     /** The weeks of the month, filled out with days of its neighbours. */
     weeks(): CalendarDate[][] {
-      const first = { ...month(), day: 1 };
+      const first = month();
       const start = addDays(first, -column(first));
-      const rows = Math.ceil((column(first) + daysInMonth(first.year, first.month)) / 7);
+      const rows = Math.ceil((column(first) + monthLength(system(), first)) / 7);
       return Array.from({ length: rows }, (_, week) =>
         Array.from({ length: 7 }, (_, day) => addDays(start, week * 7 + day)),
       );
@@ -103,8 +118,10 @@ export function createCalendar(options: CalendarOptions = {}) {
       if (event.key === 'ArrowUp') return addDays(date, -7);
       if (event.key === 'Home') return addDays(date, -column(date));
       if (event.key === 'End') return addDays(date, 6 - column(date));
-      if (event.key === 'PageDown') return addMonths(date, event.shiftKey ? 12 : 1);
-      if (event.key === 'PageUp') return addMonths(date, event.shiftKey ? -12 : -1);
+      if (event.key === 'PageDown' || event.key === 'PageUp') {
+        const by = event.key === 'PageDown' ? 1 : -1;
+        return event.shiftKey ? shiftYear(system(), date, by) : shiftMonths(system(), date, by);
+      }
       return;
     },
   };

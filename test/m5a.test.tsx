@@ -4,9 +4,9 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { Calendar } from '../src/calendar/index.js';
 import { createDateField, DateField } from '../src/date-field/index.js';
 import { createDatePicker, DatePicker } from '../src/date-picker/index.js';
+import { calendarSystem, shiftMonths } from '../src/internal/calendar-system.js';
 import {
   addDays,
-  addMonths,
   type CalendarDate,
   compareDates,
   dayOfWeek,
@@ -41,8 +41,8 @@ const date = (year: number, month: number, day: number): CalendarDate => ({ year
 test('date arithmetic crosses months, years and leap days', () => {
   expect(addDays(date(2028, 2, 28), 1)).toEqual(date(2028, 2, 29));
   expect(addDays(date(2026, 12, 31), 1)).toEqual(date(2027, 1, 1));
-  expect(addMonths(date(2027, 1, 31), 1)).toEqual(date(2027, 2, 28));
-  expect(addMonths(date(2027, 1, 15), -1)).toEqual(date(2026, 12, 15));
+  expect(shiftMonths(calendarSystem(), date(2027, 1, 31), 1)).toEqual(date(2027, 2, 28));
+  expect(shiftMonths(calendarSystem(), date(2027, 1, 15), -1)).toEqual(date(2026, 12, 15));
   expect(dayOfWeek(date(2026, 12, 23))).toBe(3);
   expect(compareDates(date(2026, 1, 2), date(2026, 1, 1))).toBeGreaterThan(0);
   expect(toISODate(date(99, 3, 4))).toBe('0099-03-04');

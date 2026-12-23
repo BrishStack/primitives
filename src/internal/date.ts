@@ -20,11 +20,6 @@ const fromUTC = (date: Date): CalendarDate => ({
 export const toDate = (d: CalendarDate): Date => utc(d.year, d.month, d.day);
 export const daysInMonth = (year: number, month: number): number => utc(year, month + 1, 0).getUTCDate();
 export const addDays = (d: CalendarDate, days: number): CalendarDate => fromUTC(utc(d.year, d.month, d.day + days));
-/** The same day in another month, or that month's last day if it is shorter. */
-export function addMonths(d: CalendarDate, months: number): CalendarDate {
-  const first = fromUTC(utc(d.year, d.month + months, 1));
-  return { ...first, day: Math.min(d.day, daysInMonth(first.year, first.month)) };
-}
 /** 0 is Sunday. */
 export const dayOfWeek = (d: CalendarDate): number => toDate(d).getUTCDay();
 export const compareDates = (a: CalendarDate, b: CalendarDate): number => toDate(a).getTime() - toDate(b).getTime();

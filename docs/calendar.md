@@ -11,7 +11,22 @@ A month to pick a day from.
 </Calendar.Root>
 ```
 
-A date is `{ year, month, day }` on the Gregorian calendar, with no time and no time zone; `toISODate()`, `parseDate()` and `today()` help. Names, digits, the first day of the week and weekends follow `locale`. Firefox has no week data, so pass `firstDayOfWeek` (0 is Sunday) for regions where the built-in exceptions do not cover you. Other calendar systems, including the Bangla calendar, are not supported yet.
+A date is `{ year, month, day }` on the Gregorian calendar, with no time and no time zone; `toISODate()`, `parseDate()` and `today()` help. Names, digits, the first day of the week and weekends follow `locale`. Firefox has no week data, so pass `firstDayOfWeek` (0 is Sunday) for regions where the built-in exceptions do not cover you.
+
+## Other calendars
+
+```tsx
+<Calendar.Root calendar="bangla-bd" locale="bn-BD-u-nu-beng">
+<Calendar.Root calendar="persian" locale="fa-IR">
+```
+
+`calendar` is `'gregory'` (default), a calendar `Intl` knows (`'persian'`, `'islamic-umalqura'`, `'hebrew'`, `'buddhist'`, …) or `'bangla-bd'`, Bangladesh's calendar as revised in 2019. It is separate from `locale`, which sets the language: `th-TH` shows Gregorian years until you also pass `calendar="buddhist"`. Only what is shown changes. `value`, `min`, `max` and `isDateUnavailable` stay Gregorian. A calendar the browser does not have falls back to Gregorian, with a warning in development.
+
+Bangla month names are in Bangla in every locale. Digits are the locale's, and Safari writes `bn-BD` numbers in Latin digits, so add `-u-nu-beng` to the locale for Bangla ones. The West Bengal calendar, which differs, is not included.
+
+`DatePicker.Root` takes `calendar` too, for its popup. `DateField` and `DatePicker.Field` are typed in Gregorian only.
+
+## Keys
 
 | Key | Moves |
 | --- | --- |
