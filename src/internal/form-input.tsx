@@ -6,6 +6,8 @@ export interface FormInputProps {
   checked: boolean;
   required?: boolean | undefined;
   disabled?: boolean | undefined;
+  /** Default `'checkbox'`. */
+  type?: 'checkbox' | 'radio' | undefined;
 }
 
 const HIDDEN = 'position:absolute;width:1px;height:1px;margin:-1px;opacity:0;pointer-events:none;overflow:hidden;';
@@ -18,7 +20,7 @@ export function FormInput(props: FormInputProps): Renderable {
   return (
     // biome-ignore lint/a11y/noAriaHiddenOnFocusable: out of the tab order; the visible button is the control.
     <input
-      type="checkbox"
+      type={props.type ?? 'checkbox'}
       name={props.name}
       value={props.value ?? 'on'}
       prop:checked={props.checked}

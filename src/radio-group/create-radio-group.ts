@@ -1,0 +1,80 @@
+import { signal, untrack } from '@brishstack/js';
+import { createControllable } from '../internal/controllable.js';
+import { COLLECTION, ITEM, onRovingKey } from '../internal/roving.js';
+
+export interface RadioGroupOptions {
+  value?: (() => string | undefined) | undefined;
+  defaultValue?: string | undefined;
+  onValueChange?: ((value: string) => void) | undefined;
+  disabled?: boolean | undefined;
+  required?: boolean | undefined;
+  orientation?: 'horizontal' | 'vertical' | undefined;
+  loop?: boolean | undefined;
+}
+
+export type RadioGroupApi = ReturnType<typeof createRadioGroup>;
+
+/** One choice of several. The arrows move and choose, as with native radios. */
+export function createRadioGroup(options: RadioGroupOptions = {}) {
+  const [value, setValue] = createControllable<string | undefined>({
+    value: () => options.value?.(),
+    defaultValue: options.defaultValue,
+    onChange: (next) => next !== undefined && options.onValueChange?.(next),
+  });
+  const [registered, setRegistered] = signal<string[]>([]);
+  const stop = () => value() ?? registered()[0];
+  return {
+    value,
+    select: (next: string) => setValue(next),
+    register(item: string) {
+      setRegistered((all) => [...all, item]);
+      return () => setRegistered((all) => all.filter((v) => v !== item));
+    },
+    getRootProps() {
+      return {
+        role: 'radiogroup' as const,
+        [COLLECTION]: '',
+        get 'aria-orientation'() {
+          return options.orientation;
+        },
+        get 'aria-required'() {
+          return options.required ? ('true' as const) : undefined;
+        },
+      };
+    },
+    getItemProps(item: string, disabled?: () => boolean) {
+      const off = () => (disabled?.() || options.disabled) ?? false;
+      const data = {
+        get 'data-state'() {
+          return value() === item ? 'checked' : 'unchecked';
+        },
+        get 'data-disabled'() {
+          return off() ? '' : undefined;
+        },
+      };
+      return Object.defineProperties(
+        {
+          role: 'radio' as const,
+          [ITEM]: '',
+          get 'aria-checked'() {
+            return value() === item ? ('true' as const) : ('false' as const);
+          },
+          get disabled() {
+            return off();
+          },
+          get tabindex() {
+            return stop() === item ? 0 : -1;
+          },
+          onClick: () => setValue(item),
+          onKeyDown: (event: KeyboardEvent) => {
+            // Enter does nothing, as in a native radio group; arrows move and choose.
+            if (event.key === 'Enter') event.preventDefault();
+            const next = onRovingKey(event, { orientation: 'both', loop: options.loop });
+            if (next) untrack(() => next.click());
+          },
+        },
+        Object.getOwnPropertyDescriptors(data),
+      );
+    },
+  };
+}
