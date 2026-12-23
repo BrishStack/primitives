@@ -73,7 +73,7 @@ test('Pagination marks the current page and disables the ends', () => {
   ));
   const buttons = () => all('button');
   expect($('nav').getAttribute('aria-label')).toBe('Results');
-  expect((buttons()[0] as HTMLButtonElement).disabled).toBe(true);
+  expect((buttons()[0] as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
   expect(buttons()[1]?.getAttribute('aria-current')).toBe('page');
   buttons()[4]?.click();
   expect(onPageChange).toHaveBeenLastCalledWith(2);

@@ -51,3 +51,10 @@ import { Tooltip } from '@brishstack/primitives/tooltip';
 | --- | --- |
 | Trigger | `aria-describedby` (while open), `data-state` |
 | Content | `role="tooltip"`, `id`, `data-state`, `data-placement`, and its position as inline style |
+
+## Keys
+
+| Key | Does |
+| --- | --- |
+| Tab to the trigger | shows it |
+| Escape | hides it |

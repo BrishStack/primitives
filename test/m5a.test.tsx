@@ -113,8 +113,8 @@ test('choosing a day reports it; days out of range or unavailable do not', () =>
   }
   expect(onValueChange).toHaveBeenCalledTimes(1);
   // Nothing to show on either side of a range inside one month.
-  expect(($('button[aria-label="Next month"]') as HTMLButtonElement).disabled).toBe(true);
-  expect(($('button[aria-label="Previous month"]') as HTMLButtonElement).disabled).toBe(true);
+  expect(($('button[aria-label="Next month"]') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
+  expect(($('button[aria-label="Previous month"]') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
 });
 
 const segment = (name: string) => $(`[data-segment="${name}"]`) as HTMLInputElement;

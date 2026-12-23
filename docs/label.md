@@ -8,3 +8,7 @@ A `label` whose text is not selected by a double click.
 ```
 
 It also labels a `Switch` or `Checkbox` given the matching `id`, and clicking it toggles them.
+
+## Keys
+
+None: it takes no focus.

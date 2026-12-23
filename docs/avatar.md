@@ -10,3 +10,7 @@ A picture of someone, with a fallback for when it is missing.
 ```
 
 The image is hidden until it has loaded; if it fails, the fallback stays. Give the fallback `aria-label` if its text does not name the person.
+
+## Keys
+
+None: it takes no focus.

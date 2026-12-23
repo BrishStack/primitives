@@ -24,7 +24,7 @@
   "select": 4800,
   "combobox": 4500,
   "dropdown-menu": 5600,
-  "context-menu": 5600,
+  "context-menu": 6500,
   "menubar": 6300,
   "avatar": 1000,
   "aspect-ratio": 600,

@@ -45,6 +45,9 @@ export function createPosition(options: PositionOptions): PositionApi {
     const anchor = options.anchor();
     const floating = options.floating();
     if (!options.open() || !anchor || !floating) return;
+    // Read here, so that changing one of them places the box again.
+    options.placement?.();
+    void [options.offset, options.flip, options.shift];
 
     const update = () =>
       untrack(() => {

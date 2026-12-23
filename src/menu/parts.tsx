@@ -1,3 +1,4 @@
+import { headingFor } from '../internal/safe-polygon.js';
 import {
   createContext,
   effect,
@@ -157,6 +158,19 @@ export function MenuContent(props: PartProps<'div'>): Renderable {
   );
 }
 
+type Grace = { from: { x: number; y: number }; box: DOMRect; until: number };
+/** A menu whose pointer is on its way into one of its submenus. */
+const graces = new WeakMap<object, Grace>();
+
+/** True while the pointer moves towards the open submenu, so that what it crosses is left alone. */
+function crossing(menu: object, event: PointerEvent): boolean {
+  const grace = graces.get(menu);
+  if (grace && Date.now() < grace.until && headingFor({ x: event.clientX, y: event.clientY }, grace.from, grace.box))
+    return true;
+  graces.delete(menu);
+  return false;
+}
+
 type ItemProps = PartProps<'div'> & {
   disabled?: boolean | undefined;
   /** Chosen, by click or keyboard. `event.preventDefault()` keeps the menu open. */
@@ -186,7 +200,8 @@ function BaseItem(props: ItemProps & { role: string; checked?: boolean | undefin
       onPointerMove={composeHandlers(
         own.onPointerMove as ((event: PointerEvent) => void) | undefined,
         (event: PointerEvent) => {
-          if (event.pointerType === 'mouse' && !own.disabled) (event.currentTarget as HTMLElement).focus();
+          if (event.pointerType !== 'mouse' || own.disabled || crossing(menu, event)) return;
+          (event.currentTarget as HTMLElement).focus();
         },
       )}
       // Reaching another item closes an open submenu.
@@ -274,7 +289,9 @@ export function MenuSub(props: { children?: Renderable }): Renderable {
 
 export function MenuSubTrigger(props: PartProps<'div'> & { disabled?: boolean | undefined }): Renderable {
   const sub = useMenu();
-  const [own, rest] = splitProps(props, ['disabled', 'onClick', 'onPointerMove', 'ref']);
+  const [own, rest] = splitProps(props, ['disabled', 'onClick', 'onPointerMove', 'onPointerLeave', 'ref']);
+  // Where the pointer last was on the trigger: `pointerleave` already reports a point outside it.
+  let last: { x: number; y: number } | undefined;
   const openNow = (focus: FocusOnOpen) => {
     if (!own.disabled) sub.setOpen(true, focus);
   };
@@ -293,9 +310,22 @@ export function MenuSubTrigger(props: PartProps<'div'> & { disabled?: boolean | 
       onPointerMove={composeHandlers(
         own.onPointerMove as ((event: PointerEvent) => void) | undefined,
         (event: PointerEvent) => {
-          if (event.pointerType !== 'mouse' || own.disabled) return;
+          last = { x: event.clientX, y: event.clientY };
+          if (event.pointerType !== 'mouse' || own.disabled || (sub.parent && crossing(sub.parent, event))) return;
           (event.currentTarget as HTMLElement).focus();
           if (!untrack(sub.open)) openNow('menu');
+        },
+      )}
+      onPointerLeave={composeHandlers(
+        own.onPointerLeave as ((event: PointerEvent) => void) | undefined,
+        (event: PointerEvent) => {
+          const content = untrack(sub.content);
+          if (event.pointerType !== 'mouse' || !sub.parent || !content || !last || !untrack(sub.open)) return;
+          graces.set(sub.parent, {
+            from: last,
+            box: content.getBoundingClientRect(),
+            until: Date.now() + 300,
+          });
         },
       )}
       onClick={composeHandlers(own.onClick as ((event: Event) => void) | undefined, () => openNow('first'))}

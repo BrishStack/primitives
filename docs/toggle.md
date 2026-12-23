@@ -9,3 +9,9 @@ A button that stays pressed until pressed again.
 ```
 
 `aria-pressed`, `data-state` (`on`, `off`). Options: `pressed`, `defaultPressed`, `onPressedChange`, `disabled`. Keyboard: Space and Enter.
+
+## Keys
+
+| Key | Does |
+| --- | --- |
+| Enter, Space | presses or releases |

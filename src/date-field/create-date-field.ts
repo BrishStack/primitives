@@ -1,4 +1,4 @@
-import { effect, signal, untrack } from '@brishstack/js';
+import { effect, memo, signal, untrack } from '@brishstack/js';
 import { calendarSystem, monthLength, monthsOfYear } from '../internal/calendar-system.js';
 import { createControllable } from '../internal/controllable.js';
 import { addDays, type CalendarDate, defaultLocale, toDate, today, toISODate } from '../internal/date.js';
@@ -23,26 +23,26 @@ const whole = (d: Draft): d is CalendarDate => d.year !== undefined && d.month !
 
 /** A date being typed part by part: the parts in the locale's order, and the whole once it is one. */
 export function createDateField(options: DateFieldOptions = {}) {
-  const locale = options.locale ?? defaultLocale();
+  const locale = () => options.locale ?? defaultLocale();
   const [value, setValue] = createControllable<CalendarDate | null>({
     value: () => options.value?.(),
     defaultValue: options.defaultValue ?? null,
     onChange: (next) => options.onValueChange?.(next),
   });
   // A Japanese year means nothing without its era, so those are typed as Gregorian years.
-  const system = calendarSystem(options.calendar === 'japanese' ? 'gregory' : options.calendar);
-  const thisYear = system.year(today());
+  const system = () => calendarSystem(options.calendar === 'japanese' ? 'gregory' : options.calendar);
+  const thisYear = () => system().year(today());
   // The draft holds the calendar's own numbers: its year, the month's place in it, and the day.
   const toDraft = (date: CalendarDate): Draft => {
-    const year = system.year(date);
-    const months = monthsOfYear(system, year) ?? [];
+    const year = system().year(date);
+    const months = monthsOfYear(system(), year) ?? [];
     const month = months.findIndex((first) => toISODate(first) > toISODate(date));
-    return { year, month: month < 0 ? months.length : month, day: system.day(date) };
+    return { year, month: month < 0 ? months.length : month, day: system().day(date) };
   };
   const toValue = (d: Draft): CalendarDate | null => {
     if (!whole(d)) return null;
-    const first = monthsOfYear(system, d.year)?.[d.month - 1];
-    return first && d.day <= monthLength(system, first) ? addDays(first, d.day - 1) : null;
+    const first = monthsOfYear(system(), d.year)?.[d.month - 1];
+    return first && d.day <= monthLength(system(), first) ? addDays(first, d.day - 1) : null;
   };
   const initial = untrack(value);
   const [draft, setDraft] = signal<Draft>(initial ? toDraft(initial) : {});
@@ -54,8 +54,14 @@ export function createDateField(options: DateFieldOptions = {}) {
       if (date && !options.isInvalid?.(date)) setDraft({});
     }
   };
+  let shown = untrack(system);
   effect(() => {
     value();
+    // Numbers typed in one calendar mean nothing in another.
+    if (system() !== shown) {
+      shown = system();
+      setDraft({});
+    }
     sync();
   });
   const commit = () => {
@@ -68,9 +74,9 @@ export function createDateField(options: DateFieldOptions = {}) {
   };
   // Until the year or month is typed, allow what any of the coming years could hold.
   const monthsIn = (year: number | undefined) =>
-    (year === undefined ? undefined : monthsOfYear(system, year)) ?? monthsOfYear(system, thisYear)!;
+    (year === undefined ? undefined : monthsOfYear(system(), year)) ?? monthsOfYear(system(), thisYear())!;
   const near = (year: number | undefined) =>
-    year !== undefined && monthsOfYear(system, year) ? [year] : [0, 1, 2, 3, 4, 5, 6, 7].map((n) => thisYear + n);
+    year !== undefined && monthsOfYear(system(), year) ? [year] : [0, 1, 2, 3, 4, 5, 6, 7].map((n) => thisYear() + n);
   const maxMonth = (d: Draft) =>
     Math.max(
       ...near(d.year)
@@ -81,7 +87,7 @@ export function createDateField(options: DateFieldOptions = {}) {
     const lengths = near(d.year).flatMap((year) => {
       const months = monthsIn(year);
       const asked = d.month === undefined ? months : months.slice(d.month - 1, d.month);
-      return asked.map((first) => monthLength(system, first));
+      return asked.map((first) => monthLength(system(), first));
     });
     return lengths.length ? Math.max(...lengths) : 31;
   };
@@ -93,16 +99,17 @@ export function createDateField(options: DateFieldOptions = {}) {
     setDraft(next);
     if (!partial) commit();
   };
-  const lastYear = system.year({ year: 9999, month: 1, day: 1 });
   const segments: Record<string, Segment> = {
     year: {
       type: 'year',
       min: 1,
       // The largest year these calendars reach from the last Gregorian one.
-      max: () => lastYear,
+      max: () => system().year({ year: 9999, month: 1, day: 1 }),
       digits: 4,
       page: 5,
-      start: thisYear,
+      get start() {
+        return thisYear();
+      },
       value: () => draft().year,
       set: set('year'),
     },
@@ -116,7 +123,7 @@ export function createDateField(options: DateFieldOptions = {}) {
       set: set('month'),
       text: (month) => {
         const first = monthsIn(draft().year)[month - 1];
-        return first ? system.format(first, { month: 'long' }, locale) : String(month);
+        return first ? system().format(first, { month: 'long' }, locale()) : String(month);
       },
     },
     day: {
@@ -129,24 +136,36 @@ export function createDateField(options: DateFieldOptions = {}) {
       set: set('day'),
     },
   };
-  const items = new Intl.DateTimeFormat(locale, {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    timeZone: 'UTC',
-    calendar: system.order,
-  })
-    .formatToParts(toDate({ year: 2000, month: 1, day: 2 }))
-    .map(
-      (part) =>
-        segments[(part.type as string) === 'relatedYear' ? 'year' : part.type] ??
-        (part.type === 'era' ? '' : part.value),
-    )
-    // The era's own space goes with it.
-    .filter((item, index, all) => item !== '' && !(typeof item === 'string' && !item.trim() && !all[index + 1]));
+  const items = memo(() =>
+    new Intl.DateTimeFormat(locale(), {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      timeZone: 'UTC',
+      calendar: system().order,
+    })
+      .formatToParts(toDate({ year: 2000, month: 1, day: 2 }))
+      .map(
+        (part) =>
+          segments[(part.type as string) === 'relatedYear' ? 'year' : part.type] ??
+          (part.type === 'era' ? '' : part.value),
+      )
+      // The era's own space goes with it.
+      .filter((item, index, all) => item !== '' && !(typeof item === 'string' && !item.trim() && !all[index + 1])),
+  );
   const invalid = () => {
     const date = toValue(draft());
     return date !== null && Boolean(options.isInvalid?.(date));
   };
-  return { locale, value, items, commit, invalid };
+  return {
+    get locale() {
+      return locale();
+    },
+    value,
+    get items() {
+      return items();
+    },
+    commit,
+    invalid,
+  };
 }

@@ -92,7 +92,9 @@ export function createTooltip(options: TooltipOptions = {}) {
     floating: contentEl,
     open,
     placement: () => options.placement ?? 'top',
-    offset: options.offset,
+    get offset() {
+      return options.offset;
+    },
     dir: () => {
       if (options.dir) return options.dir;
       const anchor = triggerEl();

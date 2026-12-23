@@ -9,3 +9,7 @@ How far a task is.
 ```
 
 `value={undefined}` means unknown. Both parts carry `data-state` (`indeterminate`, `loading`, `complete`), `data-value`, `data-max`; `Root` has `role="progressbar"` and the `aria-value*` attributes. `getValueLabel(value, max)` words what is read. Give `Root` a name.
+
+## Keys
+
+None: it takes no focus.

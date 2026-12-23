@@ -247,7 +247,13 @@ function Item(props: PartProps<'div'> & { value: string; disabled?: boolean | un
   const [own, rest] = splitProps(props, ['value', 'disabled', 'onClick', 'ref']);
   let element: HTMLElement | undefined;
   onMount(() => {
-    if (element) select.setLabel(own.value, (element.textContent ?? '').trim());
+    const node = element;
+    if (!node) return;
+    const read = () => select.setLabel(own.value, (node.textContent ?? '').trim());
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(node, { childList: true, characterData: true, subtree: true });
+    return () => observer.disconnect();
   });
   return (
     <Polymorphic

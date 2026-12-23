@@ -194,10 +194,10 @@ test('a carousel moves with its buttons and stops or loops at the ends', () => {
   const slides = () => all('[role="group"]');
   expect($('[role="region"]').getAttribute('aria-label')).toBe('Photos');
   expect(slides().map((s) => s.getAttribute('aria-label'))).toEqual(['1 / 2', '2 / 2']);
-  expect(previous.disabled).toBe(true);
+  expect(previous.getAttribute('aria-disabled')).toBe('true');
   next.click();
   expect(onIndexChange).toHaveBeenLastCalledWith(1);
-  expect(next.disabled).toBe(true);
+  expect(next.getAttribute('aria-disabled')).toBe('true');
   expect(slides()[1]?.getAttribute('data-state')).toBe('active');
   previous.click();
   expect(onIndexChange).toHaveBeenLastCalledWith(0);

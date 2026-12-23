@@ -10,3 +10,9 @@ An on/off setting that takes effect at once.
 ```
 
 `role="switch"`, `aria-checked`, `data-state` (`checked`, `unchecked`). With `name` it adds a hidden native checkbox, so it submits with a form. Keyboard: Space and Enter. A form reset puts it back to `defaultChecked`.
+
+## Keys
+
+| Key | Does |
+| --- | --- |
+| Enter, Space | turns it on or off |

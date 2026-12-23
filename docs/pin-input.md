@@ -12,3 +12,13 @@ Boxes for a one-time code.
 ```
 
 Typing moves on, pasting fills from the start, Backspace walks back, and the first box takes one-time-code autofill. `type="alphanumeric"` allows letters; `mask` hides what is typed. Digits of any script are accepted as typed.
+
+## Keys
+
+| Key | Does |
+| --- | --- |
+| a character | fills the box and moves on |
+| Backspace | empties the box, or else the one before |
+| Left, Right | previous or next box |
+
+Left and Right swap in right-to-left.

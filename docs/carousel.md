@@ -13,3 +13,12 @@ Slides shown one at a time.
 ```
 
 It scrolls with the browser's own swiping and snapping, and respects reduced motion. It does not play on its own. `loop` joins the ends for the buttons. Slides are named "1 / 3"; `aria-label` overrides.
+
+## Keys
+
+| Key | Does |
+| --- | --- |
+| Enter, Space on Previous or Next | moves one slide |
+| arrows on the focused viewport | scrolls, as the browser does |
+
+A previous or next button with nowhere to go is marked `aria-disabled` and `data-disabled` rather than `disabled`, so it keeps the focus. Style it with `[data-disabled]`.

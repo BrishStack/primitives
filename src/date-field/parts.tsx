@@ -1,4 +1,5 @@
-import { type Renderable, splitProps } from '@brishstack/js';
+import { useLocale } from '../internal/locale.js';
+import { type Renderable, splitProps, untrack } from '@brishstack/js';
 import { type CalendarDate, toISODate } from '../internal/date.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { Segments } from '../internal/segments.js';
@@ -34,12 +35,17 @@ function Root(props: DateFieldRootProps): Renderable {
     'labels',
     'isInvalid',
   ]);
+  const locale = useLocale(() => own.locale);
   const field = createDateField({
     value: () => own.value,
     defaultValue: own.defaultValue,
     onValueChange: (next) => own.onValueChange?.(next),
-    locale: own.locale,
-    calendar: own.calendar,
+    get locale() {
+      return locale();
+    },
+    get calendar() {
+      return own.calendar;
+    },
     isInvalid: (date) => Boolean(own.isInvalid?.(date)),
   });
   return (
@@ -50,14 +56,17 @@ function Root(props: DateFieldRootProps): Renderable {
       data-invalid={field.invalid() ? '' : undefined}
       {...rest}
     >
-      <Segments
-        locale={field.locale}
-        items={field.items}
-        labels={own.labels}
-        disabled={own.disabled}
-        commit={field.commit}
-        invalid={field.invalid()}
-      />
+      {/* Made again when the locale or calendar changes the parts. */}
+      {[field.items].map((items) => (
+        <Segments
+          locale={untrack(() => field.locale)}
+          items={items}
+          labels={own.labels}
+          disabled={own.disabled}
+          commit={field.commit}
+          invalid={field.invalid()}
+        />
+      ))}
       {own.name !== undefined && (
         <input
           type="hidden"

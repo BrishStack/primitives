@@ -30,7 +30,9 @@ export function VirtualList(props: VirtualListProps): Renderable {
     get itemSize() {
       return own.itemSize;
     },
-    overscan: own.overscan,
+    get overscan() {
+      return own.overscan;
+    },
   });
   const range = memo(() => list.range().join(':'));
   const indexes = () => {

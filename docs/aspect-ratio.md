@@ -9,3 +9,7 @@ A box that keeps its proportions.
 ```
 
 It sets the CSS `aspect-ratio` property; the width comes from your layout.
+
+## Keys
+
+None: it takes no focus.

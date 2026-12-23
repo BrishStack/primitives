@@ -1,4 +1,4 @@
-import { effect, signal, untrack } from '@brishstack/js';
+import { effect, memo, signal, untrack } from '@brishstack/js';
 import { createControllable } from '../internal/controllable.js';
 import { defaultLocale } from '../internal/date.js';
 import type { Segment } from '../internal/segments.js';
@@ -28,32 +28,58 @@ export const timeText = (t: TimeValue | null) => (t ? `${two(t.hour)}:${two(t.mi
 
 /** A time being typed part by part. */
 export function createTimeField(options: TimeFieldOptions = {}) {
-  const locale = options.locale ?? defaultLocale();
-  const format = new Intl.DateTimeFormat(locale, {
-    hour: '2-digit',
-    minute: '2-digit',
-    ...(options.showSeconds ? { second: '2-digit' } : {}),
-    ...(options.hourCycle ? { hourCycle: options.hourCycle === 12 ? 'h12' : 'h23' } : {}),
-    timeZone: 'UTC',
-  });
-  const at = (hour: number) => format.formatToParts(new Date(Date.UTC(2000, 0, 1, hour, 5, 9)));
-  const half = at(9).some((part) => part.type === 'dayPeriod');
-  const periods = [9, 21].map(
-    (hour, i) => at(hour).find((part) => part.type === 'dayPeriod')?.value ?? ['AM', 'PM'][i]!,
-  );
+  const locale = () => options.locale ?? defaultLocale();
+  // The parts, and whether the clock has two halves: both follow the locale and the options.
+  const shape = memo(() => {
+    const format = new Intl.DateTimeFormat(locale(), {
+      hour: '2-digit',
+      minute: '2-digit',
+      ...(options.showSeconds ? { second: '2-digit' } : {}),
+      ...(options.hourCycle ? { hourCycle: options.hourCycle === 12 ? 'h12' : 'h23' } : {}),
+      timeZone: 'UTC',
+    });
+    const at = (hour: number) => format.formatToParts(new Date(Date.UTC(2000, 0, 1, hour, 5, 9)));
+    const half = at(9).some((part) => part.type === 'dayPeriod');
+    const periods = [9, 21].map(
+      (hour, i) => at(hour).find((part) => part.type === 'dayPeriod')?.value ?? ['AM', 'PM'][i]!,
+    );
 
+    const segment = (type: keyof Draft, min: number, max: number, page: number, words?: string[]): Segment => ({
+      type,
+      min,
+      max: () => max,
+      digits: 2,
+      page,
+      words,
+      value: () => draft()[type],
+      set(number, partial) {
+        const next: Draft = { ...untrack(draft), [type]: number };
+        if (number === undefined) delete next[type];
+        setDraft(next);
+        if (!partial) commit();
+      },
+      ...(words ? { text: (i: number) => words[i] as string } : {}),
+    });
+    const segments: Record<string, Segment> = {
+      hour: half ? segment('hour', 1, 12, 3) : segment('hour', 0, 23, 6),
+      minute: segment('minute', 0, 59, 15),
+      second: segment('second', 0, 59, 15),
+      dayPeriod: segment('dayPeriod', 0, 1, 1, periods),
+    };
+    return { half, items: at(9).map((part) => segments[part.type] ?? part.value) };
+  });
   const [value, setValue] = createControllable<TimeValue | null>({
     value: () => options.value?.(),
     defaultValue: options.defaultValue ?? null,
     onChange: (next) => options.onValueChange?.(next),
   });
   const split = (t: TimeValue): Draft =>
-    half ? { ...t, hour: t.hour % 12 || 12, dayPeriod: t.hour < 12 ? 0 : 1 } : { ...t };
+    shape().half ? { ...t, hour: t.hour % 12 || 12, dayPeriod: t.hour < 12 ? 0 : 1 } : { ...t };
   const join = (d: Draft): TimeValue | null => {
     const second = options.showSeconds ? d.second : (d.second ?? 0);
     if (d.hour === undefined || d.minute === undefined || second === undefined) return null;
-    if (half && d.dayPeriod === undefined) return null;
-    const hour = half ? (d.hour % 12) + (d.dayPeriod as number) * 12 : d.hour;
+    if (shape().half && d.dayPeriod === undefined) return null;
+    const hour = shape().half ? (d.hour % 12) + (d.dayPeriod as number) * 12 : d.hour;
     return { hour, minute: d.minute, second };
   };
   const initial = untrack(value);
@@ -65,6 +91,7 @@ export function createTimeField(options: TimeFieldOptions = {}) {
   };
   effect(() => {
     value();
+    shape();
     sync();
   });
   const commit = () => {
@@ -73,28 +100,14 @@ export function createTimeField(options: TimeFieldOptions = {}) {
     setValue(next);
     sync();
   };
-  const segment = (type: keyof Draft, min: number, max: number, page: number, words?: string[]): Segment => ({
-    type,
-    min,
-    max: () => max,
-    digits: 2,
-    page,
-    words,
-    value: () => draft()[type],
-    set(number, partial) {
-      const next: Draft = { ...untrack(draft), [type]: number };
-      if (number === undefined) delete next[type];
-      setDraft(next);
-      if (!partial) commit();
+  return {
+    get locale() {
+      return locale();
     },
-    ...(words ? { text: (i: number) => words[i] as string } : {}),
-  });
-  const segments: Record<string, Segment> = {
-    hour: half ? segment('hour', 1, 12, 3) : segment('hour', 0, 23, 6),
-    minute: segment('minute', 0, 59, 15),
-    second: segment('second', 0, 59, 15),
-    dayPeriod: segment('dayPeriod', 0, 1, 1, periods),
+    value,
+    get items() {
+      return shape().items;
+    },
+    commit,
   };
-  const items = at(9).map((part) => segments[part.type] ?? part.value);
-  return { locale, value, items, commit };
 }

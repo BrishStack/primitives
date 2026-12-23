@@ -16,3 +16,11 @@ Site navigation with panels of links.
 ```
 
 These are disclosure buttons and links, not an application menu: Tab moves between them, Enter or Space opens a panel, Escape closes it. A mouse opens a panel by hovering. `createNavigationMenu()` holds which panel is open.
+
+## Keys
+
+| Key | Does |
+| --- | --- |
+| Tab | moves between buttons and links |
+| Enter, Space | opens or closes a panel |
+| Escape | closes the panel |

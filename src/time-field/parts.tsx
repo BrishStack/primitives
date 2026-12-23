@@ -1,4 +1,5 @@
-import { type Renderable, splitProps } from '@brishstack/js';
+import { useLocale } from '../internal/locale.js';
+import { type Renderable, splitProps, untrack } from '@brishstack/js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { Segments } from '../internal/segments.js';
 import { createTimeField, type TimeValue, timeText } from './create-time-field.js';
@@ -30,23 +31,33 @@ function Root(props: TimeFieldRootProps): Renderable {
     'name',
     'labels',
   ]);
+  const locale = useLocale(() => own.locale);
   const field = createTimeField({
     value: () => own.value,
     defaultValue: own.defaultValue,
     onValueChange: (next) => own.onValueChange?.(next),
-    locale: own.locale,
-    hourCycle: own.hourCycle,
-    showSeconds: own.showSeconds,
+    get locale() {
+      return locale();
+    },
+    get hourCycle() {
+      return own.hourCycle;
+    },
+    get showSeconds() {
+      return own.showSeconds;
+    },
   });
   return (
     <Polymorphic tag="div" role="group" data-disabled={own.disabled ? '' : undefined} {...rest}>
-      <Segments
-        locale={field.locale}
-        items={field.items}
-        labels={own.labels}
-        disabled={own.disabled}
-        commit={field.commit}
-      />
+      {/* Made again when the locale or options change the parts. */}
+      {[field.items].map((items) => (
+        <Segments
+          locale={untrack(() => field.locale)}
+          items={items}
+          labels={own.labels}
+          disabled={own.disabled}
+          commit={field.commit}
+        />
+      ))}
       {own.name !== undefined && (
         <input type="hidden" name={own.name} prop:value={timeText(field.value())} disabled={own.disabled} />
       )}

@@ -54,7 +54,7 @@ Under construction, and **not released**. All five milestones are done: the shar
 | VirtualList | `@brishstack/primitives/virtual-list` | [docs/virtual-list.md](docs/virtual-list.md) |
 | Carousel | `@brishstack/primitives/carousel` | [docs/carousel.md](docs/carousel.md) |
 
-Public utilities: `FocusScope` (`/focus-scope`), `Presence` (`/presence`), `Portal` (`/portal`), and [`DirectionProvider`](docs/direction.md) (`/direction`). `/internal` holds the shared building blocks and is **not** public API.
+Public utilities: [`FocusScope`](docs/focus-scope.md) (`/focus-scope`), [`Presence`](docs/presence.md) (`/presence`), [`Portal`](docs/portal.md) (`/portal`), and [`DirectionProvider`](docs/direction.md) (`/direction`). `/internal` holds the shared building blocks and is **not** public API.
 
 ## Install
 

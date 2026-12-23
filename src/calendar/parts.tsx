@@ -1,3 +1,4 @@
+import { useLocale } from '../internal/locale.js';
 import { createContext, For, onMount, type Renderable, splitProps, untrack, useContext } from '@brishstack/js';
 import { addDays, type CalendarDate, compareDates, today, toISODate } from '../internal/date.js';
 import { rtlOf } from '../internal/direction.js';
@@ -39,6 +40,7 @@ function Root(props: CalendarRootProps): Renderable {
     'children',
     'ref',
   ]);
+  const locale = useLocale(() => own.locale);
   const calendar = createCalendar({
     value: () => own.value,
     defaultValue: own.defaultValue,
@@ -48,7 +50,7 @@ function Root(props: CalendarRootProps): Renderable {
       return own.calendar;
     },
     get locale() {
-      return own.locale;
+      return locale();
     },
     get firstDayOfWeek() {
       return own.firstDayOfWeek;
@@ -105,9 +107,14 @@ function Step(props: PartProps<'button'> & { by: 1 | -1 }): Renderable {
     <Polymorphic
       tag="button"
       type="button"
-      disabled={off()}
+      // Not `disabled`, which would drop the focus of the person who just pressed it.
+      aria-disabled={off() ? 'true' : undefined}
+      data-disabled={off() ? '' : undefined}
       {...rest}
-      onClick={composeHandlers(own.onClick as ((event: Event) => void) | undefined, () => calendar.showMonth(own.by))}
+      onClick={composeHandlers(
+        own.onClick as ((event: Event) => void) | undefined,
+        () => !off() && calendar.showMonth(own.by),
+      )}
     />
   );
 }

@@ -16,3 +16,11 @@ Short values typed one after another.
 ```
 
 Enter or `delimiter` (`,`) adds a tag, Backspace in the empty field removes the last, pasted text is split, and a tag is not added twice. When the list is at `max`, what you typed stays in the field. Give `labels.remove` so each remove button has a name.
+
+## Keys
+
+| Key | Does |
+| --- | --- |
+| Enter, or the delimiter | adds the tag |
+| Backspace in the empty field | removes the last tag |
+| Enter, Space on a remove button | removes that tag |

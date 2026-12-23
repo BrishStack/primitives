@@ -10,3 +10,14 @@ Related toggle buttons with one tab stop.
 ```
 
 Arrows, Home and End move; Space or Enter presses. `type="single"` (default) presses at most one; `"multiple"` any number. Name the group with `aria-label`.
+
+## Keys
+
+| Key | Does |
+| --- | --- |
+| arrows along the group | moves |
+| Home, End | first or last |
+| Enter, Space | presses |
+| Tab | moves on; the set is one stop |
+
+Left and Right swap in right-to-left.

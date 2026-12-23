@@ -37,9 +37,15 @@ export function createPopover(options: PopoverOptions = {}) {
     floating: dialog.content,
     open: dialog.open,
     placement: () => options.placement ?? 'bottom',
-    offset: options.offset,
-    flip: options.flip,
-    shift: options.shift,
+    get offset() {
+      return options.offset;
+    },
+    get flip() {
+      return options.flip;
+    },
+    get shift() {
+      return options.shift;
+    },
     dir: () => {
       if (options.dir) return options.dir;
       const anchor = anchorEl() ?? dialog.trigger();

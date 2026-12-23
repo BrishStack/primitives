@@ -1,3 +1,4 @@
+import { useLocale } from '../internal/locale.js';
 import { styleText } from '../internal/style.js';
 import {
   createContext,
@@ -32,6 +33,7 @@ export type CarouselRootProps = PartProps<'div'> &
 
 function Root(props: CarouselRootProps): Renderable {
   const [own, rest] = splitProps(props, ['index', 'defaultIndex', 'onIndexChange', 'loop', 'locale']);
+  const locale = useLocale(() => own.locale);
   const [mounted, setSlides] = signal<Element[]>([]);
   // Page order, not the order they arrived in: a slide added first is first.
   const slides = () =>
@@ -53,7 +55,7 @@ function Root(props: CarouselRootProps): Renderable {
       return () => setSlides(untrack(mounted).filter((other) => other !== slide));
     },
     label: (position) => {
-      const format = new Intl.NumberFormat(own.locale);
+      const format = new Intl.NumberFormat(locale());
       return `${format.format(position)} / ${format.format(slides().length)}`;
     },
   };
@@ -133,7 +135,9 @@ function Step(props: PartProps<'button'> & { by: 1 | -1 }): Renderable {
     <Polymorphic
       tag="button"
       type="button"
-      disabled={own.by === 1 ? !carousel.canNext() : !carousel.canPrevious()}
+      // Not `disabled`, which would drop the focus of the person who just pressed it.
+      aria-disabled={(own.by === 1 ? !carousel.canNext() : !carousel.canPrevious()) ? 'true' : undefined}
+      data-disabled={(own.by === 1 ? !carousel.canNext() : !carousel.canPrevious()) ? '' : undefined}
       {...rest}
       onClick={composeHandlers(own.onClick as ((event: Event) => void) | undefined, () =>
         own.by === 1 ? carousel.next() : carousel.previous(),

@@ -37,3 +37,5 @@ Bangla month names are in Bangla in every locale. Digits are the locale's, and S
 | Enter, Space | chooses the day |
 
 Day buttons set `data-selected`, `data-today`, `data-outside`, `data-weekend` and `aria-disabled`.
+
+A previous or next button with nowhere to go is marked `aria-disabled` and `data-disabled` rather than `disabled`, so it keeps the focus. Style it with `[data-disabled]`.

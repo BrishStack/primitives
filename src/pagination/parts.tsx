@@ -50,11 +50,13 @@ function PageButton(props: PartProps<'button'> & { act: () => void; off?: boolea
     <Polymorphic
       tag="button"
       type="button"
-      disabled={own.off}
+      // Not `disabled`, which would drop the focus of the person who just pressed it.
+      aria-disabled={own.off ? 'true' : undefined}
+      data-disabled={own.off ? '' : undefined}
       aria-current={own.current ? 'page' : undefined}
       data-state={own.current ? 'active' : undefined}
       {...rest}
-      onClick={composeHandlers(own.onClick as ((event: Event) => void) | undefined, () => own.act())}
+      onClick={composeHandlers(own.onClick as ((event: Event) => void) | undefined, () => !own.off && own.act())}
     />
   );
 }

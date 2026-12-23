@@ -1,3 +1,4 @@
+import { useLocale } from '../internal/locale.js';
 import { createContext, type Renderable, splitProps, useContext } from '@brishstack/js';
 import { composeHandlers } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
@@ -27,6 +28,7 @@ function Root(props: NumberInputRootProps): Renderable {
     'name',
     'children',
   ]);
+  const locale = useLocale(() => own.locale);
   const api = createNumberInput({
     value: () => own.value,
     defaultValue: own.defaultValue,
@@ -44,7 +46,7 @@ function Root(props: NumberInputRootProps): Renderable {
       return own.disabled;
     },
     get locale() {
-      return own.locale;
+      return locale();
     },
   });
   return (
