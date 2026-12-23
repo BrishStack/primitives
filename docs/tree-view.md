@@ -1,0 +1,13 @@
+# TreeView
+
+A list that nests.
+
+```tsx
+<TreeView.Root aria-label="Files" onValueChange={open}>
+  <TreeView.Item value="src" label="src">
+    <TreeView.Item value="src/index.ts" label="index.ts" />
+  </TreeView.Item>
+</TreeView.Root>
+```
+
+One tab stop. Up and Down move, Right opens a branch or enters it, Left closes it or goes to the parent, Home and End jump, Enter or Space selects, and typing a letter finds an item. `createTreeView()` holds the selection and the open branches. Children of closed branches are not rendered.

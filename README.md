@@ -4,7 +4,7 @@ Unstyled, accessible component behaviour for the BrishStack stack: focus, keyboa
 
 ## Status
 
-Under construction, and **not released**. Milestones 1 to 3 are done: the shared internals, overlays, simple widgets, form pieces, selection and menus below. More components follow (see the roadmap in the design).
+Under construction, and **not released**. Milestones 1 to 4 are done: the shared internals and the components below. More components follow (see the roadmap in the design).
 
 | Component | Entry | Guide |
 | --- | --- | --- |
@@ -35,6 +35,16 @@ Under construction, and **not released**. Milestones 1 to 3 are done: the shared
 | DropdownMenu | `@brishstack/primitives/dropdown-menu` | [docs/dropdown-menu.md](docs/dropdown-menu.md) |
 | ContextMenu | `@brishstack/primitives/context-menu` | [docs/context-menu.md](docs/context-menu.md) |
 | Menubar | `@brishstack/primitives/menubar` | [docs/menubar.md](docs/menubar.md) |
+| Avatar | `@brishstack/primitives/avatar` | [docs/avatar.md](docs/avatar.md) |
+| AspectRatio | `@brishstack/primitives/aspect-ratio` | [docs/aspect-ratio.md](docs/aspect-ratio.md) |
+| Pagination | `@brishstack/primitives/pagination` | [docs/pagination.md](docs/pagination.md) |
+| Toolbar | `@brishstack/primitives/toolbar` | [docs/toolbar.md](docs/toolbar.md) |
+| HoverCard | `@brishstack/primitives/hover-card` | [docs/hover-card.md](docs/hover-card.md) |
+| Toast | `@brishstack/primitives/toast` | [docs/toast.md](docs/toast.md) |
+| NavigationMenu | `@brishstack/primitives/navigation-menu` | [docs/navigation-menu.md](docs/navigation-menu.md) |
+| TreeView | `@brishstack/primitives/tree-view` | [docs/tree-view.md](docs/tree-view.md) |
+| ScrollArea | `@brishstack/primitives/scroll-area` | [docs/scroll-area.md](docs/scroll-area.md) |
+| Splitter | `@brishstack/primitives/splitter` | [docs/splitter.md](docs/splitter.md) |
 
 Public utilities: `FocusScope` (`/focus-scope`), `Presence` (`/presence`), `Portal` (`/portal`). `/internal` holds the shared building blocks and is **not** public API.
 

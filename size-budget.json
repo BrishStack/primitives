@@ -25,5 +25,15 @@
   "combobox": 4500,
   "dropdown-menu": 5600,
   "context-menu": 5600,
-  "menubar": 6300
+  "menubar": 6300,
+  "avatar": 800,
+  "aspect-ratio": 400,
+  "pagination": 1500,
+  "toolbar": 1700,
+  "hover-card": 4300,
+  "toast": 1600,
+  "navigation-menu": 2300,
+  "tree-view": 2300,
+  "scroll-area": 500,
+  "splitter": 1900
 }

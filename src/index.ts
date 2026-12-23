@@ -37,6 +37,16 @@ export { Combobox } from './combobox/index.js';
 export { DropdownMenu } from './dropdown-menu/index.js';
 export { ContextMenu } from './context-menu/index.js';
 export { Menubar } from './menubar/index.js';
+export { Avatar } from './avatar/index.js';
+export { AspectRatio } from './aspect-ratio/index.js';
+export { Pagination, createPagination } from './pagination/index.js';
+export { Toolbar, createToolbar } from './toolbar/index.js';
+export { HoverCard } from './hover-card/index.js';
+export { Toast, createToaster } from './toast/index.js';
+export { NavigationMenu, createNavigationMenu } from './navigation-menu/index.js';
+export { TreeView, createTreeView } from './tree-view/index.js';
+export { ScrollArea } from './scroll-area/index.js';
+export { Splitter, createSplitter } from './splitter/index.js';
 
 /** The package version, kept in step with `package.json` by `npm run version-packages`. */
 export const version = '0.0.0';
