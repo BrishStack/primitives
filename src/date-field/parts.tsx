@@ -10,6 +10,8 @@ export type DateFieldRootProps = Omit<PartProps<'div'>, 'children'> & {
   /** A whole date, or `null` once a part is emptied. */
   onValueChange?: ((value: CalendarDate | null) => void) | undefined;
   locale?: string | undefined;
+  /** The calendar typed in, as `Calendar.Root` takes it. The value stays Gregorian. */
+  calendar?: string | undefined;
   disabled?: boolean | undefined;
   /** Submits the date as `YYYY-MM-DD` with the form. */
   name?: string | undefined;
@@ -26,6 +28,7 @@ function Root(props: DateFieldRootProps): Renderable {
     'defaultValue',
     'onValueChange',
     'locale',
+    'calendar',
     'disabled',
     'name',
     'labels',
@@ -36,6 +39,7 @@ function Root(props: DateFieldRootProps): Renderable {
     defaultValue: own.defaultValue,
     onValueChange: (next) => own.onValueChange?.(next),
     locale: own.locale,
+    calendar: own.calendar,
     isInvalid: (date) => Boolean(own.isInvalid?.(date)),
   });
   return (

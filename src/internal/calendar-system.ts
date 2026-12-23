@@ -6,6 +6,10 @@ import { warn } from './warn.js';
  * `CalendarDate`; a system only says what that day is called.
  */
 export interface CalendarSystem {
+  /** `Intl`'s name for the order its parts are written in. */
+  order: string;
+  /** The number of its year, as typed. */
+  year: (date: CalendarDate) => number;
   /** Day of its month, from 1. */
   day: (date: CalendarDate) => number;
   /** Which month of its year. The same name comes round each year. */
@@ -17,6 +21,8 @@ const intlFormat = (calendar: string) => (date: CalendarDate, style: Intl.DateTi
   new Intl.DateTimeFormat(locale, { ...style, timeZone: 'UTC', calendar }).format(toDate(date));
 
 const gregory: CalendarSystem = {
+  order: 'gregory',
+  year: (date) => date.year,
   day: (date) => date.day,
   month: (date) => String(date.month),
   format: intlFormat('gregory'),
@@ -30,6 +36,7 @@ function intl(calendar: string): CalendarSystem | undefined {
       calendar,
       numberingSystem: 'latn',
       timeZone: 'UTC',
+      year: 'numeric',
       month: 'numeric',
       day: 'numeric',
     });
@@ -38,9 +45,12 @@ function intl(calendar: string): CalendarSystem | undefined {
   }
   // An unknown name is ignored, not refused.
   if (parts.resolvedOptions().calendar === 'gregory') return;
-  const part = (date: CalendarDate, type: 'month' | 'day') =>
-    parts.formatToParts(toDate(date)).find((p) => p.type === type)?.value as string;
+  const part = (date: CalendarDate, ...types: string[]) =>
+    parts.formatToParts(toDate(date)).find((p) => types.includes(p.type))?.value as string;
   return {
+    order: calendar,
+    // The Chinese calendars name their years, and give the Gregorian one they mostly fall in.
+    year: (date) => Number.parseInt(part(date, 'relatedYear', 'year'), 10),
     day: (date) => Number.parseInt(part(date, 'day'), 10),
     month: (date) => part(date, 'month'),
     format: intlFormat(calendar),
@@ -65,6 +75,8 @@ function bangla(date: CalendarDate): { year: number; month: number; day: number 
 }
 
 const banglaSystem: CalendarSystem = {
+  order: 'gregory',
+  year: (date) => bangla(date).year,
   day: (date) => bangla(date).day,
   month: (date) => String(bangla(date).month),
   // The month names are the calendar's own, in every locale; digits and weekdays follow the locale.
@@ -134,4 +146,44 @@ export function shiftYear(system: CalendarSystem, date: CalendarDate, by: 1 | -1
     if (system.month(found) === system.month(date)) return found;
   }
   return shiftMonths(system, date, by * 12);
+}
+
+/** The first day of each month of the year `date` is in. */
+function monthsAround(system: CalendarSystem, date: CalendarDate): CalendarDate[] {
+  const year = system.year(date);
+  let first = startOfMonth(system, date);
+  // No calendar here has more than 13 months, which also bounds a year `Intl` numbers oddly.
+  for (let i = 0; i < 13; i++) {
+    const before = startOfMonth(system, addDays(first, -1));
+    if (system.year(before) !== year) break;
+    first = before;
+  }
+  const months = [first];
+  while (months.length < 13) {
+    const next = addDays(first, monthLength(system, first));
+    if (system.year(next) !== year) break;
+    months.push(next);
+    first = next;
+  }
+  return months;
+}
+
+const years = new WeakMap<CalendarSystem, Map<number, CalendarDate[] | undefined>>();
+
+/** The first day of each month of a year, or undefined for a year that cannot be found. */
+export function monthsOfYear(system: CalendarSystem, year: number): CalendarDate[] | undefined {
+  let known = years.get(system);
+  if (!known) years.set(system, (known = new Map()));
+  if (known.has(year)) return known.get(year);
+  // Close in on the year: by lunar years while far off, which undershoots, then by half a year,
+  // which cannot step over one.
+  let date: CalendarDate = { year: 2000, month: 7, day: 1 };
+  let months: CalendarDate[] | undefined;
+  for (let i = 0; i < 40 && !months; i++) {
+    const off = year - system.year(date);
+    if (off === 0) months = monthsAround(system, date);
+    else date = addDays(date, off * (Math.abs(off) > 1 ? 354 : 175));
+  }
+  known.set(year, months);
+  return months;
 }

@@ -19,7 +19,7 @@ export type DatePickerRootProps = Omit<PopoverRootProps, 'children'> & {
   defaultValue?: CalendarDate | null | undefined;
   onValueChange?: ((value: CalendarDate | null) => void) | undefined;
   locale?: string | undefined;
-  /** The calendar the popup shows, as `Calendar.Root` takes it. The typed field stays Gregorian. */
+  /** The calendar the popup shows, for the popup and the typed field, as `Calendar.Root` takes it. */
   calendar?: string | undefined;
   min?: CalendarDate | undefined;
   max?: CalendarDate | undefined;
@@ -72,6 +72,7 @@ function Field(props: Omit<DateFieldRootProps, 'value' | 'defaultValue' | 'onVal
   return (
     <DateField.Root
       locale={picker.options.locale}
+      calendar={picker.options.calendar}
       isInvalid={(date: CalendarDate) => outside(picker.options, date)}
       {...props}
       value={picker.value()}

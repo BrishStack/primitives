@@ -24,7 +24,7 @@ A date is `{ year, month, day }` on the Gregorian calendar, with no time and no 
 
 Bangla month names are in Bangla in every locale. Digits are the locale's, and Safari writes `bn-BD` numbers in Latin digits, so add `-u-nu-beng` to the locale for Bangla ones. The West Bengal calendar, which differs, is not included.
 
-`DatePicker.Root` takes `calendar` too, for its popup. `DateField` and `DatePicker.Field` are typed in Gregorian only.
+`DatePicker.Root` takes `calendar` too, for its popup and its typed field. `DateField.Root` takes it as well: its year, month and day are that calendar's numbers. Japanese years need an era, so a Japanese field is typed in Gregorian years.
 
 ## Keys
 
