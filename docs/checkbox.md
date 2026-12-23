@@ -9,4 +9,4 @@ A checkbox that can also be mixed.
 <Label for="all">Select all</Label>
 ```
 
-`checked` may be `'indeterminate'` (`aria-checked="mixed"`); a click on it checks it. `Indicator` is in the page only while checked or mixed. With `name` it submits with a form (`value`, default `on`). Keyboard: Space only, as for a native checkbox. A form reset does not reset it.
+`checked` may be `'indeterminate'` (`aria-checked="mixed"`); a click on it checks it. `Indicator` is in the page only while checked or mixed. With `name` it submits with a form (`value`, default `on`). Keyboard: Space only, as for a native checkbox. A form reset puts it back to `defaultChecked`.

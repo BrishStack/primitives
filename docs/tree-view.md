@@ -10,4 +10,4 @@ A list that nests.
 </TreeView.Root>
 ```
 
-One tab stop. Up and Down move, Right opens a branch or enters it, Left closes it or goes to the parent, Home and End jump, Enter or Space selects, and typing a letter finds an item. `createTreeView()` holds the selection and the open branches. Children of closed branches are not rendered.
+One tab stop. Up and Down move, Right opens a branch or enters it, Left closes it or goes to the parent, Home and End jump, Enter or Space selects, and typing a letter finds an item. `createTreeView()` holds the selection and the open branches. Children of closed branches are not rendered. An item that is given children is announced as a branch even if there are none, so give a leaf no children at all.

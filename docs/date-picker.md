@@ -15,4 +15,4 @@ A date field with a calendar in a popover.
 </DatePicker.Root>
 ```
 
-Opening focuses the chosen day; choosing closes and returns to the trigger. Set `locale`, `min`, `max` and `isDateUnavailable` on `Root`. There is no date-and-time picker: put a [TimeField](time-field.md) beside it.
+Opening focuses the chosen day; choosing closes and returns to the trigger. Set `locale`, `min`, `max` and `isDateUnavailable` on `Root`. A typed date they rule out stays in the field, marked `data-invalid` and `aria-invalid`, and is not reported or submitted. There is no date-and-time picker: put a [TimeField](time-field.md) beside it.

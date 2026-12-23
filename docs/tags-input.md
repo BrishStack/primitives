@@ -15,4 +15,4 @@ Short values typed one after another.
 </TagsInput.Root>
 ```
 
-Enter or `delimiter` (`,`) adds a tag, Backspace in the empty field removes the last, pasted text is split, and a tag is not added twice. Give `labels.remove` so each remove button has a name.
+Enter or `delimiter` (`,`) adds a tag, Backspace in the empty field removes the last, pasted text is split, and a tag is not added twice. When the list is at `max`, what you typed stays in the field. Give `labels.remove` so each remove button has a name.

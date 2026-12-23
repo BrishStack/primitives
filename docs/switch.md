@@ -9,4 +9,4 @@ An on/off setting that takes effect at once.
 </Switch.Root>
 ```
 
-`role="switch"`, `aria-checked`, `data-state` (`checked`, `unchecked`). With `name` it adds a hidden native checkbox, so it submits with a form. Keyboard: Space and Enter. A form reset does not reset it.
+`role="switch"`, `aria-checked`, `data-state` (`checked`, `unchecked`). With `name` it adds a hidden native checkbox, so it submits with a form. Keyboard: Space and Enter. A form reset puts it back to `defaultChecked`.

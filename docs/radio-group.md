@@ -10,4 +10,4 @@ One choice of several.
 </RadioGroup.Root>
 ```
 
-Arrows move and choose, as native radios do (all four arrows; left and right swap in right-to-left). One tab stop. With `name` it submits with a form. Name the group with `aria-label`.
+Arrows move and choose, as native radios do (all four arrows; left and right swap in right-to-left). One tab stop. With `name` it submits with a form, honours `required` and `disabled`, and a reset puts it back to `defaultValue`. Name the group with `aria-label`.
