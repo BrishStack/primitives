@@ -1,9 +1,7 @@
 import { type Renderable, splitProps, untrack } from '@brishstack/js';
-import { createControllable } from '../internal/controllable.js';
 import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import {
-  createMenu,
   MenuCheckboxItem,
   MenuContent,
   MenuContext,
@@ -18,6 +16,7 @@ import {
   useMenu,
 } from '../menu/parts.js';
 import type { Placement } from '../positioning/index.js';
+import { createDropdownMenu } from './create-dropdown-menu.js';
 
 export type DropdownMenuRootProps = {
   open?: boolean | undefined;
@@ -28,15 +27,11 @@ export type DropdownMenuRootProps = {
 };
 
 function Root(props: DropdownMenuRootProps): Renderable {
-  const [open, setOpen] = createControllable({
-    value: () => props.open,
-    defaultValue: props.defaultOpen ?? false,
-    onChange: (next) => props.onOpenChange?.(next),
-  });
-  const menu = createMenu({
-    open,
-    onOpenChange: setOpen,
-    placement: () => props.placement ?? 'bottom-start',
+  const { menu } = createDropdownMenu({
+    open: () => props.open,
+    defaultOpen: props.defaultOpen,
+    onOpenChange: (next) => props.onOpenChange?.(next),
+    placement: () => props.placement,
   });
   return <MenuContext.Provider value={menu}>{props.children}</MenuContext.Provider>;
 }

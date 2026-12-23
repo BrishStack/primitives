@@ -9,14 +9,14 @@ import {
   useContext,
 } from '@brishstack/js';
 import { Portal } from '@brishstack/web';
-import { createControllable } from '../internal/controllable.js';
-import { rtlOf } from '../internal/direction.js';
+import { DirectionContext, portalDir } from '../internal/direction.js';
 import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { createIds } from '../internal/ids.js';
 import { registerLayer } from '../internal/layers.js';
 import { enabledOptions } from '../internal/options.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createPosition, type Placement } from '../positioning/index.js';
+import { createCombobox } from './create-combobox.js';
 
 export type ComboboxRootProps = {
   value?: string | undefined;
@@ -64,31 +64,20 @@ function useCombobox(): ComboboxState {
 }
 
 function Root(props: ComboboxRootProps): Renderable {
-  const [value, setValue] = createControllable<string | undefined>({
+  const api = createCombobox({
     value: () => props.value,
     defaultValue: props.defaultValue,
-    onChange: (next) => next !== undefined && props.onValueChange?.(next),
+    onValueChange: (next) => props.onValueChange?.(next),
+    inputValue: () => props.inputValue,
+    defaultInputValue: props.defaultInputValue,
+    onInputValueChange: (next) => props.onInputValueChange?.(next),
+    open: () => props.open,
+    onOpenChange: (next) => props.onOpenChange?.(next),
+    disabled: () => props.disabled,
   });
-  const [text, setText] = createControllable({
-    value: () => props.inputValue,
-    defaultValue: props.defaultInputValue ?? '',
-    onChange: (next) => props.onInputValueChange?.(next),
-  });
-  const [open, setOpenState] = createControllable({
-    value: () => props.open,
-    defaultValue: false,
-    onChange: (next) => props.onOpenChange?.(next),
-  });
-  const ids = createIds('content');
+  const { value, open, highlighted, highlight, setOpen } = api;
   const [input, setInput] = signal<HTMLElement | undefined>(undefined);
   const [content, setContent] = signal<HTMLElement | undefined>(undefined);
-  const [highlighted, highlight] = signal<string | undefined>(undefined);
-  const setOpen = (next: boolean) => {
-    if (next && props.disabled) return;
-    setOpenState(next);
-    if (!next) highlight(undefined);
-  };
-
   const position = createPosition({
     anchor: input,
     floating: content,
@@ -112,28 +101,7 @@ function Root(props: ComboboxRootProps): Renderable {
   });
 
   const state: ComboboxState = {
-    ids,
-    value,
-    text,
-    open,
-    disabled: () => Boolean(props.disabled),
-    highlighted,
-    type(next) {
-      setText(next);
-      highlight(undefined);
-      setOpen(true);
-    },
-    choose(next, label) {
-      setValue(next);
-      setText(label);
-      setOpen(false);
-    },
-    setOpen,
-    clear() {
-      setText('');
-      highlight(undefined);
-    },
-    highlight,
+    ...api,
     move(where) {
       const items = enabledOptions(untrack(content));
       const at = items.findIndex((item) => item.id === untrack(highlighted));
@@ -213,6 +181,7 @@ function Input(props: PartProps<'input'>): Renderable {
 /** The list, in the page body, `hidden` while closed. */
 function Content(props: PartProps<'div'>): Renderable {
   const combobox = useCombobox();
+  const direction = useContext(DirectionContext);
   const [own, rest] = splitProps(props, ['ref']);
   const [element, setElement] = signal<HTMLElement | undefined>(undefined);
   effect(() => {
@@ -225,7 +194,7 @@ function Content(props: PartProps<'div'>): Renderable {
         tag="div"
         role="listbox"
         aria-label={props['aria-label'] ?? (combobox.input()?.getAttribute('aria-label') || undefined)}
-        dir={rtlOf(combobox.input())}
+        dir={portalDir(combobox.input(), direction)}
         {...rest}
         id={combobox.ids.content}
         hidden={!combobox.open()}

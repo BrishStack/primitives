@@ -1,7 +1,7 @@
-import { createContext, effect, type Renderable, signal, splitProps, untrack, useContext } from '@brishstack/js';
-import { createControllable } from '../internal/controllable.js';
+import { createContext, type Renderable, splitProps, untrack, useContext } from '@brishstack/js';
 import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
+import { createPinInput } from './create-pin-input.js';
 
 export type PinInputRootProps = PartProps<'div'> & {
   /** How many characters. */
@@ -46,50 +46,28 @@ function Root(props: PinInputRootProps): Renderable {
     'name',
     'children',
   ]);
-  const [value, setValue] = createControllable({
+  const pin = createPinInput({
+    length: () => own.length,
     value: () => own.value,
-    defaultValue: own.defaultValue ?? '',
-    onChange: (next) => {
-      own.onValueChange?.(next);
-      if (next.length === own.length) own.onComplete?.(next);
-    },
-  });
-  // One entry per box, so that clearing a middle one does not pull the rest along.
-  const [slots, setSlots] = signal<string[]>(untrack(value).split(''));
-  effect(() => {
-    const outside = value();
-    if (untrack(slots).join('') !== outside) setSlots(outside.split(''));
+    defaultValue: own.defaultValue,
+    onValueChange: (next) => own.onValueChange?.(next),
+    onComplete: (next) => own.onComplete?.(next),
+    type: () => own.type,
   });
   const inputs: HTMLInputElement[] = [];
-  const allowed = () => (own.type === 'alphanumeric' ? /[\p{L}\p{N}]/u : /\p{Nd}/u);
-  const apply = (next: string[]) => {
-    setSlots(next);
-    setValue(next.join(''));
-  };
   const focus = (index: number) => inputs[Math.min(Math.max(index, 0), own.length - 1)]?.focus();
   const state: PinState = {
-    slot: (index) => slots()[index] ?? '',
+    slot: pin.slot,
     write(index, text) {
-      const chars = [...text].filter((c) => allowed().test(c)).slice(0, own.length - index);
-      if (chars.length === 0) return;
-      const next = [...untrack(slots)];
-      for (let i = 0; i < index; i++) next[i] ??= '';
-      chars.forEach((c, i) => {
-        next[index + i] = c;
-      });
-      apply(next);
-      focus(index + chars.length);
+      const written = pin.write(index, text);
+      if (written) focus(index + written);
     },
-    clear(index) {
-      const next = [...untrack(slots)];
-      next[index] = '';
-      apply(next);
-    },
+    clear: pin.clear,
     focus,
     register: (index, el) => {
       inputs[index] = el;
     },
-    type: () => own.type ?? 'numeric',
+    type: pin.type,
     mask: () => Boolean(own.mask),
     disabled: () => Boolean(own.disabled),
   };
@@ -97,7 +75,7 @@ function Root(props: PinInputRootProps): Renderable {
     <PinContext.Provider value={state}>
       <Polymorphic tag="div" role="group" {...rest}>
         {own.children}
-        {own.name !== undefined && <input type="hidden" name={own.name} value={value()} />}
+        {own.name !== undefined && <input type="hidden" name={own.name} value={pin.value()} />}
       </Polymorphic>
     </PinContext.Provider>
   );

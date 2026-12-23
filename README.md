@@ -54,7 +54,7 @@ Under construction, and **not released**. All five milestones are done: the shar
 | VirtualList | `@brishstack/primitives/virtual-list` | [docs/virtual-list.md](docs/virtual-list.md) |
 | Carousel | `@brishstack/primitives/carousel` | [docs/carousel.md](docs/carousel.md) |
 
-Public utilities: `FocusScope` (`/focus-scope`), `Presence` (`/presence`), `Portal` (`/portal`). `/internal` holds the shared building blocks and is **not** public API.
+Public utilities: `FocusScope` (`/focus-scope`), `Presence` (`/presence`), `Portal` (`/portal`), and [`DirectionProvider`](docs/direction.md) (`/direction`). `/internal` holds the shared building blocks and is **not** public API.
 
 ## Install
 
@@ -66,7 +66,7 @@ npm install @brishstack/primitives @brishstack/js @brishstack/web @brishstack/si
 
 ## How the parts work
 
-Each component comes as parts you compose (`Dialog.Root`, `Dialog.Trigger`, ...) and as a function (`createDialog()`) that returns the state and the props for each part. Every part accepts `as` (another tag or component) and `render` (a function that receives the props). Your handlers run first; `event.preventDefault()` skips the built-in behaviour. Style with the `data-*` attributes each part sets.
+Each component comes as parts you compose (`Dialog.Root`, `Dialog.Trigger`, ...), and each one with state also as a function (`createDialog()`, `createSelect()`, ...) for your own markup. Some functions return the props for each part; others return state and actions only, so check the types. Separator, Label, VisuallyHidden, AspectRatio and ScrollArea have no state and no function. Every part accepts `as` (another tag or component) and `render` (a function that receives the props). Your handlers run first; `event.preventDefault()` skips the built-in behaviour. Style with the `data-*` attributes each part sets.
 
 ## Licence
 

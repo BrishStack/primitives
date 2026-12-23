@@ -1,7 +1,7 @@
 import { effect, onCleanup, type Renderable, Show, signal, splitProps, useContext } from '@brishstack/js';
 import { Portal } from '@brishstack/web';
 import { Dialog, DialogContext, type DialogRootProps, rootOptions } from '../dialog/parts.js';
-import { rtlOf } from '../internal/direction.js';
+import { DirectionContext, portalDir } from '../internal/direction.js';
 import { mergeRefs } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createPresence } from '../internal/presence.js';
@@ -40,6 +40,7 @@ function Anchor(props: PartProps<'div'>): Renderable {
 
 function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof createPresence> }): Renderable {
   const popover = usePopover();
+  const direction = useContext(DirectionContext);
   const [own, rest] = splitProps(props, ['ref', 'presence', 'aria-label', 'aria-labelledby']);
   onCleanup(() => popover.registerContent(undefined));
   const base = popover.getContentProps();
@@ -51,7 +52,7 @@ function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof 
   return (
     <Polymorphic
       tag="div"
-      dir={rtlOf(popover.trigger())}
+      dir={portalDir(popover.trigger(), direction)}
       {...rest}
       {...base}
       data-placement={popover.position.placement()}

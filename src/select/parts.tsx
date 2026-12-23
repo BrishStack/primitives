@@ -10,15 +10,14 @@ import {
   useContext,
 } from '@brishstack/js';
 import { Portal } from '@brishstack/web';
-import { createControllable } from '../internal/controllable.js';
-import { rtlOf } from '../internal/direction.js';
+import { DirectionContext, portalDir } from '../internal/direction.js';
 import { composeHandlers, mergeRefs } from '../internal/events.js';
-import { createIds } from '../internal/ids.js';
 import { registerLayer } from '../internal/layers.js';
 import { enabledOptions } from '../internal/options.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createTypeahead } from '../internal/typeahead.js';
 import { createPosition, type Placement } from '../positioning/index.js';
+import { createSelect } from './create-select.js';
 
 export type SelectRootProps = {
   value?: string | undefined;
@@ -62,21 +61,19 @@ function useSelect(): SelectState {
 }
 
 function Root(props: SelectRootProps): Renderable {
-  const [value, setValue] = createControllable<string | undefined>({
+  const api = createSelect({
     value: () => props.value,
     defaultValue: props.defaultValue,
-    onChange: (next) => next !== undefined && props.onValueChange?.(next),
+    onValueChange: (next) => props.onValueChange?.(next),
+    open: () => props.open,
+    defaultOpen: props.defaultOpen,
+    onOpenChange: (next) => props.onOpenChange?.(next),
+    disabled: () => props.disabled,
   });
-  const [open, setOpen] = createControllable({
-    value: () => props.open,
-    defaultValue: props.defaultOpen ?? false,
-    onChange: (next) => props.onOpenChange?.(next),
-  });
-  const ids = createIds('trigger', 'content');
+  const { value, open } = api;
   const [trigger, setTrigger] = signal<HTMLElement | undefined>(undefined);
   const [content, setContent] = signal<HTMLElement | undefined>(undefined);
-  const [labels, setLabels] = signal<Record<string, string>>({});
-  const close = () => setOpen(false);
+  const close = () => api.setOpen(false);
 
   const position = createPosition({
     anchor: trigger,
@@ -106,24 +103,12 @@ function Root(props: SelectRootProps): Renderable {
   });
 
   const state: SelectState = {
-    ids,
-    value,
-    open,
-    disabled: () => Boolean(props.disabled),
+    ...api,
     required: () => Boolean(props.required),
-    label: () => {
-      const current = value();
-      return current === undefined ? undefined : (labels()[current] ?? current);
-    },
     choose(next) {
-      setValue(next);
-      close();
+      api.choose(next);
       untrack(trigger)?.focus();
     },
-    setOpen: (next) => {
-      if (!props.disabled || !next) setOpen(next);
-    },
-    setLabel: (key, label) => setLabels((all) => ({ ...all, [key]: label })),
     trigger,
     content,
     setTrigger,
@@ -203,6 +188,7 @@ function Value(props: PartProps<'span'> & { placeholder?: string | undefined }):
  */
 function Content(props: PartProps<'div'>): Renderable {
   const select = useSelect();
+  const direction = useContext(DirectionContext);
   const [own, rest] = splitProps(props, ['ref', 'onKeyDown']);
   const [element, setElement] = signal<HTMLElement | undefined>(undefined);
   effect(() => {
@@ -237,7 +223,7 @@ function Content(props: PartProps<'div'>): Renderable {
       <Polymorphic
         tag="div"
         role="listbox"
-        dir={rtlOf(select.trigger())}
+        dir={portalDir(select.trigger(), direction)}
         aria-labelledby={select.trigger()?.id || select.ids.trigger}
         {...rest}
         id={select.ids.content}

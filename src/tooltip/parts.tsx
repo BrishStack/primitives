@@ -9,7 +9,7 @@ import {
   useContext,
 } from '@brishstack/js';
 import { Portal } from '@brishstack/web';
-import { rtlOf } from '../internal/direction.js';
+import { DirectionContext, portalDir } from '../internal/direction.js';
 import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createPresence } from '../internal/presence.js';
@@ -115,6 +115,7 @@ function Trigger(props: PartProps<'button'>): Renderable {
 
 function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof createPresence> }): Renderable {
   const tooltip = useTooltip();
+  const direction = useContext(DirectionContext);
   const [own, rest] = splitProps(props, ['ref', 'presence', 'onPointerEnter', 'onPointerLeave']);
   const base = tooltip.getContentProps();
   const [element, setElement] = signal<HTMLElement | undefined>(undefined);
@@ -126,7 +127,7 @@ function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof 
   return (
     <Polymorphic
       tag="div"
-      dir={rtlOf(tooltip.trigger())}
+      dir={portalDir(tooltip.trigger(), direction)}
       {...rest}
       id={base.id}
       role={base.role}

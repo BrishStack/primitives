@@ -1,19 +1,10 @@
-import { createContext, onMount, type Renderable, Show, signal, splitProps, useContext } from '@brishstack/js';
-import { createIds } from '../internal/ids.js';
+import { createContext, onMount, type Renderable, Show, splitProps, useContext } from '@brishstack/js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
+import { createField, type FieldApi } from './create-field.js';
 
-interface FieldState {
-  ids: Record<'control' | 'description' | 'error', string>;
-  invalid: () => boolean;
-  disabled: () => boolean;
-  required: () => boolean;
-  describedBy: () => string | undefined;
-  register: (part: 'description' | 'error') => () => void;
-}
+const FieldContext = createContext<FieldApi | undefined>(undefined);
 
-const FieldContext = createContext<FieldState | undefined>(undefined);
-
-function useField(): FieldState {
+function useField(): FieldApi {
   const field = useContext(FieldContext);
   if (!field) throw new Error('@brishstack/primitives: a Field part must be used inside <Field.Root>.');
   return field;
@@ -28,21 +19,11 @@ export type FieldRootProps = PartProps<'div'> & {
 
 function Root(props: FieldRootProps): Renderable {
   const [own, rest] = splitProps(props, ['invalid', 'disabled', 'required', 'children']);
-  const ids = createIds('control', 'description', 'error');
-  const [present, setPresent] = signal<{ description: number; error: number }>({ description: 0, error: 0 });
-  const field: FieldState = {
-    ids,
-    invalid: () => Boolean(own.invalid),
-    disabled: () => Boolean(own.disabled),
-    required: () => Boolean(own.required),
-    describedBy: () =>
-      [present().description ? ids.description : '', present().error ? ids.error : ''].filter(Boolean).join(' ') ||
-      undefined,
-    register(part) {
-      setPresent((p) => ({ ...p, [part]: p[part] + 1 }));
-      return () => setPresent((p) => ({ ...p, [part]: p[part] - 1 }));
-    },
-  };
+  const field = createField({
+    invalid: () => own.invalid,
+    disabled: () => own.disabled,
+    required: () => own.required,
+  });
   return (
     <FieldContext.Provider value={field}>
       <Polymorphic

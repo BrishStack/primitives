@@ -1,8 +1,8 @@
 import { createContext, For, type Renderable, splitProps, untrack, useContext } from '@brishstack/js';
-import { createControllable } from '../internal/controllable.js';
 import { composeHandlers } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { warn } from '../internal/warn.js';
+import { createTagsInput } from './create-tags-input.js';
 
 export type TagsInputRootProps = PartProps<'div'> & {
   value?: string[] | undefined;
@@ -48,21 +48,14 @@ function Root(props: TagsInputRootProps): Renderable {
     'labels',
     'children',
   ]);
-  const [values, setValues] = createControllable<string[]>({
+  const tags = createTagsInput({
     value: () => own.value,
-    defaultValue: own.defaultValue ?? [],
-    onChange: (next) => own.onValueChange?.(next),
+    defaultValue: own.defaultValue,
+    onValueChange: (next) => own.onValueChange?.(next),
+    max: () => own.max,
   });
   const state: TagsState = {
-    values,
-    add(texts) {
-      const next = [...untrack(values)];
-      for (const text of texts.map((t) => t.trim())) {
-        if (text && !next.includes(text) && next.length < (own.max ?? Number.POSITIVE_INFINITY)) next.push(text);
-      }
-      if (next.length !== untrack(values).length) setValues(next);
-    },
-    remove: (value) => setValues(untrack(values).filter((v) => v !== value)),
+    ...tags,
     delimiter: () => own.delimiter ?? ',',
     disabled: () => Boolean(own.disabled),
     removeLabel: (value) => own.labels?.remove?.(value),
@@ -72,7 +65,7 @@ function Root(props: TagsInputRootProps): Renderable {
       <Polymorphic tag="div" {...rest} data-disabled={own.disabled ? '' : undefined}>
         {own.children}
         {own.name !== undefined && (
-          <For each={values()}>{(value) => <input type="hidden" name={own.name} value={value} />}</For>
+          <For each={tags.values()}>{(value) => <input type="hidden" name={own.name} value={value} />}</For>
         )}
       </Polymorphic>
     </TagsContext.Provider>

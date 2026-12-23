@@ -10,49 +10,14 @@ import {
   useContext,
 } from '@brishstack/js';
 import { Portal } from '@brishstack/web';
-import { rtlOf } from '../internal/direction.js';
+import { DirectionContext, portalDir } from '../internal/direction.js';
 import { composeHandlers, mergeRefs } from '../internal/events.js';
-import { createIds } from '../internal/ids.js';
 import { registerLayer } from '../internal/layers.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createPresence } from '../internal/presence.js';
 import { createTypeahead } from '../internal/typeahead.js';
-import { createPosition, type Placement, type VirtualElement } from '../positioning/index.js';
-
-/** Where focus goes when a menu opens: its first item, its last, or the menu itself. */
-export type FocusOnOpen = 'first' | 'last' | 'menu';
-
-export interface Menu {
-  ids: Record<'trigger' | 'content', string>;
-  open: () => boolean;
-  setOpen: (open: boolean, focus?: FocusOnOpen) => void;
-  focusOnOpen: () => FocusOnOpen;
-  /** What the menu is placed against. */
-  anchor: () => Element | VirtualElement | undefined;
-  trigger: () => HTMLElement | undefined;
-  setTrigger: (el: HTMLElement) => void;
-  content: () => HTMLElement | undefined;
-  setContent: (el: HTMLElement | undefined) => void;
-  /** The menu this one is a submenu of. */
-  parent?: Menu | undefined;
-  /** Closes every level, and returns focus to what opened the first. */
-  closeAll: (restoreFocus?: boolean) => void;
-  /** Which submenu of this one is open, by its content id. */
-  openSub: () => string | undefined;
-  setOpenSub: (id: string | undefined) => void;
-  placement: () => Placement;
-  /** A menubar's: move to the menu beside this one. */
-  sibling?: ((step: 1 | -1) => void) | undefined;
-}
-
-export interface MenuOptions {
-  open: () => boolean;
-  onOpenChange: (open: boolean) => void;
-  parent?: Menu | undefined;
-  placement?: (() => Placement) | undefined;
-  anchor?: (() => Element | VirtualElement | undefined) | undefined;
-  sibling?: ((step: 1 | -1) => void) | undefined;
-}
+import { createPosition } from '../positioning/index.js';
+import { createMenu, type FocusOnOpen, type Menu } from './create-menu.js';
 
 export const MenuContext = createContext<Menu | undefined>(undefined);
 const RadioContext = createContext<{ value: () => string | undefined; select: (v: string) => void } | undefined>(
@@ -65,41 +30,6 @@ export function useMenu(): Menu {
   return menu;
 }
 
-export function createMenu(options: MenuOptions): Menu {
-  const ids = createIds('trigger', 'content');
-  const [trigger, setTrigger] = signal<HTMLElement | undefined>(undefined);
-  const [content, setContent] = signal<HTMLElement | undefined>(undefined);
-  const [openSub, setOpenSub] = signal<string | undefined>(undefined);
-  let focusOnOpen: FocusOnOpen = 'first';
-  const menu: Menu = {
-    ids,
-    open: options.open,
-    setOpen(open, focus) {
-      if (focus) focusOnOpen = focus;
-      if (!open) setOpenSub(undefined);
-      options.onOpenChange(open);
-    },
-    focusOnOpen: () => focusOnOpen,
-    anchor: () => options.anchor?.() ?? trigger(),
-    trigger,
-    setTrigger,
-    content,
-    setContent,
-    parent: options.parent,
-    closeAll(restoreFocus = true) {
-      let root: Menu = menu;
-      while (root.parent) root = root.parent;
-      root.setOpen(false);
-      if (restoreFocus) untrack(root.trigger)?.focus();
-    },
-    openSub,
-    setOpenSub,
-    placement: () => options.placement?.() ?? (options.parent ? 'right-start' : 'bottom-start'),
-    sibling: options.sibling,
-  };
-  return menu;
-}
-
 const itemsOf = (content: Element): HTMLElement[] =>
   [...content.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])')].filter(
     (item) => item.closest('[role="menu"]') === content,
@@ -107,6 +37,7 @@ const itemsOf = (content: Element): HTMLElement[] =>
 
 function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof createPresence> }): Renderable {
   const menu = useMenu();
+  const direction = useContext(DirectionContext);
   const [own, rest] = splitProps(props, ['ref', 'presence', 'onKeyDown']);
   const [element, setElement] = signal<HTMLElement | undefined>(undefined);
   const typeahead = createTypeahead();
@@ -115,7 +46,7 @@ function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof 
     floating: element,
     open: menu.open,
     placement: menu.placement,
-    dir: () => (rtlOf(menu.trigger()) ? 'rtl' : 'ltr'),
+    dir: () => (portalDir(menu.trigger(), direction) ? 'rtl' : 'ltr'),
   });
   onCleanup(() => menu.setContent(undefined));
 
@@ -197,7 +128,7 @@ function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof 
     <Polymorphic
       tag="div"
       role="menu"
-      dir={rtlOf(menu.trigger())}
+      dir={portalDir(menu.trigger(), direction)}
       aria-labelledby={props['aria-label'] ? undefined : menu.trigger()?.id || undefined}
       aria-orientation="vertical"
       tabindex={-1}

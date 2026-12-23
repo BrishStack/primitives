@@ -1,9 +1,9 @@
-import { createContext, type Renderable, Show, signal, splitProps, useContext } from '@brishstack/js';
+import { createContext, type Renderable, Show, splitProps, useContext } from '@brishstack/js';
 import { composeHandlers } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
+import { type AvatarApi, createAvatar } from './create-avatar.js';
 
-type Status = 'loading' | 'loaded' | 'error';
-const AvatarContext = createContext<{ status: () => Status; set: (s: Status) => void } | undefined>(undefined);
+const AvatarContext = createContext<AvatarApi | undefined>(undefined);
 
 function useAvatar() {
   const avatar = useContext(AvatarContext);
@@ -12,10 +12,10 @@ function useAvatar() {
 }
 
 function Root(props: PartProps<'span'>): Renderable {
-  const [status, set] = signal<Status>('loading');
+  const avatar = createAvatar();
   return (
-    <AvatarContext.Provider value={{ status, set }}>
-      <Polymorphic tag="span" data-state={status()} {...props} />
+    <AvatarContext.Provider value={avatar}>
+      <Polymorphic tag="span" data-state={avatar.status()} {...props} />
     </AvatarContext.Provider>
   );
 }
@@ -29,8 +29,8 @@ function Image(props: PartProps<'img'>): Renderable {
       tag="img"
       {...rest}
       style={`${typeof own.style === 'string' ? own.style : ''}${avatar.status() === 'loaded' ? '' : ';display:none'}`}
-      onLoad={composeHandlers(own.onLoad as ((event: Event) => void) | undefined, () => avatar.set('loaded'))}
-      onError={composeHandlers(own.onError as ((event: Event) => void) | undefined, () => avatar.set('error'))}
+      onLoad={composeHandlers(own.onLoad as ((event: Event) => void) | undefined, () => avatar.setStatus('loaded'))}
+      onError={composeHandlers(own.onError as ((event: Event) => void) | undefined, () => avatar.setStatus('error'))}
     />
   );
 }

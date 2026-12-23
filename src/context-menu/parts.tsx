@@ -1,9 +1,7 @@
-import { type Renderable, signal, splitProps } from '@brishstack/js';
-import { createControllable } from '../internal/controllable.js';
+import { type Renderable, splitProps } from '@brishstack/js';
 import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import {
-  createMenu,
   MenuCheckboxItem,
   MenuContent,
   MenuContext,
@@ -17,7 +15,7 @@ import {
   MenuSubTrigger,
   useMenu,
 } from '../menu/parts.js';
-import type { VirtualElement } from '../positioning/index.js';
+import { createContextMenu } from './create-context-menu.js';
 
 export type ContextMenuRootProps = {
   open?: boolean | undefined;
@@ -25,18 +23,15 @@ export type ContextMenuRootProps = {
   children?: Renderable;
 };
 
-/** The point the menu opens at, kept by the trigger for the root's menu. */
-const points = new WeakMap<object, (point: VirtualElement) => void>();
+/** How the trigger reaches the root menu's `openAt`. */
+const openers = new WeakMap<object, (x: number, y: number) => void>();
 
 function Root(props: ContextMenuRootProps): Renderable {
-  const [open, setOpen] = createControllable({
-    value: () => props.open,
-    defaultValue: false,
-    onChange: (next) => props.onOpenChange?.(next),
+  const { menu, openAt } = createContextMenu({
+    open: () => props.open,
+    onOpenChange: (next) => props.onOpenChange?.(next),
   });
-  const [point, setPoint] = signal<VirtualElement | undefined>(undefined);
-  const menu = createMenu({ open, onOpenChange: setOpen, anchor: point, placement: () => 'bottom-start' });
-  points.set(menu, (next) => setPoint(() => next));
+  openers.set(menu, openAt);
   return <MenuContext.Provider value={menu}>{props.children}</MenuContext.Provider>;
 }
 
@@ -54,11 +49,7 @@ function Trigger(props: PartProps<'div'>): Renderable {
         own.onContextMenu as ((event: MouseEvent) => void) | undefined,
         (event: MouseEvent) => {
           event.preventDefault();
-          const { clientX, clientY } = event;
-          points.get(menu)?.({ getBoundingClientRect: () => ({ x: clientX, y: clientY, width: 0, height: 0 }) });
-          // Closed first, so that a second right-click moves the menu and takes focus again.
-          menu.setOpen(false);
-          menu.setOpen(true, 'first');
+          openers.get(menu)?.(event.clientX, event.clientY);
         },
       )}
     />

@@ -1,9 +1,9 @@
-import { createContext, For, onMount, type Renderable, signal, splitProps, untrack, useContext } from '@brishstack/js';
-import { createControllable } from '../internal/controllable.js';
+import { createContext, For, onMount, type Renderable, splitProps, useContext } from '@brishstack/js';
 import { composeHandlers } from '../internal/events.js';
 import { enabledOptions } from '../internal/options.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createTypeahead } from '../internal/typeahead.js';
+import { createListbox, type ListboxApi } from './create-listbox.js';
 
 export type ListboxRootProps = PartProps<'div'> & {
   /** `'single'` (default) or `'multiple'`. */
@@ -15,16 +15,7 @@ export type ListboxRootProps = PartProps<'div'> & {
   name?: string | undefined;
 };
 
-interface ListboxState {
-  selected: (value: string) => boolean;
-  choose: (value: string) => void;
-  tabStop: (value: string) => boolean;
-  setFocused: (value: string) => void;
-  register: (value: string) => () => void;
-  disabled: () => boolean;
-}
-
-const ListboxContext = createContext<ListboxState | undefined>(undefined);
+const ListboxContext = createContext<ListboxApi | undefined>(undefined);
 
 const list = (value: string | string[] | undefined): string[] | undefined =>
   value === undefined ? undefined : Array.isArray(value) ? value : value === '' ? [] : [value];
@@ -41,30 +32,14 @@ function Root(props: ListboxRootProps): Renderable {
     'onKeyDown',
   ]);
   const multiple = () => own.type === 'multiple';
-  const [values, setValues] = createControllable<string[]>({
+  const state = createListbox({
+    multiple,
     value: () => list(own.value),
-    defaultValue: list(own.defaultValue) ?? [],
-    onChange: (next) => own.onValueChange?.((multiple() ? next : (next[0] ?? '')) as never),
+    defaultValue: list(own.defaultValue),
+    onValueChange: (next) => own.onValueChange?.((multiple() ? next : (next[0] ?? '')) as never),
+    disabled: () => own.disabled,
   });
-  const [focused, setFocused] = signal<string | undefined>(undefined);
-  const [registered, setRegistered] = signal<string[]>([]);
   const typeahead = createTypeahead();
-  const state: ListboxState = {
-    selected: (value) => values().includes(value),
-    choose(value) {
-      if (own.disabled) return;
-      const current = untrack(values);
-      if (!multiple()) setValues([value]);
-      else setValues(current.includes(value) ? current.filter((v) => v !== value) : [...current, value]);
-    },
-    tabStop: (value) => (focused() ?? registered().find((v) => values().includes(v)) ?? registered()[0]) === value,
-    setFocused,
-    register(value) {
-      setRegistered((all) => [...all, value]);
-      return () => setRegistered((all) => all.filter((v) => v !== value));
-    },
-    disabled: () => Boolean(own.disabled),
-  };
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const items = enabledOptions(event.currentTarget as Element);
@@ -96,7 +71,7 @@ function Root(props: ListboxRootProps): Renderable {
       >
         {own.children}
         {own.name !== undefined && (
-          <For each={values()}>{(value) => <input type="hidden" name={own.name} value={value} />}</For>
+          <For each={state.values()}>{(value) => <input type="hidden" name={own.name} value={value} />}</For>
         )}
       </Polymorphic>
     </ListboxContext.Provider>

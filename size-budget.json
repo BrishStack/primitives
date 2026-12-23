@@ -43,5 +43,6 @@
   "color-picker": 2800,
   "command": 2400,
   "virtual-list": 1400,
-  "carousel": 2000
+  "carousel": 2000,
+  "direction": 500
 }

@@ -1,9 +1,8 @@
-import { createContext, onMount, type Renderable, signal, splitProps, untrack, useContext } from '@brishstack/js';
+import { createContext, onMount, type Renderable, splitProps, untrack, useContext } from '@brishstack/js';
 import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { COLLECTION, ITEM, onRovingKey } from '../internal/roving.js';
 import {
-  createMenu,
   MenuCheckboxItem,
   MenuContent,
   MenuContext,
@@ -17,47 +16,13 @@ import {
   MenuSubTrigger,
   useMenu,
 } from '../menu/parts.js';
+import { createMenubar, type MenubarApi } from './create-menubar.js';
 
-interface Bar {
-  open: () => string | undefined;
-  setOpen: (value: string | undefined) => void;
-  focused: () => string | undefined;
-  setFocused: (value: string) => void;
-  register: (value: string, trigger: () => HTMLElement | undefined) => () => void;
-  values: () => string[];
-  /** Moves to the menu `step` places from `value`, opening it if one was open. */
-  move: (value: string, step: 1 | -1) => void;
-}
-
-const BarContext = createContext<Bar | undefined>(undefined);
+const BarContext = createContext<MenubarApi | undefined>(undefined);
 const ValueContext = createContext<string | undefined>(undefined);
 
 function Root(props: PartProps<'div'>): Renderable {
-  const [open, setOpen] = signal<string | undefined>(undefined);
-  const [focused, setFocused] = signal<string | undefined>(undefined);
-  const [values, setValues] = signal<string[]>([]);
-  const triggers = new Map<string, () => HTMLElement | undefined>();
-  const menus = new Map<string, ReturnType<typeof createMenu>>();
-  const bar: Bar & { menus: typeof menus } = {
-    open,
-    setOpen,
-    focused,
-    setFocused,
-    values,
-    register(value, trigger) {
-      triggers.set(value, trigger);
-      setValues((all) => [...all, value]);
-      return () => setValues((all) => all.filter((v) => v !== value));
-    },
-    move(value, step) {
-      const all = untrack(values);
-      const next = all[(all.indexOf(value) + step + all.length) % all.length]!;
-      const wasOpen = untrack(open) !== undefined;
-      if (wasOpen) menus.get(next)?.setOpen(true, 'first');
-      else triggers.get(next)?.()?.focus();
-    },
-    menus,
-  };
+  const bar = createMenubar();
   return (
     <BarContext.Provider value={bar}>
       <Polymorphic tag="div" role="menubar" {...{ [COLLECTION]: '' }} {...props} />
@@ -65,8 +30,8 @@ function Root(props: PartProps<'div'>): Renderable {
   );
 }
 
-function useBar() {
-  const bar = useContext(BarContext) as (Bar & { menus: Map<string, ReturnType<typeof createMenu>> }) | undefined;
+function useBar(): MenubarApi {
+  const bar = useContext(BarContext);
   if (!bar) throw new Error('@brishstack/primitives: a Menubar part must be used inside <Menubar.Root>.');
   return bar;
 }
@@ -74,15 +39,7 @@ function useBar() {
 /** One menu of the bar: its `Trigger` and `Content`. */
 function MenuOfBar(props: { value: string; children?: Renderable }): Renderable {
   const bar = useBar();
-  const menu = createMenu({
-    open: () => bar.open() === props.value,
-    onOpenChange: (open) => {
-      if (open) bar.setOpen(props.value);
-      else if (untrack(bar.open) === props.value) bar.setOpen(undefined);
-    },
-    sibling: (step) => bar.move(props.value, step),
-  });
-  bar.menus.set(props.value, menu);
+  const menu = bar.createMenu(props.value);
   return (
     <ValueContext.Provider value={props.value}>
       <MenuContext.Provider value={menu}>{props.children}</MenuContext.Provider>

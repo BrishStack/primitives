@@ -9,11 +9,12 @@ import {
   useContext,
 } from '@brishstack/js';
 import { Portal } from '@brishstack/web';
-import { rtlOf } from '../internal/direction.js';
+import { DirectionContext, portalDir } from '../internal/direction.js';
 import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createPresence } from '../internal/presence.js';
-import { createTooltip, type TooltipApi, type TooltipOptions } from '../tooltip/create-tooltip.js';
+import type { TooltipApi, TooltipOptions } from '../tooltip/create-tooltip.js';
+import { createHoverCard } from './create-hover-card.js';
 
 const CardContext = createContext<TooltipApi | undefined>(undefined);
 
@@ -30,18 +31,18 @@ export type HoverCardRootProps = Omit<TooltipOptions, 'open' | 'group'> & {
 
 /** The opening and closing behaviour is a tooltip's, with other delays and placement. */
 function Root(props: HoverCardRootProps): Renderable {
-  const card = createTooltip({
+  const card = createHoverCard({
     open: () => props.open,
     defaultOpen: props.defaultOpen,
     onOpenChange: (open) => props.onOpenChange?.(open),
     get openDelay() {
-      return props.openDelay ?? 700;
+      return props.openDelay;
     },
     get closeDelay() {
-      return props.closeDelay ?? 300;
+      return props.closeDelay;
     },
     get placement() {
-      return props.placement ?? 'bottom';
+      return props.placement;
     },
     get offset() {
       return props.offset;
@@ -87,6 +88,7 @@ function Trigger(props: PartProps<'a'>): Renderable {
 
 function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof createPresence> }): Renderable {
   const card = useCard();
+  const direction = useContext(DirectionContext);
   const [own, rest] = splitProps(props, ['ref', 'presence', 'onPointerEnter', 'onPointerLeave']);
   const base = card.getContentProps();
   const [element, setElement] = signal<HTMLElement | undefined>(undefined);
@@ -100,7 +102,7 @@ function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof 
   return (
     <Polymorphic
       tag="div"
-      dir={rtlOf(card.trigger())}
+      dir={portalDir(card.trigger(), direction)}
       {...rest}
       data-hover-card=""
       data-state={base['data-state']}

@@ -224,6 +224,10 @@
       "types": "./dist/carousel/index.d.ts",
       "default": "./dist/carousel/index.js"
     },
+    "./direction": {
+      "types": "./dist/direction/index.d.ts",
+      "default": "./dist/direction/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
