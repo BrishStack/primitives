@@ -5,8 +5,9 @@ import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { type CommandApi, type CommandEntry, type CommandOptions, createCommand } from './create-command.js';
 
 const CommandContext = createContext<(CommandApi & { listId: string; label: () => string }) | undefined>(undefined);
-/** False once there are items and what is typed matches none of them. */
-const found = (command: CommandApi) => !command.entries().length || command.entries().some(command.matches);
+/** False once something is typed and no item matches it, whether these items filter or the app's own do. */
+const found = (command: CommandApi) =>
+  command.entries().some(command.matches) || (!command.entries().length && !command.query());
 const GroupContext = createContext<((entry: CommandEntry) => () => void) | undefined>(undefined);
 
 function useCommand() {

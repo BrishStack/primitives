@@ -20,13 +20,17 @@ export function createTagsInput(options: TagsInputOptions = {}) {
   });
   return {
     values,
+    /** False when a text was turned away for want of room, so the box can keep it. */
     add(texts: string[]) {
       const next = [...untrack(values)];
+      let full = false;
       for (const text of texts.map((t) => t.trim())) {
-        if (text && !next.includes(text) && next.length < (options.max?.() ?? Number.POSITIVE_INFINITY))
-          next.push(text);
+        if (!text || next.includes(text)) continue;
+        if (next.length < (options.max?.() ?? Number.POSITIVE_INFINITY)) next.push(text);
+        else full = true;
       }
       if (next.length !== untrack(values).length) setValues(next);
+      return !full;
     },
     remove: (value: string) => setValues(untrack(values).filter((v) => v !== value)),
   };

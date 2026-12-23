@@ -1,3 +1,4 @@
+import { styleText } from '../internal/style.js';
 import { type Renderable, splitProps } from '@brishstack/js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 
@@ -14,7 +15,7 @@ export function ScrollArea(props: PartProps<'div'>): Renderable {
       tabindex={0}
       role={named() ? 'region' : undefined}
       {...rest}
-      style={`overflow:auto;${typeof own.style === 'string' ? own.style : ''}`}
+      style={`overflow:auto;${styleText(own.style)}`}
     />
   );
 }

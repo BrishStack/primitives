@@ -20,7 +20,7 @@ export type TagsInputRootProps = PartProps<'div'> & {
 
 interface TagsState {
   values: () => string[];
-  add: (texts: string[]) => void;
+  add: (texts: string[]) => boolean;
   remove: (value: string) => void;
   delimiter: () => string;
   disabled: () => boolean;
@@ -143,8 +143,7 @@ function Input(props: PartProps<'input'>): Renderable {
           // Enter that ends an input method's composition is part of the typing, not a new tag.
           if (event.key === 'Enter' && !event.isComposing && input.value.trim()) {
             event.preventDefault();
-            tags.add([input.value]);
-            input.value = '';
+            if (tags.add([input.value])) input.value = '';
           } else if (event.key === 'Backspace' && input.value === '') {
             const last = untrack(tags.values).at(-1);
             if (last !== undefined) tags.remove(last);

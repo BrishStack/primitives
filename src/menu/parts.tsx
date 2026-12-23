@@ -283,7 +283,7 @@ export function MenuSubTrigger(props: PartProps<'div'> & { disabled?: boolean | 
       tag="div"
       role="menuitem"
       {...rest}
-      id={sub.ids.trigger}
+      id={props.id ?? sub.ids.trigger}
       tabindex={-1}
       aria-haspopup="menu"
       aria-expanded={sub.open() ? 'true' : 'false'}

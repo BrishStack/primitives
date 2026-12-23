@@ -1,3 +1,4 @@
+import { styleText } from '../internal/style.js';
 import {
   createContext,
   effect,
@@ -96,7 +97,7 @@ function Viewport(props: PartProps<'div'>): Renderable {
       tag="div"
       tabindex={0}
       {...rest}
-      style={`display:flex;overflow-x:auto;scroll-snap-type:x mandatory;${typeof own.style === 'string' ? own.style : ''}`}
+      style={`display:flex;overflow-x:auto;scroll-snap-type:x mandatory;${styleText(own.style)}`}
       ref={mergeRefs<HTMLElement>(own.ref as never, setElement)}
       onScroll={composeHandlers(own.onScroll as ((event: Event) => void) | undefined, () => {
         clearTimeout(settle);
@@ -119,7 +120,7 @@ function Slide(props: PartProps<'div'>): Renderable {
       aria-label={carousel.label(position() + 1)}
       {...rest}
       data-state={carousel.index() === position() ? 'active' : 'inactive'}
-      style={`flex:0 0 100%;scroll-snap-align:start;${typeof own.style === 'string' ? own.style : ''}`}
+      style={`flex:0 0 100%;scroll-snap-align:start;${styleText(own.style)}`}
       ref={mergeRefs<HTMLElement>(own.ref as never, setElement)}
     />
   );

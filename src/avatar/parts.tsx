@@ -1,3 +1,4 @@
+import { styleText } from '../internal/style.js';
 import { createContext, type Renderable, Show, splitProps, useContext } from '@brishstack/js';
 import { composeHandlers } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
@@ -28,7 +29,7 @@ function Image(props: PartProps<'img'>): Renderable {
     <Polymorphic
       tag="img"
       {...rest}
-      style={`${typeof own.style === 'string' ? own.style : ''}${avatar.status() === 'loaded' ? '' : ';display:none'}`}
+      style={`${styleText(own.style)}${avatar.status() === 'loaded' ? '' : ';display:none'}`}
       onLoad={composeHandlers(own.onLoad as ((event: Event) => void) | undefined, () => avatar.setStatus('loaded'))}
       onError={composeHandlers(own.onError as ((event: Event) => void) | undefined, () => avatar.setStatus('error'))}
     />

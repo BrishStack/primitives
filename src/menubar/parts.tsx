@@ -64,7 +64,7 @@ function Trigger(props: PartProps<'button'>): Renderable {
       role="menuitem"
       {...rest}
       {...{ [ITEM]: '' }}
-      id={menu.ids.trigger}
+      id={props.id ?? menu.ids.trigger}
       tabindex={stop() === value ? 0 : -1}
       aria-haspopup="menu"
       aria-expanded={menu.open() ? 'true' : 'false'}

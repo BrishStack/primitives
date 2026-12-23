@@ -1,4 +1,5 @@
 import { createContext, type Renderable, splitProps, untrack, useContext } from '@brishstack/js';
+import { rtlOf } from '../internal/direction.js';
 import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createPinInput } from './create-pin-input.js';
@@ -130,7 +131,8 @@ function Input(props: PartProps<'input'> & { index: number }): Renderable {
             }
           } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
             event.preventDefault();
-            pin.focus(own.index + (event.key === 'ArrowLeft' ? -1 : 1));
+            const back = rtlOf(event.currentTarget as Element) === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+            pin.focus(own.index + (event.key === back ? -1 : 1));
           }
         },
       )}

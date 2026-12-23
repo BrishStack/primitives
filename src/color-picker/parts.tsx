@@ -1,3 +1,4 @@
+import { styleText } from '../internal/style.js';
 import { createContext, type Renderable, splitProps, untrack, useContext } from '@brishstack/js';
 import { rtlOf } from '../internal/direction.js';
 import { composeHandlers } from '../internal/events.js';
@@ -114,7 +115,7 @@ function Area(props: PartProps<'div'>): Renderable {
   return (
     <Slider
       {...rest}
-      style={`--bs-color-hue:${color.hsv().h};--bs-color-x:${percent(color.hsv().s)};--bs-color-y:${percent(100 - color.hsv().v)};touch-action:none;${typeof own.style === 'string' ? own.style : ''}`}
+      style={`--bs-color-hue:${color.hsv().h};--bs-color-x:${percent(color.hsv().s)};--bs-color-y:${percent(100 - color.hsv().v)};touch-action:none;${styleText(own.style)}`}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(color.hsv().s)}
@@ -145,7 +146,7 @@ function Hue(props: PartProps<'div'>): Renderable {
   return (
     <Slider
       {...rest}
-      style={`--bs-color-x:${color.hsv().h / 3.6}%;touch-action:none;${typeof own.style === 'string' ? own.style : ''}`}
+      style={`--bs-color-x:${color.hsv().h / 3.6}%;touch-action:none;${styleText(own.style)}`}
       aria-valuemin={0}
       aria-valuemax={360}
       aria-valuenow={Math.round(color.hsv().h)}
@@ -197,7 +198,7 @@ function Swatch(props: PartProps<'span'>): Renderable {
       tag="span"
       {...rest}
       data-value={color.value()}
-      style={`background-color:${color.value()};${typeof own.style === 'string' ? own.style : ''}`}
+      style={`background-color:${color.value()};${styleText(own.style)}`}
     />
   );
 }

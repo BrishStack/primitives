@@ -1,3 +1,4 @@
+import { styleText } from '../internal/style.js';
 import { For, memo, type Renderable, splitProps } from '@brishstack/js';
 import { composeHandlers } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
@@ -41,7 +42,7 @@ export function VirtualList(props: VirtualListProps): Renderable {
       tag="div"
       tabindex={0}
       {...rest}
-      style={`height:${own.height}px;overflow:auto;${typeof own.style === 'string' ? own.style : ''}`}
+      style={`height:${own.height}px;overflow:auto;${styleText(own.style)}`}
       onScroll={composeHandlers(own.onScroll as ((event: Event) => void) | undefined, (event: Event) =>
         list.setOffset((event.currentTarget as Element).scrollTop),
       )}

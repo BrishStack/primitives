@@ -1,12 +1,13 @@
-import { createContext, type Renderable, splitProps, untrack, useContext } from '@brishstack/js';
-import { composeHandlers } from '../internal/events.js';
+import { styleText } from '../internal/style.js';
+import { createContext, onMount, signal, type Renderable, splitProps, untrack, useContext } from '@brishstack/js';
+import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { createIds } from '../internal/ids.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createSplitter, type SplitterApi, type SplitterOptions } from './create-splitter.js';
 
-const SplitterContext = createContext<(SplitterApi & { panelId: string; nextPanel: () => number }) | undefined>(
-  undefined,
-);
+const SplitterContext = createContext<
+  (SplitterApi & { panelId: string; place: () => { ref: (el: Element) => void; first: () => boolean } }) | undefined
+>(undefined);
 
 function useSplitter() {
   const api = useContext(SplitterContext);
@@ -45,14 +46,38 @@ function Root(props: SplitterRootProps): Renderable {
     },
   });
   const ids = createIds('panel');
+  const [mounted, setMounted] = signal<Element[]>([]);
   let panels = 0;
+  // By page order once on the page. Before that, and on the server, by the order they are made in.
+  const place = () => {
+    const made = panels++;
+    let element: Element | undefined;
+    onMount(() => {
+      setMounted([...untrack(mounted), element as Element]);
+      return () => setMounted(untrack(mounted).filter((other) => other !== element));
+    });
+    return {
+      ref: (el: Element) => {
+        element = el;
+      },
+      first: () => {
+        // Read before the test below, so the style that asks also hears when the panels change.
+        const panels = mounted();
+        if (!element || !panels.includes(element)) return made === 0;
+        const at = element;
+        return panels.every(
+          (other) => other === at || at.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+      },
+    };
+  };
   return (
-    <SplitterContext.Provider value={{ ...api, panelId: ids.panel, nextPanel: () => panels++ }}>
+    <SplitterContext.Provider value={{ ...api, panelId: ids.panel, place }}>
       <Polymorphic
         tag="div"
         {...rest}
         data-orientation={api.orientation()}
-        style={`display:flex;flex-direction:${api.orientation() === 'vertical' ? 'column' : 'row'};${typeof own.style === 'string' ? own.style : ''}`}
+        style={`display:flex;flex-direction:${api.orientation() === 'vertical' ? 'column' : 'row'};${styleText(own.style)}`}
       />
     </SplitterContext.Provider>
   );
@@ -61,14 +86,15 @@ function Root(props: SplitterRootProps): Renderable {
 /** The first panel takes its share; the second takes the rest. */
 function Panel(props: PartProps<'div'>): Renderable {
   const api = useSplitter();
-  const first = api.nextPanel() === 0;
-  const [own, rest] = splitProps(props, ['style']);
+  const { ref, first } = api.place();
+  const [own, rest] = splitProps(props, ['style', 'ref']);
   return (
     <Polymorphic
       tag="div"
-      id={first ? api.panelId : undefined}
+      id={first() ? api.panelId : undefined}
       {...rest}
-      style={`${first ? `flex:0 0 ${api.size()}%` : 'flex:1 1 0'};overflow:auto;min-width:0;min-height:0;${typeof own.style === 'string' ? own.style : ''}`}
+      ref={mergeRefs<HTMLElement>(own.ref as never, ref)}
+      style={`${first() ? `flex:0 0 ${api.size()}%` : 'flex:1 1 0'};overflow:auto;min-width:0;min-height:0;${styleText(own.style)}`}
     />
   );
 }
