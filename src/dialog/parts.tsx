@@ -6,7 +6,7 @@ import { createPresence } from '../internal/presence.js';
 import { warn } from '../internal/warn.js';
 import { createDialog, type DialogApi, type DialogOptions } from './create-dialog.js';
 
-const DialogContext = createContext<DialogApi | undefined>(undefined);
+export const DialogContext = createContext<DialogApi | undefined>(undefined);
 
 function useDialog(): DialogApi {
   const dialog = useContext(DialogContext);
@@ -20,8 +20,9 @@ export type DialogRootProps = Omit<DialogOptions, 'open' | 'role' | 'initialFocu
   children?: Renderable;
 };
 
-function Root(props: DialogRootProps): Renderable {
-  const dialog = createDialog({
+/** `Root`'s props as options, read when used, so they stay live. */
+export function rootOptions(props: DialogRootProps): DialogOptions {
+  return {
     open: () => props.open,
     defaultOpen: props.defaultOpen,
     onOpenChange: (open) => props.onOpenChange?.(open),
@@ -41,7 +42,11 @@ function Root(props: DialogRootProps): Renderable {
     onCloseAutoFocus: (event) => props.onCloseAutoFocus?.(event),
     onEscapeKeyDown: (event) => props.onEscapeKeyDown?.(event),
     onPointerDownOutside: (event) => props.onPointerDownOutside?.(event),
-  });
+  };
+}
+
+function Root(props: DialogRootProps): Renderable {
+  const dialog = createDialog(rootOptions(props));
   return <DialogContext.Provider value={dialog}>{props.children}</DialogContext.Provider>;
 }
 

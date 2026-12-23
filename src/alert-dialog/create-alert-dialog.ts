@@ -1,0 +1,55 @@
+import { effect, signal, untrack } from '@brishstack/js';
+import { createDialog, type DialogOptions } from '../dialog/create-dialog.js';
+import { warn } from '../internal/warn.js';
+
+/** A dialog's options, without the ones an alert dialog fixes: it is always modal and never closes on an outside press. */
+export type AlertDialogOptions = Omit<DialogOptions, 'modal' | 'closeOnOutsidePress' | 'role' | 'initialFocus'>;
+
+export type AlertDialogApi = ReturnType<typeof createAlertDialog>;
+
+/**
+ * A dialog that must be answered: `role="alertdialog"`, modal, not dismissed by a press outside, and
+ * focus starts on Cancel, so that Enter does not run the destructive action. Escape counts as Cancel.
+ */
+export function createAlertDialog(options: AlertDialogOptions = {}) {
+  let cancelEl: HTMLElement | undefined;
+  const [cancels, setCancels] = signal(0);
+  // Inherited, not copied: the options stay lazily read.
+  const dialog = createDialog(
+    Object.create(options, {
+      modal: { value: true },
+      closeOnOutsidePress: { value: false },
+      role: { value: 'alertdialog' },
+      initialFocus: { value: () => cancelEl },
+    }) as DialogOptions,
+  );
+
+  // The parts register after the content renders, so look a moment later.
+  effect(() => {
+    if (!dialog.open()) return;
+    queueMicrotask(() => {
+      if (!untrack(dialog.open)) return;
+      warn(!untrack(dialog.hasDescription), 'AlertDialog needs a Description, so the user knows what they decide.');
+      warn(untrack(cancels) === 0, 'AlertDialog needs a Cancel, the safe way out.');
+    });
+  });
+
+  return {
+    ...dialog,
+    registerCancel() {
+      setCancels((n) => n + 1);
+      return () => setCancels((n) => n - 1);
+    },
+    getCancelProps() {
+      return {
+        onClick: dialog.close,
+        ref: (el: HTMLElement) => {
+          cancelEl = el;
+        },
+      };
+    },
+    getActionProps() {
+      return { onClick: dialog.close };
+    },
+  };
+}

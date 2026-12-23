@@ -136,6 +136,8 @@ export function createDialog(options: DialogOptions = {}) {
     registerContent(el: HTMLElement | undefined) {
       setContentEl(el);
     },
+    hasTitle: () => titles() > 0,
+    hasDescription: () => descriptions() > 0,
     /** For a `Title` part: counts it while it is mounted, and returns the function that uncounts it. */
     registerTitle() {
       setTitles((n) => n + 1);
