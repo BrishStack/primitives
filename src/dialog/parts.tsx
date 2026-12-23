@@ -1,5 +1,6 @@
 import { createContext, onCleanup, onMount, type Renderable, Show, splitProps, useContext } from '@brishstack/js';
 import { Portal } from '@brishstack/web';
+import { rtlOf } from '../internal/direction.js';
 import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createPresence } from '../internal/presence.js';
@@ -91,7 +92,15 @@ function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof 
   const [own, rest] = splitProps(props, ['ref', 'presence']);
   onCleanup(() => dialog.registerContent(undefined));
   const base = dialog.getContentProps();
-  return <Polymorphic tag="div" {...rest} {...base} ref={mergeRefs(own.ref as never, base.ref, own.presence.ref)} />;
+  return (
+    <Polymorphic
+      tag="div"
+      dir={rtlOf(dialog.trigger())}
+      {...rest}
+      {...base}
+      ref={mergeRefs(own.ref as never, base.ref, own.presence.ref)}
+    />
+  );
 }
 
 function Content(props: PartProps<'div'>): Renderable {

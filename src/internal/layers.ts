@@ -45,8 +45,26 @@ function outsideLayer(event: Event): Layer | undefined {
   return undefined;
 }
 
+let cancelTap: (() => void) | undefined;
+
 function onPointerdown(event: PointerEvent): void {
-  outsideLayer(event)?.onOutsidePress?.(event);
+  cancelTap?.();
+  const layer = outsideLayer(event);
+  if (!layer?.onOutsidePress) return;
+  if (event.pointerType !== 'touch') {
+    layer.onOutsidePress(event);
+    return;
+  }
+  // A finger that scrolls the page ends with no click, so a touch counts only once it is a tap.
+  const tap = () => {
+    cancelTap?.();
+    if (stack.includes(layer)) layer.onOutsidePress?.(event);
+  };
+  cancelTap = () => {
+    document.removeEventListener('click', tap, true);
+    cancelTap = undefined;
+  };
+  document.addEventListener('click', tap, true);
 }
 
 function onFocusin(event: FocusEvent): void {
@@ -62,6 +80,7 @@ const listeners: [string, EventListener][] = [
   ['focusin', onFocusin as EventListener],
 ];
 function listen(add: boolean): void {
+  if (!add) cancelTap?.();
   for (const [type, listener] of listeners) {
     if (add) document.addEventListener(type, listener, true);
     else document.removeEventListener(type, listener, true);

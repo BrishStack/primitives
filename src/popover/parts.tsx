@@ -1,6 +1,7 @@
 import { effect, onCleanup, type Renderable, Show, signal, splitProps, useContext } from '@brishstack/js';
 import { Portal } from '@brishstack/web';
 import { Dialog, DialogContext, type DialogRootProps, rootOptions } from '../dialog/parts.js';
+import { rtlOf } from '../internal/direction.js';
 import { mergeRefs } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createPresence } from '../internal/presence.js';
@@ -50,6 +51,7 @@ function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof 
   return (
     <Polymorphic
       tag="div"
+      dir={rtlOf(popover.trigger())}
       {...rest}
       {...base}
       data-placement={popover.position.placement()}

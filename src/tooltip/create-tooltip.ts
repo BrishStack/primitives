@@ -106,6 +106,7 @@ export function createTooltip(options: TooltipOptions = {}) {
     position,
     show,
     hide,
+    trigger: triggerEl,
     registerTrigger: (el: HTMLElement | undefined) => setTriggerEl(el),
     registerContent: (el: HTMLElement | undefined) => setContentEl(el),
     getTriggerProps() {

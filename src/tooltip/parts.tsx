@@ -9,6 +9,7 @@ import {
   useContext,
 } from '@brishstack/js';
 import { Portal } from '@brishstack/web';
+import { rtlOf } from '../internal/direction.js';
 import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createPresence } from '../internal/presence.js';
@@ -125,6 +126,7 @@ function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof 
   return (
     <Polymorphic
       tag="div"
+      dir={rtlOf(tooltip.trigger())}
       {...rest}
       id={base.id}
       role={base.role}

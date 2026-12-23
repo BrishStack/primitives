@@ -143,3 +143,14 @@ test('axe finds no violations', async () => {
   const results = await axe.run(document.body);
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`)).toEqual([]);
 });
+
+test('the content keeps the direction of its trigger when only part of the page is right-to-left', async () => {
+  mount(() => (
+    <div dir="rtl">
+      <Basic />
+    </div>
+  ));
+  await userEvent.click($('#open'));
+  await frames();
+  expect(content()?.getAttribute('dir')).toBe('rtl');
+});

@@ -139,3 +139,21 @@ test('a layer with no outside-press handler lets the press through, but a press 
   press(box());
   expect(onOutsidePress).toHaveBeenCalledTimes(1);
 });
+
+test('a touch outside dismisses on the tap, so scrolling the page with a finger does not', () => {
+  const node = box();
+  const outside = box();
+  const onOutsidePress = vi.fn();
+  add(layerOn(node, { onOutsidePress }));
+  const touch = () =>
+    outside.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true, composed: true }));
+  touch();
+  expect(onOutsidePress).not.toHaveBeenCalled();
+  outside.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+  expect(onOutsidePress).toHaveBeenCalledTimes(1);
+  // A scroll ends with no click: the next tap elsewhere is its own.
+  touch();
+  node.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse', bubbles: true, composed: true }));
+  node.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+  expect(onOutsidePress).toHaveBeenCalledTimes(1);
+});
