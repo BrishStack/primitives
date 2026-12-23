@@ -1,0 +1,80 @@
+{
+  "name": "@brishstack/primitives",
+  "version": "0.0.0",
+  "description": "Unstyled, accessible component behaviour: focus, keyboard, ARIA, positioning and dismissal.",
+  "keywords": [
+    "brishstack",
+    "headless",
+    "primitives",
+    "accessibility",
+    "components"
+  ],
+  "license": "MIT",
+  "author": "BrishStack",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BrishStack/primitives.git"
+  },
+  "homepage": "https://github.com/BrishStack/primitives#readme",
+  "bugs": {
+    "url": "https://github.com/BrishStack/primitives/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!dist/.tsbuildinfo"
+  ],
+  "scripts": {
+    "test": "vitest run --project node --project dom",
+    "test:browser": "vitest run --project browser",
+    "coverage": "vitest run --coverage --project node --project dom",
+    "typecheck": "\"${TSC:-tsc}\" --noEmit",
+    "build": "\"${TSC:-tsc}\" -p tsconfig.build.json && bsc src --out-dir dist",
+    "size": "node scripts/size.mjs",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "check": "biome check --error-on-warnings .",
+    "check:packed": "node scripts/check-packed.mjs",
+    "changeset": "changeset",
+    "version-packages": "changeset version && node scripts/sync-version.mjs && npm install --package-lock-only"
+  },
+  "peerDependencies": {
+    "@brishstack/js": "0.0.0",
+    "@brishstack/signals": "0.0.0",
+    "@brishstack/web": "0.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@brishstack/compiler": "file:../js/packages/compiler",
+    "@brishstack/js": "file:../js/packages/core",
+    "@brishstack/signals": "file:../js/packages/signals",
+    "@brishstack/tsconfig": "^0.1.1",
+    "@brishstack/web": "file:../js/packages/web",
+    "@changesets/cli": "^3.1.0",
+    "@types/node": "^26.6.12",
+    "@vitest/browser-playwright": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
+    "axe-core": "4.14.1",
+    "esbuild": "^0.28.2",
+    "happy-dom": "21.0.4",
+    "playwright": "1.66.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3",
+    "vitest": "5.1.2"
+  }
+}
