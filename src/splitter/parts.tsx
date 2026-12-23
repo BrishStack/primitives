@@ -76,8 +76,18 @@ function Panel(props: PartProps<'div'>): Renderable {
 /** The divider. Name it with `aria-label`. */
 function Handle(props: PartProps<'div'>): Renderable {
   const api = useSplitter();
-  const [own, rest] = splitProps(props, ['onKeyDown', 'onPointerDown', 'onPointerMove', 'onPointerUp']);
+  const [own, rest] = splitProps(props, [
+    'onKeyDown',
+    'onPointerDown',
+    'onPointerMove',
+    'onPointerUp',
+    'onPointerCancel',
+    'onLostPointerCapture',
+  ]);
   let dragging = false;
+  const release = () => {
+    dragging = false;
+  };
   const vertical = () => api.orientation() === 'vertical';
   const onKeyDown = (event: KeyboardEvent) => {
     const rtl = !vertical() && getComputedStyle(event.currentTarget as Element).direction === 'rtl';
@@ -135,9 +145,12 @@ function Handle(props: PartProps<'div'>): Renderable {
           api.setSize(share * 100);
         },
       )}
-      onPointerUp={composeHandlers(own.onPointerUp as ((event: PointerEvent) => void) | undefined, () => {
-        dragging = false;
-      })}
+      onPointerUp={composeHandlers(own.onPointerUp as ((event: PointerEvent) => void) | undefined, release)}
+      onPointerCancel={composeHandlers(own.onPointerCancel as ((event: PointerEvent) => void) | undefined, release)}
+      onLostPointerCapture={composeHandlers(
+        own.onLostPointerCapture as ((event: PointerEvent) => void) | undefined,
+        release,
+      )}
     />
   );
 }

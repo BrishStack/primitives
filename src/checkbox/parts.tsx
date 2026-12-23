@@ -57,6 +57,8 @@ function Root(props: CheckboxRootProps): Renderable {
           name={own.name}
           value={own.value}
           checked={checkbox.checked() === true}
+          defaultChecked={own.defaultChecked === true}
+          onReset={() => checkbox.setChecked(own.defaultChecked ?? false)}
           required={own.required}
           disabled={own.disabled}
         />

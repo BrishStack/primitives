@@ -71,7 +71,9 @@ function Root(props: ListboxRootProps): Renderable {
       >
         {own.children}
         {own.name !== undefined && (
-          <For each={state.values()}>{(value) => <input type="hidden" name={own.name} value={value} />}</For>
+          <For each={state.values()}>
+            {(value) => <input type="hidden" name={own.name} value={value} disabled={own.disabled} />}
+          </For>
         )}
       </Polymorphic>
     </ListboxContext.Provider>

@@ -27,6 +27,8 @@ export function createRadioGroup(options: RadioGroupOptions = {}) {
   return {
     value,
     select: (next: string) => setValue(next),
+    /** Back to the starting choice, as a form's reset does. */
+    reset: () => setValue(options.defaultValue),
     register: tabs.register,
     getRootProps() {
       return {

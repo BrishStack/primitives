@@ -9,6 +9,8 @@ export interface DateFieldOptions {
   /** A whole date, or `null` once a part is emptied. */
   onValueChange?: ((value: CalendarDate | null) => void) | undefined;
   locale?: string | undefined;
+  /** A whole date that may not be chosen: it is marked, and the value stays `null`. */
+  isInvalid?: ((date: CalendarDate) => boolean) | undefined;
 }
 
 export type DateFieldApi = ReturnType<typeof createDateField>;
@@ -28,7 +30,10 @@ export function createDateField(options: DateFieldOptions = {}) {
   const sync = () => {
     const next = untrack(value);
     if (next) setDraft(next);
-    else if (whole(untrack(draft))) setDraft({});
+    else {
+      const d = untrack(draft);
+      if (whole(d) && !options.isInvalid?.(d)) setDraft({});
+    }
   };
   effect(() => {
     value();
@@ -36,7 +41,7 @@ export function createDateField(options: DateFieldOptions = {}) {
   });
   const commit = () => {
     const d = untrack(draft);
-    const next = whole(d) ? d : null;
+    const next = whole(d) && !options.isInvalid?.(d) ? d : null;
     const current = untrack(value);
     if ((next && toISODate(next)) === (current && toISODate(current))) return;
     setValue(next);
@@ -91,5 +96,9 @@ export function createDateField(options: DateFieldOptions = {}) {
   })
     .formatToParts(toDate({ year: 2000, month: 1, day: 2 }))
     .map((part) => segments[part.type] ?? part.value);
-  return { locale, value, items, commit };
+  const invalid = () => {
+    const d = draft();
+    return whole(d) && Boolean(options.isInvalid?.(d));
+  };
+  return { locale, value, items, commit, invalid };
 }

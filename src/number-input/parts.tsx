@@ -52,7 +52,9 @@ function Root(props: NumberInputRootProps): Renderable {
       <Polymorphic tag="div" {...rest}>
         {own.children}
         {/* The form gets the plain number, not the text in the locale's digits. */}
-        {own.name !== undefined && <input type="hidden" name={own.name} value={String(api.value() ?? '')} />}
+        {own.name !== undefined && (
+          <input type="hidden" name={own.name} value={String(api.value() ?? '')} disabled={own.disabled} />
+        )}
       </Polymorphic>
     </NumberContext.Provider>
   );

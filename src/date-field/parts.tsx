@@ -13,6 +13,8 @@ export type DateFieldRootProps = Omit<PartProps<'div'>, 'children'> & {
   disabled?: boolean | undefined;
   /** Submits the date as `YYYY-MM-DD` with the form. */
   name?: string | undefined;
+  /** Dates that may not be chosen. */
+  isInvalid?: ((date: CalendarDate) => boolean) | undefined;
   /** Names for the parts, in place of the locale's. */
   labels?: Partial<Record<'year' | 'month' | 'day', string>> | undefined;
 };
@@ -27,21 +29,30 @@ function Root(props: DateFieldRootProps): Renderable {
     'disabled',
     'name',
     'labels',
+    'isInvalid',
   ]);
   const field = createDateField({
     value: () => own.value,
     defaultValue: own.defaultValue,
     onValueChange: (next) => own.onValueChange?.(next),
     locale: own.locale,
+    isInvalid: (date) => Boolean(own.isInvalid?.(date)),
   });
   return (
-    <Polymorphic tag="div" role="group" data-disabled={own.disabled ? '' : undefined} {...rest}>
+    <Polymorphic
+      tag="div"
+      role="group"
+      data-disabled={own.disabled ? '' : undefined}
+      data-invalid={field.invalid() ? '' : undefined}
+      {...rest}
+    >
       <Segments
         locale={field.locale}
         items={field.items}
         labels={own.labels}
         disabled={own.disabled}
         commit={field.commit}
+        invalid={field.invalid()}
       />
       {own.name !== undefined && (
         <input

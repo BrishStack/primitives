@@ -1,3 +1,4 @@
+import { FormValue } from '../internal/form-input.js';
 import {
   createContext,
   effect,
@@ -29,6 +30,8 @@ export type ComboboxRootProps = {
   open?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
   disabled?: boolean | undefined;
+  /** A form is not submitted while nothing is chosen. */
+  required?: boolean | undefined;
   name?: string | undefined;
   placement?: Placement | undefined;
   offset?: number | undefined;
@@ -128,7 +131,9 @@ function Root(props: ComboboxRootProps): Renderable {
   return (
     <ComboboxContext.Provider value={state}>
       {props.children}
-      {props.name !== undefined && <input type="hidden" name={props.name} value={value() ?? ''} />}
+      {props.name !== undefined && (
+        <FormValue name={props.name} value={value() ?? ''} required={props.required} disabled={props.disabled} />
+      )}
     </ComboboxContext.Provider>
   );
 }
@@ -169,9 +174,13 @@ function Input(props: PartProps<'input'>): Renderable {
       disabled={combobox.disabled()}
       prop:value={combobox.text()}
       ref={mergeRefs<HTMLElement>(own.ref as never, combobox.setInput)}
-      onInput={composeHandlers(own.onInput as ((event: Event) => void) | undefined, (event: Event) =>
-        combobox.type((event.target as HTMLInputElement).value),
-      )}
+      onInput={composeHandlers(own.onInput as ((event: Event) => void) | undefined, (event: Event) => {
+        const el = event.target as HTMLInputElement;
+        combobox.type(el.value);
+        // A parent that owns the text may have refused the change. Not while composing, which this would break.
+        if (!(event as InputEvent).isComposing && el.value !== untrack(combobox.text))
+          el.value = untrack(combobox.text);
+      })}
       onClick={composeHandlers(own.onClick as ((event: Event) => void) | undefined, () => combobox.setOpen(true))}
       onKeyDown={composeHandlers(own.onKeyDown as ((event: KeyboardEvent) => void) | undefined, onKeyDown)}
     />

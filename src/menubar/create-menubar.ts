@@ -7,9 +7,15 @@ export type MenubarApi = ReturnType<typeof createMenubar>;
 export function createMenubar() {
   const [open, setOpen] = signal<string | undefined>(undefined);
   const [focused, setFocused] = signal<string | undefined>(undefined);
-  const [values, setValues] = signal<string[]>([]);
+  const [mounted, setValues] = signal<string[]>([]);
   const triggers = new Map<string, () => HTMLElement | undefined>();
   const menus = new Map<string, Menu>();
+  /** The menus in page order, however they arrived. */
+  const values = () =>
+    [...mounted()].sort((a, b) => {
+      const [x, y] = [triggers.get(a)?.(), triggers.get(b)?.()];
+      return x && y && x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_PRECEDING ? 1 : -1;
+    });
   /** Moves to the menu `step` places from `value`, opening it if one was open. */
   const move = (value: string, step: 1 | -1) => {
     const all = untrack(values);

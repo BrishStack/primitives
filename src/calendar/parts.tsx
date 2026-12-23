@@ -148,7 +148,11 @@ function Grid(props: PartProps<'table'>): Renderable {
           aria-label={calendar.format(date, { dateStyle: 'full' })}
           aria-disabled={calendar.unavailable(date) ? 'true' : undefined}
           tabindex={!outside && compareDates(calendar.focused(), date) === 0 ? 0 : -1}
-          onClick={() => calendar.select(date)}
+          onClick={(event: MouseEvent) => {
+            const grid = (event.currentTarget as Element).closest('table') as Element;
+            // A day of the next month turns the page, which replaces the button that was pressed.
+            if (calendar.select(date) && outside) queueMicrotask(() => dayIn(grid, date)?.focus());
+          }}
         >
           {new Intl.NumberFormat(calendar.locale()).format(date.day)}
         </button>

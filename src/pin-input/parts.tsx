@@ -75,7 +75,7 @@ function Root(props: PinInputRootProps): Renderable {
     <PinContext.Provider value={state}>
       <Polymorphic tag="div" role="group" {...rest}>
         {own.children}
-        {own.name !== undefined && <input type="hidden" name={own.name} value={pin.value()} />}
+        {own.name !== undefined && <input type="hidden" name={own.name} value={pin.value()} disabled={own.disabled} />}
       </Polymorphic>
     </PinContext.Provider>
   );

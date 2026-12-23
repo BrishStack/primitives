@@ -41,7 +41,10 @@ function drag(move: (x: number, y: number) => void) {
   let dragging = false;
   const at = (event: PointerEvent) => {
     const box = (event.currentTarget as Element).getBoundingClientRect();
-    if (box.width && box.height) move((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height);
+    if (!box.width || !box.height) return;
+    const x = (event.clientX - box.left) / box.width;
+    const rtl = rtlOf(event.currentTarget as HTMLElement) === 'rtl';
+    move(rtl ? 1 - x : x, (event.clientY - box.top) / box.height);
   };
   return {
     down(event: PointerEvent) {

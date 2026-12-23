@@ -31,7 +31,10 @@ export type CarouselRootProps = PartProps<'div'> &
 
 function Root(props: CarouselRootProps): Renderable {
   const [own, rest] = splitProps(props, ['index', 'defaultIndex', 'onIndexChange', 'loop', 'locale']);
-  const [slides, setSlides] = signal<Element[]>([]);
+  const [mounted, setSlides] = signal<Element[]>([]);
+  // Page order, not the order they arrived in: a slide added first is first.
+  const slides = () =>
+    [...mounted()].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING ? 1 : -1));
   const api = createCarousel({
     index: () => own.index,
     defaultIndex: own.defaultIndex,
@@ -45,8 +48,8 @@ function Root(props: CarouselRootProps): Renderable {
     ...api,
     slides,
     register(slide) {
-      setSlides([...untrack(slides), slide]);
-      return () => setSlides(untrack(slides).filter((other) => other !== slide));
+      setSlides([...untrack(mounted), slide]);
+      return () => setSlides(untrack(mounted).filter((other) => other !== slide));
     },
     label: (position) => {
       const format = new Intl.NumberFormat(own.locale);

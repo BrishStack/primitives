@@ -27,6 +27,7 @@ export interface SegmentsProps {
   items: (Segment | string)[];
   labels?: Partial<Record<string, string>> | undefined;
   disabled?: boolean | undefined;
+  invalid?: boolean | undefined;
   /** Focus left a segment: what was half typed is final. */
   commit: () => void;
 }
@@ -109,6 +110,7 @@ export function Segments(props: SegmentsProps): Renderable {
         data-segment={part.type}
         data-placeholder={part.value() === undefined ? '' : undefined}
         aria-label={props.labels?.[part.type] ?? names.of(part.type)}
+        aria-invalid={props.invalid ? 'true' : undefined}
         aria-valuemin={part.min}
         aria-valuemax={part.max()}
         aria-valuenow={part.value()}

@@ -65,7 +65,7 @@ function Root(props: SliderRootProps): Renderable {
 
 function Track(props: PartProps<'div'>): Renderable {
   useSlider();
-  return <Polymorphic tag="div" {...props} />;
+  return <Polymorphic tag="div" data-bs-track="" {...props} />;
 }
 
 /** The filled part of the track, between the thumbs or from the start. */

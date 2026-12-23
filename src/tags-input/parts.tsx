@@ -62,10 +62,12 @@ function Root(props: TagsInputRootProps): Renderable {
   };
   return (
     <TagsContext.Provider value={state}>
-      <Polymorphic tag="div" {...rest} data-disabled={own.disabled ? '' : undefined}>
+      <Polymorphic tag="div" data-bs-tags="" {...rest} data-disabled={own.disabled ? '' : undefined}>
         {own.children}
         {own.name !== undefined && (
-          <For each={tags.values()}>{(value) => <input type="hidden" name={own.name} value={value} />}</For>
+          <For each={tags.values()}>
+            {(value) => <input type="hidden" name={own.name} value={value} disabled={own.disabled} />}
+          </For>
         )}
       </Polymorphic>
     </TagsContext.Provider>
@@ -99,10 +101,21 @@ function Remove(props: PartProps<'button'>): Renderable {
     <Polymorphic
       tag="button"
       type="button"
+      data-bs-remove=""
       aria-label={tags.removeLabel(value())}
       disabled={tags.disabled()}
       {...rest}
-      onClick={composeHandlers(own.onClick as ((event: Event) => void) | undefined, () => tags.remove(untrack(value)))}
+      onClick={composeHandlers(own.onClick as ((event: Event) => void) | undefined, (event: Event) => {
+        const button = event.currentTarget as HTMLElement;
+        const root = button.closest('[data-bs-tags]');
+        const focused = document.activeElement === button;
+        const at = [...(root?.querySelectorAll('[data-bs-remove]') ?? [])].indexOf(button);
+        tags.remove(untrack(value));
+        if (!focused || button.isConnected) return;
+        // The button went with its tag: on to the next one, or back to typing.
+        const next = root?.querySelectorAll<HTMLElement>('[data-bs-remove]')[at];
+        (next ?? root?.querySelector<HTMLElement>('[data-bs-tags-input]'))?.focus();
+      })}
     />
   );
 }
@@ -114,6 +127,7 @@ function Input(props: PartProps<'input'>): Renderable {
   return (
     <Polymorphic
       tag="input"
+      data-bs-tags-input=""
       {...rest}
       disabled={tags.disabled()}
       onInput={composeHandlers(own.onInput as ((event: Event) => void) | undefined, (event: Event) => {

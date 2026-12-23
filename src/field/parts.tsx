@@ -46,15 +46,16 @@ function Label(props: PartProps<'label'>): Renderable {
 /** The input, or whatever `as` names: it gets the id, description, and invalid, required and disabled states. */
 function Control(props: PartProps<'input'>): Renderable {
   const field = useField();
+  const [own, rest] = splitProps(props, ['required', 'disabled', 'aria-describedby']);
   return (
     <Polymorphic
       tag="input"
-      {...props}
+      {...rest}
       id={field.ids.control}
-      aria-describedby={field.describedBy()}
+      aria-describedby={[own['aria-describedby'], field.describedBy()].filter(Boolean).join(' ') || undefined}
       aria-invalid={field.invalid() ? 'true' : undefined}
-      required={field.required()}
-      disabled={field.disabled()}
+      required={field.required() || Boolean(own.required)}
+      disabled={field.disabled() || Boolean(own.disabled)}
     />
   );
 }

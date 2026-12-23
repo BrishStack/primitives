@@ -4,7 +4,14 @@ import { FormInput } from '../internal/form-input.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createRadioGroup, type RadioGroupApi, type RadioGroupOptions } from './create-radio-group.js';
 
-const GroupContext = createContext<(RadioGroupApi & { name: () => string | undefined }) | undefined>(undefined);
+const GroupContext = createContext<
+  | (RadioGroupApi & {
+      name: () => string | undefined;
+      required: () => boolean | undefined;
+      initial: string | undefined;
+    })
+  | undefined
+>(undefined);
 const ItemContext = createContext<(() => boolean) | undefined>(undefined);
 
 function useGroup() {
@@ -46,7 +53,9 @@ function Root(props: RadioGroupRootProps): Renderable {
     },
   });
   return (
-    <GroupContext.Provider value={{ ...group, name: () => own.name }}>
+    <GroupContext.Provider
+      value={{ ...group, name: () => own.name, required: () => own.required, initial: own.defaultValue }}
+    >
       <Polymorphic tag="div" {...rest} {...group.getRootProps()}>
         {own.children}
       </Polymorphic>
@@ -77,7 +86,16 @@ function Item(props: PartProps<'button'> & { value: string }): Renderable {
         {own.children}
       </Polymorphic>
       {group.name() !== undefined && (
-        <FormInput type="radio" name={group.name() as string} value={own.value} checked={checked()} />
+        <FormInput
+          type="radio"
+          name={group.name() as string}
+          value={own.value}
+          checked={checked()}
+          defaultChecked={group.initial === own.value}
+          onReset={group.reset}
+          required={group.required()}
+          disabled={Boolean(base.disabled)}
+        />
       )}
     </ItemContext.Provider>
   );

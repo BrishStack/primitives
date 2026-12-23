@@ -1,4 +1,4 @@
-import { signal } from '@brishstack/js';
+import { memo, signal } from '@brishstack/js';
 
 export interface VirtualizerOptions {
   count: () => number;
@@ -15,13 +15,19 @@ export type VirtualizerApi = ReturnType<typeof createVirtualizer>;
 /** Which items of a long list are in view. Sizes are given, not measured. */
 export function createVirtualizer(options: VirtualizerOptions) {
   const [offset, setOffset] = signal(0);
-  let sums: number[] = [0];
+  // Where each item begins, worked out again when the count or a size it reads changes.
+  const sums = memo(() => {
+    const size = options.itemSize;
+    const starts = [0];
+    if (typeof size === 'function') {
+      for (let i = 0; i < options.count(); i++) starts.push((starts[i] as number) + size(i));
+    }
+    return starts;
+  });
   /** How far down item `index` begins. */
   const start = (index: number): number => {
     const size = options.itemSize;
-    if (typeof size === 'number') return index * size;
-    while (sums.length <= index) sums.push((sums[sums.length - 1] as number) + size(sums.length - 1));
-    return sums[index] as number;
+    return typeof size === 'number' ? index * size : (sums()[index] as number);
   };
   // The first index in [0, count] beginning at or after `at`.
   const from = (at: number) => {
@@ -45,10 +51,6 @@ export function createVirtualizer(options: VirtualizerOptions) {
       // The item that covers the top edge is the one before the first that begins below it.
       const first = Math.max(from(offset() + 1) - 1, 0);
       return [Math.max(first - overscan, 0), Math.min(from(offset() + options.height()) + overscan, options.count())];
-    },
-    /** Call when sizes change for the same indexes. */
-    reset() {
-      sums = [0];
     },
   };
 }

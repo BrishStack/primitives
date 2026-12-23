@@ -1,3 +1,4 @@
+import { FormValue } from '../internal/form-input.js';
 import {
   createContext,
   effect,
@@ -119,7 +120,9 @@ function Root(props: SelectRootProps): Renderable {
   return (
     <SelectContext.Provider value={state}>
       {props.children}
-      {props.name !== undefined && <input type="hidden" name={props.name} value={value() ?? ''} />}
+      {props.name !== undefined && (
+        <FormValue name={props.name} value={value() ?? ''} required={props.required} disabled={props.disabled} />
+      )}
     </SelectContext.Provider>
   );
 }

@@ -1,7 +1,7 @@
 import { createContext, type Renderable, splitProps, useContext } from '@brishstack/js';
 import { Calendar, type CalendarRootProps } from '../calendar/parts.js';
 import { DateField, type DateFieldRootProps } from '../date-field/parts.js';
-import type { CalendarDate } from '../internal/date.js';
+import { type CalendarDate, compareDates } from '../internal/date.js';
 import { Popover, type PopoverRootProps } from '../popover/parts.js';
 import { createDatePicker, type DatePickerApi } from './create-date-picker.js';
 
@@ -56,11 +56,24 @@ function Root(props: DatePickerRootProps): Renderable {
   );
 }
 
+const outside = (options: DatePickerRootProps, date: CalendarDate): boolean =>
+  Boolean(
+    (options.min && compareDates(date, options.min) < 0) ||
+      (options.max && compareDates(date, options.max) > 0) ||
+      options.isDateUnavailable?.(date),
+  );
+
 /** The typed field, kept in step with the calendar. */
 function Field(props: Omit<DateFieldRootProps, 'value' | 'defaultValue' | 'onValueChange'>): Renderable {
   const picker = usePicker();
   return (
-    <DateField.Root locale={picker.options.locale} {...props} value={picker.value()} onValueChange={picker.setValue} />
+    <DateField.Root
+      locale={picker.options.locale}
+      isInvalid={(date: CalendarDate) => outside(picker.options, date)}
+      {...props}
+      value={picker.value()}
+      onValueChange={picker.setValue}
+    />
   );
 }
 

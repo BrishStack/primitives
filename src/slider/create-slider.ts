@@ -66,6 +66,12 @@ export function createSlider(options: SliderOptions = {}) {
     return min() + Math.min(Math.max(along, 0), 1) * (max() - min());
   };
 
+  const release = () => {
+    if (dragging === undefined) return;
+    dragging = undefined;
+    options.onValueCommit?.(untrack(values));
+  };
+
   return {
     values,
     percent,
@@ -80,7 +86,9 @@ export function createSlider(options: SliderOptions = {}) {
         onPointerDown(event: PointerEvent) {
           if (options.disabled || event.button !== 0) return;
           const root = event.currentTarget as HTMLElement;
-          const at = valueAt(root, event);
+          // A press on the slider's own label or number is not a press on the line.
+          if ((event.target as Element).closest?.('label, output')) return;
+          const at = valueAt(root.querySelector('[data-bs-track]') ?? root, event);
           const current = untrack(values);
           // The nearest thumb; of two on one spot, the one that can move toward the press.
           dragging = current.reduce((best, value, i) => {
@@ -97,13 +105,14 @@ export function createSlider(options: SliderOptions = {}) {
           setAt(dragging, at);
         },
         onPointerMove(event: PointerEvent) {
-          if (dragging !== undefined) setAt(dragging, valueAt(event.currentTarget as Element, event));
+          if (dragging !== undefined) {
+            const root = event.currentTarget as Element;
+            setAt(dragging, valueAt(root.querySelector('[data-bs-track]') ?? root, event));
+          }
         },
-        onPointerUp() {
-          if (dragging === undefined) return;
-          dragging = undefined;
-          options.onValueCommit?.(untrack(values));
-        },
+        onPointerUp: release,
+        onPointerCancel: release,
+        onLostPointerCapture: release,
       };
     },
     getRangeProps() {

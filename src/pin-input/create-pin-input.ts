@@ -34,7 +34,10 @@ export function createPinInput(options: PinInputOptions) {
   const type = () => options.type?.() ?? 'numeric';
   const apply = (next: string[]) => {
     setSlots(next);
-    setValue(next.join(''));
+    const joined = next.join('');
+    setValue(joined);
+    // A parent that owns the value may have refused it.
+    if (untrack(value) !== joined) setSlots(untrack(value).split(''));
   };
   return {
     value,

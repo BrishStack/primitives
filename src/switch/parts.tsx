@@ -53,6 +53,8 @@ function Root(props: SwitchRootProps): Renderable {
           name={own.name}
           value={own.value}
           checked={toggle.checked()}
+          defaultChecked={own.defaultChecked ?? false}
+          onReset={() => toggle.setChecked(own.defaultChecked ?? false)}
           required={own.required}
           disabled={own.disabled}
         />

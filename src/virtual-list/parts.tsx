@@ -26,7 +26,9 @@ export function VirtualList(props: VirtualListProps): Renderable {
   const list = createVirtualizer({
     count: () => own.count,
     height: () => own.height,
-    itemSize: own.itemSize,
+    get itemSize() {
+      return own.itemSize;
+    },
     overscan: own.overscan,
   });
   const range = memo(() => list.range().join(':'));

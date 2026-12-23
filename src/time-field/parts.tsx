@@ -47,7 +47,9 @@ function Root(props: TimeFieldRootProps): Renderable {
         disabled={own.disabled}
         commit={field.commit}
       />
-      {own.name !== undefined && <input type="hidden" name={own.name} prop:value={timeText(field.value())} />}
+      {own.name !== undefined && (
+        <input type="hidden" name={own.name} prop:value={timeText(field.value())} disabled={own.disabled} />
+      )}
     </Polymorphic>
   );
 }
