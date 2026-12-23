@@ -32,14 +32,26 @@ function onKeydown(event: KeyboardEvent): void {
   top()?.onEscape?.(event);
 }
 
+/**
+ * The layer that answers for a press or focus outside: the topmost one that takes it. A layer with
+ * no handler (a tooltip) is passed over, but an event inside it is inside, so nothing below it closes.
+ */
+function outsideLayer(event: Event): Layer | undefined {
+  for (let i = stack.length - 1; i >= 0; i--) {
+    const layer = stack[i]!;
+    if (inside(layer, event)) return undefined;
+    if (layer.onOutsidePress) return layer;
+  }
+  return undefined;
+}
+
 function onPointerdown(event: PointerEvent): void {
-  const layer = top();
-  if (layer?.onOutsidePress && !inside(layer, event)) layer.onOutsidePress(event);
+  outsideLayer(event)?.onOutsidePress?.(event);
 }
 
 function onFocusin(event: FocusEvent): void {
-  const layer = top();
-  if (layer?.dismissOnFocusOutside && layer.onOutsidePress && !inside(layer, event)) layer.onOutsidePress(event);
+  const layer = outsideLayer(event);
+  if (layer?.dismissOnFocusOutside) layer.onOutsidePress?.(event);
 }
 
 // Capture phase, so a handler that stops the event further down cannot hide it from the layer.

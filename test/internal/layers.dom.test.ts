@@ -127,3 +127,15 @@ test('createDismissableLayer honours enabled, escape and outsidePress', () => {
   pressEscape();
   expect(onDismiss).toHaveBeenCalledTimes(1);
 });
+
+test('a layer with no outside-press handler lets the press through, but a press inside it counts as inside', () => {
+  const dialogNode = box();
+  const tipNode = box();
+  const onOutsidePress = vi.fn();
+  add(layerOn(dialogNode, { onOutsidePress }));
+  add(layerOn(tipNode));
+  press(tipNode);
+  expect(onOutsidePress).not.toHaveBeenCalled();
+  press(box());
+  expect(onOutsidePress).toHaveBeenCalledTimes(1);
+});
