@@ -44,6 +44,22 @@
       "types": "./dist/tooltip/index.d.ts",
       "default": "./dist/tooltip/index.js"
     },
+    "./focus-scope": {
+      "types": "./dist/focus-scope/index.d.ts",
+      "default": "./dist/focus-scope/index.js"
+    },
+    "./presence": {
+      "types": "./dist/presence/index.d.ts",
+      "default": "./dist/presence/index.js"
+    },
+    "./portal": {
+      "types": "./dist/portal/index.d.ts",
+      "default": "./dist/portal/index.js"
+    },
+    "./internal": {
+      "types": "./dist/internal/index.d.ts",
+      "default": "./dist/internal/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -54,7 +70,7 @@
   "scripts": {
     "test": "vitest run --project node --project dom",
     "test:browser": "vitest run --project browser",
-    "coverage": "vitest run --coverage --project node --project dom",
+    "coverage": "vitest run --coverage --project node --project dom --project \"browser (chromium)\"",
     "typecheck": "\"${TSC:-tsc}\" --noEmit",
     "build": "\"${TSC:-tsc}\" -p tsconfig.build.json && bsc src --out-dir dist",
     "size": "node scripts/size.mjs",

@@ -36,6 +36,7 @@ export default defineConfig({
       include: ['src/**'],
       reporter: ['text', 'html', 'lcov'],
       reportsDirectory: 'coverage',
+      // Counted over the node, happy-dom and Chromium runs, since much behaviour only a real browser can show.
       // Raised as the code grows: a change that drops coverage fails `npm run coverage`.
       thresholds: { statements: 95, branches: 90, functions: 95, lines: 95 },
     },

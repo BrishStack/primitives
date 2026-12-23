@@ -124,6 +124,7 @@ jobs:
           git clone --depth 1 --branch main https://github.com/BrishStack/js.git ../js
           cd ../js && npm ci
       - run: npm ci
+      - run: npx playwright install --with-deps chromium
       - run: npm run coverage
 
   size:
