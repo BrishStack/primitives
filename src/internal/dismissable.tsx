@@ -3,9 +3,9 @@ import { type Layer, registerLayer } from './layers.js';
 
 export interface DismissableOptions {
   /** The layer's element, once it exists. */
-  node: () => Element | undefined;
+  node: () => Element | null | undefined;
   /** What opened the layer. A press on it does not count as outside. */
-  trigger?: (() => Element | undefined) | undefined;
+  trigger?: (() => Element | null | undefined) | undefined;
   /** Whether the layer is on the stack. Default: always. */
   enabled?: (() => boolean) | undefined;
   /** Whether Escape dismisses. Default: yes. */

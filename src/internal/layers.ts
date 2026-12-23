@@ -7,9 +7,9 @@
  */
 export interface Layer {
   /** The layer's element, once it exists. */
-  node: () => Element | undefined;
+  node: () => Element | null | undefined;
   /** What opened it: a press on it is not "outside", so the trigger can toggle the layer itself. */
-  trigger?: (() => Element | undefined) | undefined;
+  trigger?: (() => Element | null | undefined) | undefined;
   onEscape?: ((event: KeyboardEvent) => void) | undefined;
   onOutsidePress?: ((event: PointerEvent | FocusEvent) => void) | undefined;
   /** Also report focus moving outside, which is right for a layer that does not trap focus. */
@@ -24,7 +24,7 @@ function inside(layer: Layer, event: Event): boolean {
   const path = event.composedPath();
   const node = layer.node();
   const trigger = layer.trigger?.();
-  return (node !== undefined && path.includes(node)) || (trigger !== undefined && path.includes(trigger));
+  return (node != null && path.includes(node)) || (trigger != null && path.includes(trigger));
 }
 
 function onKeydown(event: KeyboardEvent): void {
