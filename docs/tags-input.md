@@ -1,0 +1,18 @@
+# TagsInput
+
+Short values typed one after another.
+
+```tsx
+<TagsInput.Root labels={{ remove: (tag) => `Remove ${tag}` }} max={5} name="tag">
+  <TagsInput.List>
+    {(tag) => (
+      <TagsInput.Item value={tag}>
+        {tag} <TagsInput.Remove>×</TagsInput.Remove>
+      </TagsInput.Item>
+    )}
+  </TagsInput.List>
+  <TagsInput.Input aria-label="Tags" />
+</TagsInput.Root>
+```
+
+Enter or `delimiter` (`,`) adds a tag, Backspace in the empty field removes the last, pasted text is split, and a tag is not added twice. Give `labels.remove` so each remove button has a name.

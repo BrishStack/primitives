@@ -4,7 +4,7 @@ Unstyled, accessible component behaviour for the BrishStack stack: focus, keyboa
 
 ## Status
 
-Under construction, and **not released**. Milestones 1 and 2 are done: the shared internals, the overlay components and the simple widgets below. More components follow (see the roadmap in the design).
+Under construction, and **not released**. Milestones 1 to 3 are done: the shared internals, overlays, simple widgets, form pieces, selection and menus below. More components follow (see the roadmap in the design).
 
 | Component | Entry | Guide |
 | --- | --- | --- |
@@ -23,6 +23,18 @@ Under construction, and **not released**. Milestones 1 and 2 are done: the share
 | Accordion | `@brishstack/primitives/accordion` | [docs/accordion.md](docs/accordion.md) |
 | Tabs | `@brishstack/primitives/tabs` | [docs/tabs.md](docs/tabs.md) |
 | ToggleGroup | `@brishstack/primitives/toggle-group` | [docs/toggle-group.md](docs/toggle-group.md) |
+| RadioGroup | `@brishstack/primitives/radio-group` | [docs/radio-group.md](docs/radio-group.md) |
+| Slider | `@brishstack/primitives/slider` | [docs/slider.md](docs/slider.md) |
+| Field | `@brishstack/primitives/field` | [docs/field.md](docs/field.md) |
+| NumberInput | `@brishstack/primitives/number-input` | [docs/number-input.md](docs/number-input.md) |
+| PinInput | `@brishstack/primitives/pin-input` | [docs/pin-input.md](docs/pin-input.md) |
+| TagsInput | `@brishstack/primitives/tags-input` | [docs/tags-input.md](docs/tags-input.md) |
+| Listbox | `@brishstack/primitives/listbox` | [docs/listbox.md](docs/listbox.md) |
+| Select | `@brishstack/primitives/select` | [docs/select.md](docs/select.md) |
+| Combobox | `@brishstack/primitives/combobox` | [docs/combobox.md](docs/combobox.md) |
+| DropdownMenu | `@brishstack/primitives/dropdown-menu` | [docs/dropdown-menu.md](docs/dropdown-menu.md) |
+| ContextMenu | `@brishstack/primitives/context-menu` | [docs/context-menu.md](docs/context-menu.md) |
+| Menubar | `@brishstack/primitives/menubar` | [docs/menubar.md](docs/menubar.md) |
 
 Public utilities: `FocusScope` (`/focus-scope`), `Presence` (`/presence`), `Portal` (`/portal`). `/internal` holds the shared building blocks and is **not** public API.
 

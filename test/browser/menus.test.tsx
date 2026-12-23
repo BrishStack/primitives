@@ -145,3 +145,14 @@ test('axe: closed, a menu with a submenu, and the menubar open', async () => {
   await userEvent.keyboard('{ArrowDown}');
   await check();
 });
+
+test('right-to-left: the left arrow opens a submenu and the right arrow closes it', async () => {
+  mount();
+  document.documentElement.setAttribute('dir', 'rtl');
+  $('#open').focus();
+  await userEvent.keyboard('{Enter}{End}{ArrowLeft}');
+  expect([menus(), focused()]).toEqual([2, 'Email']);
+  await userEvent.keyboard('{ArrowRight}');
+  expect([menus(), focused()]).toEqual([1, 'Share']);
+  document.documentElement.removeAttribute('dir');
+});

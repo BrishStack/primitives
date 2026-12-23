@@ -25,5 +25,18 @@ export { Accordion, createAccordion } from './accordion/index.js';
 export { Tabs, createTabs } from './tabs/index.js';
 export { ToggleGroup, createToggleGroup } from './toggle-group/index.js';
 
+export { RadioGroup, createRadioGroup } from './radio-group/index.js';
+export { Slider, createSlider } from './slider/index.js';
+export { Field } from './field/index.js';
+export { NumberInput, createNumberInput } from './number-input/index.js';
+export { PinInput } from './pin-input/index.js';
+export { TagsInput } from './tags-input/index.js';
+export { Listbox } from './listbox/index.js';
+export { Select } from './select/index.js';
+export { Combobox } from './combobox/index.js';
+export { DropdownMenu } from './dropdown-menu/index.js';
+export { ContextMenu } from './context-menu/index.js';
+export { Menubar } from './menubar/index.js';
+
 /** The package version, kept in step with `package.json` by `npm run version-packages`. */
 export const version = '0.0.0';
