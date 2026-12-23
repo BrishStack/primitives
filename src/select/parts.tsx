@@ -12,6 +12,7 @@ import {
 } from '@brishstack/js';
 import { Portal } from '@brishstack/web';
 import { DirectionContext, portalDir } from '../internal/direction.js';
+import { toFront } from '../internal/to-front.js';
 import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { registerLayer } from '../internal/layers.js';
 import { enabledOptions } from '../internal/options.js';
@@ -197,6 +198,10 @@ function Content(props: PartProps<'div'>): Renderable {
   effect(() => {
     const node = element();
     if (node) Object.assign(node.style, select.position.styles());
+  });
+  effect(() => {
+    const node = element();
+    if (node && select.open()) untrack(() => toFront(node));
   });
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;

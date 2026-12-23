@@ -11,6 +11,7 @@ import {
 } from '@brishstack/js';
 import { Portal } from '@brishstack/web';
 import { DirectionContext, portalDir } from '../internal/direction.js';
+import { toFront } from '../internal/to-front.js';
 import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { createIds } from '../internal/ids.js';
 import { registerLayer } from '../internal/layers.js';
@@ -196,6 +197,10 @@ function Content(props: PartProps<'div'>): Renderable {
   effect(() => {
     const node = element();
     if (node) Object.assign(node.style, combobox.position.styles());
+  });
+  effect(() => {
+    const node = element();
+    if (node && combobox.open()) untrack(() => toFront(node));
   });
   return (
     <Portal>
