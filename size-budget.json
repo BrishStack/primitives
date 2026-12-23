@@ -1,1 +1,17 @@
-{ "dialog": 4400, "alert-dialog": 4900, "popover": 6700, "tooltip": 4300 }
+{
+  "dialog": 4400,
+  "alert-dialog": 4900,
+  "popover": 6700,
+  "tooltip": 4300,
+  "visually-hidden": 500,
+  "separator": 500,
+  "label": 500,
+  "progress": 1000,
+  "toggle": 800,
+  "switch": 1500,
+  "checkbox": 1700,
+  "collapsible": 1800,
+  "accordion": 3000,
+  "tabs": 1900,
+  "toggle-group": 1900
+}

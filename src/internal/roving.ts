@@ -14,11 +14,9 @@ export interface RovingOptions {
 
 /** The enabled items of this collection, in document order, without those of a nested one. */
 export function itemsOf(container: Element): HTMLElement[] {
+  // `aria-disabled` is not skipped: such an item can take focus (an accordion header that cannot close).
   return [...container.querySelectorAll<HTMLElement>(`[${ITEM}]`)].filter(
-    (item) =>
-      item.closest(`[${COLLECTION}]`) === container &&
-      !(item as HTMLButtonElement).disabled &&
-      item.getAttribute('aria-disabled') !== 'true',
+    (item) => item.closest(`[${COLLECTION}]`) === container && !(item as HTMLButtonElement).disabled,
   );
 }
 

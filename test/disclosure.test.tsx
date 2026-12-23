@@ -111,3 +111,17 @@ test('the owner of value decides', () => {
   setValue('a');
   expect(open()).toEqual(['about a']);
 });
+
+test('arrows still move to and from the open header that cannot be closed', () => {
+  mount(() => <Items />);
+  const [a, b] = all('button') as [HTMLElement, HTMLElement];
+  a.click();
+  expect(a.getAttribute('aria-disabled')).toBe('true');
+  const press = (from: HTMLElement, key: string) => {
+    from.focus();
+    from.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    return document.activeElement;
+  };
+  expect(press(a, 'ArrowDown')).toBe(b);
+  expect(press(b, 'ArrowUp')).toBe(a);
+});
