@@ -1,5 +1,5 @@
 import { createContext, onMount, type Renderable, Show, splitProps, useContext } from '@brishstack/js';
-import { composeHandlers } from '../internal/events.js';
+import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { FormInput } from '../internal/form-input.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createRadioGroup, type RadioGroupApi, type RadioGroupOptions } from './create-radio-group.js';
@@ -56,10 +56,11 @@ function Root(props: RadioGroupRootProps): Renderable {
 
 function Item(props: PartProps<'button'> & { value: string }): Renderable {
   const group = useGroup();
-  const [own, rest] = splitProps(props, ['value', 'disabled', 'onClick', 'onKeyDown', 'children']);
+  const [own, rest] = splitProps(props, ['value', 'ref', 'disabled', 'onClick', 'onKeyDown', 'children']);
   const base = group.getItemProps(own.value, () => Boolean(own.disabled));
   const checked = () => group.value() === own.value;
-  onMount(() => group.register(own.value));
+  let element: HTMLElement | undefined;
+  onMount(() => group.register(own.value, () => Boolean(base.disabled), element));
   return (
     <ItemContext.Provider value={checked}>
       <Polymorphic
@@ -67,6 +68,9 @@ function Item(props: PartProps<'button'> & { value: string }): Renderable {
         type={props.as === undefined || props.as === 'button' ? 'button' : undefined}
         {...rest}
         {...base}
+        ref={mergeRefs<HTMLElement>(own.ref as never, (el) => {
+          element = el;
+        })}
         onClick={composeHandlers(own.onClick as ((event: Event) => void) | undefined, base.onClick)}
         onKeyDown={composeHandlers(own.onKeyDown as ((event: KeyboardEvent) => void) | undefined, base.onKeyDown)}
       >

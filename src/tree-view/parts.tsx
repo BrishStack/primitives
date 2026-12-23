@@ -14,7 +14,11 @@ import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createTypeahead } from '../internal/typeahead.js';
 import { createTreeView, type TreeViewApi } from './create-tree-view.js';
 
-type Tree = TreeViewApi & { tabStop: () => string | undefined; setFocused: (value: string) => void };
+type Tree = TreeViewApi & {
+  tabStop: () => string | undefined;
+  setFocused: (value: string) => void;
+  register: () => () => void;
+};
 const TreeContext = createContext<Tree | undefined>(undefined);
 const LevelContext = createContext<number>(1);
 
@@ -64,9 +68,20 @@ function Root(props: TreeViewRootProps): Renderable {
     focused();
     api.selected();
     api.expandedValues();
+    items();
     queueMicrotask(findStop);
   });
-  const tree: Tree = { ...api, tabStop: stop, setFocused };
+  const [items, setItems] = signal(0);
+  const count = (by: number) => setItems(untrack(items) + by);
+  const tree: Tree = {
+    ...api,
+    tabStop: stop,
+    setFocused,
+    register() {
+      count(1);
+      return () => count(-1);
+    },
+  };
   const typeahead = createTypeahead();
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -123,6 +138,7 @@ function Item(props: PartProps<'li'> & { value: string; label: string }): Render
   // Asking whether there are children must not build them.
   const branch = 'children' in props;
   const [own, rest] = splitProps(props, ['value', 'label', 'children', 'onClick', 'onFocus']);
+  onMount(() => tree.register());
   return (
     <Polymorphic
       tag="li"

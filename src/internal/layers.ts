@@ -1,3 +1,5 @@
+import { revealHidden } from './hide-others.js';
+
 /**
  * The stack of open layers (dialogs, popovers, menus). Only the top layer answers Escape and a press
  * outside, so a popover inside a dialog closes first.
@@ -91,9 +93,13 @@ function listen(add: boolean): void {
 export function registerLayer(layer: Layer): () => void {
   if (stack.length === 0) listen(true);
   stack.push(layer);
+  // A layer that opens over a modal one is part of it, wherever in the page it was put.
+  const node = layer.node();
+  const conceal = node ? revealHidden(node) : undefined;
   return () => {
     const index = stack.indexOf(layer);
     if (index < 0) return;
+    conceal?.();
     stack.splice(index, 1);
     if (stack.length === 0) listen(false);
   };
@@ -102,4 +108,10 @@ export function registerLayer(layer: Layer): () => void {
 /** Whether `layer` is registered and nothing is above it. */
 export function isTopLayer(layer: Layer): boolean {
   return top() === layer;
+}
+
+/** Whether the event is in a layer stacked above the layer whose element is `node`. */
+export function inLayerAbove(node: Element, event: Event): boolean {
+  const index = stack.findIndex((layer) => layer.node() === node);
+  return index >= 0 && stack.slice(index + 1).some((layer) => inside(layer, event));
 }

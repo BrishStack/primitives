@@ -44,3 +44,24 @@ export function hideOthers(target: Element): () => void {
     }
   };
 }
+
+/**
+ * Makes `node` reachable again if it sits in something hidden: a portalled list or menu opened from
+ * inside a modal layer. Returns the function that hides it again.
+ */
+export function revealHidden(node: Element): () => void {
+  const lifted: Element[] = [];
+  for (let el: Element | null = node; el; el = el.parentElement) {
+    if (!hidden.has(el)) continue;
+    el.removeAttribute('aria-hidden');
+    el.removeAttribute('inert');
+    lifted.push(el);
+  }
+  return () => {
+    for (const el of lifted) {
+      if (!hidden.has(el)) continue;
+      el.setAttribute('aria-hidden', 'true');
+      el.setAttribute('inert', '');
+    }
+  };
+}

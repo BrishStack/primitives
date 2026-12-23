@@ -53,7 +53,10 @@ function Trigger(props: PartProps<'button'>): Renderable {
   const value = useContext(ValueContext)!;
   const [own, rest] = splitProps(props, ['ref', 'onClick', 'onKeyDown', 'onFocus', 'onPointerEnter']);
   onMount(() => bar.register(value, menu.trigger));
-  const stop = () => bar.focused() ?? bar.values()[0];
+  const stop = () => {
+    const focused = bar.focused();
+    return focused !== undefined && bar.values().includes(focused) ? focused : bar.values()[0];
+  };
   return (
     <Polymorphic
       tag="button"

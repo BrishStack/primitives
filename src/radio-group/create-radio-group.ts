@@ -1,4 +1,5 @@
-import { signal, untrack } from '@brishstack/js';
+import { createTabStop } from '../internal/tab-stop.js';
+import { untrack } from '@brishstack/js';
 import { createControllable } from '../internal/controllable.js';
 import { COLLECTION, ITEM, onRovingKey } from '../internal/roving.js';
 
@@ -21,15 +22,12 @@ export function createRadioGroup(options: RadioGroupOptions = {}) {
     defaultValue: options.defaultValue,
     onChange: (next) => next !== undefined && options.onValueChange?.(next),
   });
-  const [registered, setRegistered] = signal<string[]>([]);
-  const stop = () => value() ?? registered()[0];
+  const tabs = createTabStop();
+  const stop = () => tabs.stop(value());
   return {
     value,
     select: (next: string) => setValue(next),
-    register(item: string) {
-      setRegistered((all) => [...all, item]);
-      return () => setRegistered((all) => all.filter((v) => v !== item));
-    },
+    register: tabs.register,
     getRootProps() {
       return {
         role: 'radiogroup' as const,

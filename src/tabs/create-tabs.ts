@@ -1,3 +1,4 @@
+import { createTabStop } from '../internal/tab-stop.js';
 import { createUniqueId, untrack } from '@brishstack/js';
 import { createControllable } from '../internal/controllable.js';
 import { COLLECTION, ITEM, onRovingKey } from '../internal/roving.js';
@@ -26,9 +27,12 @@ export function createTabs(options: TabsOptions = {}) {
   const part = (kind: string, tab: string) => `${base}-${kind}-${tab.replace(/\s+/g, '-')}`;
   const orientation = () => options.orientation ?? 'horizontal';
   const selected = (tab: string) => value() === tab;
+  const tabs = createTabStop();
   return {
     value,
     select: (tab: string) => setValue(tab),
+    /** Call while a tab is in the page, so that one is always reachable by Tab. */
+    register: tabs.register,
     selected,
     getListProps() {
       return {
@@ -54,9 +58,9 @@ export function createTabs(options: TabsOptions = {}) {
         get 'aria-controls'() {
           return selected(tab) ? part('panel', tab) : undefined;
         },
-        // One tab stop: the selected tab, or every tab while none is.
+        // One tab stop: the selected tab, else the first; every tab while nothing is selected.
         get tabindex() {
-          return value() === undefined || selected(tab) ? 0 : -1;
+          return value() === undefined || tabs.stop(value()) === tab ? 0 : -1;
         },
         get 'data-state'() {
           return selected(tab) ? 'active' : 'inactive';

@@ -91,8 +91,10 @@ export function createDialog(options: DialogOptions = {}) {
             return;
           }
           // A click does not focus a button in every browser, so the trigger is focused by name.
+          // With no trigger, focus goes back to where it was.
+          if (!triggerEl?.isConnected) return;
           event.preventDefault();
-          if (triggerEl?.isConnected) triggerEl.focus();
+          triggerEl.focus();
         },
       }),
     );

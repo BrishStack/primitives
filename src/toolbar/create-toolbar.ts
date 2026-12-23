@@ -1,3 +1,4 @@
+import { createTabStop } from '../internal/tab-stop.js';
 import { signal } from '@brishstack/js';
 import { COLLECTION, ITEM, onRovingKey } from '../internal/roving.js';
 
@@ -11,8 +12,8 @@ export type ToolbarApi = ReturnType<typeof createToolbar>;
 
 /** A row of controls with one tab stop, walked with the arrows. */
 export function createToolbar(options: ToolbarOptions = {}) {
-  const [focused, setFocused] = signal<number | undefined>(undefined);
-  const [items, setItems] = signal<number[]>([]);
+  const [focused, setFocused] = signal<string | undefined>(undefined);
+  const tabs = createTabStop();
   let next = 0;
   const orientation = () => options.orientation ?? 'horizontal';
   return {
@@ -27,17 +28,13 @@ export function createToolbar(options: ToolbarOptions = {}) {
     },
     /** Call once for each control, in order. `register` it while it is mounted. */
     createItem(disabled?: () => boolean) {
-      const id = next++;
-      const stop = () => focused() ?? items()[0];
+      const id = String(next++);
       return {
-        register() {
-          if (!disabled?.()) setItems((all) => [...all, id]);
-          return () => setItems((all) => all.filter((i) => i !== id));
-        },
+        register: (element?: Element) => tabs.register(id, disabled, element),
         props: {
           [ITEM]: '',
           get tabindex() {
-            return stop() === id ? 0 : -1;
+            return tabs.stop(focused()) === id ? 0 : -1;
           },
           onFocus: () => setFocused(id),
           onKeyDown: (event: KeyboardEvent) => {

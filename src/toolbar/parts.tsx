@@ -1,5 +1,5 @@
 import { createContext, onMount, type Renderable, splitProps, useContext } from '@brishstack/js';
-import { composeHandlers } from '../internal/events.js';
+import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { Separator } from '../separator/parts.js';
 import { createToolbar, type ToolbarApi, type ToolbarOptions } from './create-toolbar.js';
@@ -35,14 +35,18 @@ function Root(props: PartProps<'div'> & ToolbarOptions): Renderable {
 
 function Control(props: Record<string, unknown> & { tag: string }): Renderable {
   const toolbar = useToolbar();
-  const [own, rest] = splitProps(props, ['disabled', 'onFocus', 'onKeyDown']);
+  const [own, rest] = splitProps(props, ['disabled', 'onFocus', 'onKeyDown', 'ref']);
   const item = toolbar.createItem(() => Boolean(own.disabled));
-  onMount(() => item.register());
+  let element: HTMLElement | undefined;
+  onMount(() => item.register(element));
   return (
     <Polymorphic
       tag={props.tag}
       {...rest}
       {...item.props}
+      ref={mergeRefs<HTMLElement>(own.ref as never, (el) => {
+        element = el;
+      })}
       disabled={own.disabled}
       onFocus={composeHandlers(own.onFocus as ((event: Event) => void) | undefined, item.props.onFocus)}
       onKeyDown={composeHandlers(own.onKeyDown as ((event: KeyboardEvent) => void) | undefined, item.props.onKeyDown)}

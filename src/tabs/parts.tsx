@@ -1,5 +1,5 @@
-import { createContext, type Renderable, Show, splitProps, useContext } from '@brishstack/js';
-import { composeHandlers } from '../internal/events.js';
+import { createContext, type Renderable, Show, splitProps, useContext, onMount } from '@brishstack/js';
+import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createTabs, type TabsApi, type TabsOptions } from './create-tabs.js';
 
@@ -49,8 +49,10 @@ function List(props: PartProps<'div'>): Renderable {
 
 function Trigger(props: PartProps<'button'> & { value: string }): Renderable {
   const tabs = useTabs();
-  const [own, rest] = splitProps(props, ['value', 'onClick', 'onFocus', 'onKeyDown', 'disabled']);
+  const [own, rest] = splitProps(props, ['value', 'onClick', 'onFocus', 'onKeyDown', 'disabled', 'ref']);
   const base = tabs.getTriggerProps(own.value);
+  let element: HTMLElement | undefined;
+  onMount(() => tabs.register(own.value, () => Boolean(own.disabled), element));
   return (
     <Polymorphic
       tag="button"
@@ -59,6 +61,9 @@ function Trigger(props: PartProps<'button'> & { value: string }): Renderable {
       data-disabled={own.disabled ? '' : undefined}
       {...rest}
       {...base}
+      ref={mergeRefs<HTMLElement>(own.ref as never, (el) => {
+        element = el;
+      })}
       onClick={composeHandlers(own.onClick as ((event: Event) => void) | undefined, base.onClick)}
       onFocus={composeHandlers(own.onFocus as ((event: Event) => void) | undefined, base.onFocus)}
       onKeyDown={composeHandlers(own.onKeyDown as ((event: KeyboardEvent) => void) | undefined, base.onKeyDown)}

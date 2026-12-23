@@ -1,3 +1,4 @@
+import { createTabStop } from '../internal/tab-stop.js';
 import { signal, untrack } from '@brishstack/js';
 import { createControllable } from '../internal/controllable.js';
 import { COLLECTION, ITEM, onRovingKey } from '../internal/roving.js';
@@ -29,9 +30,9 @@ export function createToggleGroup(options: ToggleGroupOptions = {}) {
     onChange: (next) => options.onValueChange?.((multiple() ? next : (next[0] ?? '')) as never),
   });
   const [focused, setFocused] = signal<string | undefined>(undefined);
-  const [registered, setRegistered] = signal<string[]>([]);
+  const tabs = createTabStop();
   // The item Tab reaches: the last focused, else the first pressed, else the first.
-  const stop = () => focused() ?? registered().find((v) => items().includes(v)) ?? registered()[0];
+  const stop = () => tabs.stop(focused(), ...items());
   return {
     pressed: (value: string) => items().includes(value),
     toggle(value: string) {
@@ -39,10 +40,7 @@ export function createToggleGroup(options: ToggleGroupOptions = {}) {
       if (current.includes(value)) setItems(current.filter((v) => v !== value));
       else setItems(multiple() ? [...current, value] : [value]);
     },
-    register(value: string) {
-      setRegistered((all) => [...all, value]);
-      return () => setRegistered((all) => all.filter((v) => v !== value));
-    },
+    register: tabs.register,
     getRootProps() {
       return {
         role: 'group' as const,

@@ -1,5 +1,5 @@
 import { createContext, For, onMount, type Renderable, splitProps, useContext } from '@brishstack/js';
-import { composeHandlers } from '../internal/events.js';
+import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { enabledOptions } from '../internal/options.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createTypeahead } from '../internal/typeahead.js';
@@ -81,14 +81,18 @@ function Root(props: ListboxRootProps): Renderable {
 function Item(props: PartProps<'div'> & { value: string; disabled?: boolean | undefined }): Renderable {
   const listbox = useContext(ListboxContext);
   if (!listbox) throw new Error('@brishstack/primitives: Listbox.Item must be used inside <Listbox.Root>.');
-  const [own, rest] = splitProps(props, ['value', 'disabled', 'onClick', 'onFocus']);
+  const [own, rest] = splitProps(props, ['value', 'ref', 'disabled', 'onClick', 'onFocus']);
   const off = () => Boolean(own.disabled) || listbox.disabled();
-  onMount(() => listbox.register(own.value));
+  let element: HTMLElement | undefined;
+  onMount(() => listbox.register(own.value, off, element));
   return (
     <Polymorphic
       tag="div"
       role="option"
       {...rest}
+      ref={mergeRefs<HTMLElement>(own.ref as never, (el) => {
+        element = el;
+      })}
       aria-selected={listbox.selected(own.value) ? 'true' : 'false'}
       aria-disabled={off() ? 'true' : undefined}
       data-state={listbox.selected(own.value) ? 'checked' : 'unchecked'}
