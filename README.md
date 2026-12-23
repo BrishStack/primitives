@@ -4,7 +4,7 @@ Unstyled, accessible component behaviour for the BrishStack stack: focus, keyboa
 
 ## Status
 
-Under construction, and **not released**. Milestones 1 to 4 are done: the shared internals and the components below. More components follow (see the roadmap in the design).
+Under construction, and **not released**. All five milestones are done: the shared internals and the components below. Screen readers and real touch devices have not been tried yet. 
 
 | Component | Entry | Guide |
 | --- | --- | --- |
@@ -45,6 +45,14 @@ Under construction, and **not released**. Milestones 1 to 4 are done: the shared
 | TreeView | `@brishstack/primitives/tree-view` | [docs/tree-view.md](docs/tree-view.md) |
 | ScrollArea | `@brishstack/primitives/scroll-area` | [docs/scroll-area.md](docs/scroll-area.md) |
 | Splitter | `@brishstack/primitives/splitter` | [docs/splitter.md](docs/splitter.md) |
+| Calendar | `@brishstack/primitives/calendar` | [docs/calendar.md](docs/calendar.md) |
+| DateField | `@brishstack/primitives/date-field` | [docs/date-field.md](docs/date-field.md) |
+| TimeField | `@brishstack/primitives/time-field` | [docs/time-field.md](docs/time-field.md) |
+| DatePicker | `@brishstack/primitives/date-picker` | [docs/date-picker.md](docs/date-picker.md) |
+| ColorPicker | `@brishstack/primitives/color-picker` | [docs/color-picker.md](docs/color-picker.md) |
+| Command | `@brishstack/primitives/command` | [docs/command.md](docs/command.md) |
+| VirtualList | `@brishstack/primitives/virtual-list` | [docs/virtual-list.md](docs/virtual-list.md) |
+| Carousel | `@brishstack/primitives/carousel` | [docs/carousel.md](docs/carousel.md) |
 
 Public utilities: `FocusScope` (`/focus-scope`), `Presence` (`/presence`), `Portal` (`/portal`). `/internal` holds the shared building blocks and is **not** public API.
 

@@ -1,0 +1,18 @@
+# DatePicker
+
+A date field with a calendar in a popover.
+
+```tsx
+<DatePicker.Root onValueChange={save}>
+  <DatePicker.Field aria-label="Due" />
+  <DatePicker.Trigger aria-label="Choose date">▾</DatePicker.Trigger>
+  <DatePicker.Content aria-label="Due date">
+    <DatePicker.Calendar>
+      <Calendar.Heading />
+      <Calendar.Grid />
+    </DatePicker.Calendar>
+  </DatePicker.Content>
+</DatePicker.Root>
+```
+
+Opening focuses the chosen day; choosing closes and returns to the trigger. Set `locale`, `min`, `max` and `isDateUnavailable` on `Root`. There is no date-and-time picker: put a [TimeField](time-field.md) beside it.

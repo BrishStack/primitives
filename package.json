@@ -192,6 +192,38 @@
       "types": "./dist/splitter/index.d.ts",
       "default": "./dist/splitter/index.js"
     },
+    "./calendar": {
+      "types": "./dist/calendar/index.d.ts",
+      "default": "./dist/calendar/index.js"
+    },
+    "./date-field": {
+      "types": "./dist/date-field/index.d.ts",
+      "default": "./dist/date-field/index.js"
+    },
+    "./time-field": {
+      "types": "./dist/time-field/index.d.ts",
+      "default": "./dist/time-field/index.js"
+    },
+    "./date-picker": {
+      "types": "./dist/date-picker/index.d.ts",
+      "default": "./dist/date-picker/index.js"
+    },
+    "./color-picker": {
+      "types": "./dist/color-picker/index.d.ts",
+      "default": "./dist/color-picker/index.js"
+    },
+    "./command": {
+      "types": "./dist/command/index.d.ts",
+      "default": "./dist/command/index.js"
+    },
+    "./virtual-list": {
+      "types": "./dist/virtual-list/index.d.ts",
+      "default": "./dist/virtual-list/index.js"
+    },
+    "./carousel": {
+      "types": "./dist/carousel/index.d.ts",
+      "default": "./dist/carousel/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

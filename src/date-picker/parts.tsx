@@ -1,16 +1,11 @@
 import { createContext, type Renderable, splitProps, useContext } from '@brishstack/js';
 import { Calendar, type CalendarRootProps } from '../calendar/parts.js';
 import { DateField, type DateFieldRootProps } from '../date-field/parts.js';
-import { createControllable } from '../internal/controllable.js';
 import type { CalendarDate } from '../internal/date.js';
 import { Popover, type PopoverRootProps } from '../popover/parts.js';
+import { createDatePicker, type DatePickerApi } from './create-date-picker.js';
 
-interface Picker {
-  value: () => CalendarDate | null;
-  setValue: (value: CalendarDate | null) => void;
-  close: () => void;
-  options: DatePickerRootProps;
-}
+type Picker = DatePickerApi & { options: DatePickerRootProps };
 const PickerContext = createContext<Picker | undefined>(undefined);
 
 function usePicker(): Picker {
@@ -44,19 +39,17 @@ function Root(props: DatePickerRootProps): Renderable {
     'onOpenChange',
     'children',
   ]);
-  const [value, setValue] = createControllable<CalendarDate | null>({
+  const picker = createDatePicker({
     value: () => own.value,
-    defaultValue: own.defaultValue ?? null,
-    onChange: (next) => own.onValueChange?.(next),
-  });
-  const [open, setOpen] = createControllable<boolean>({
-    value: () => own.open,
-    defaultValue: own.defaultOpen ?? false,
-    onChange: (next) => own.onOpenChange?.(next),
+    defaultValue: own.defaultValue,
+    onValueChange: (next) => own.onValueChange?.(next),
+    open: () => own.open,
+    defaultOpen: own.defaultOpen,
+    onOpenChange: (next) => own.onOpenChange?.(next),
   });
   return (
-    <PickerContext.Provider value={{ value, setValue, close: () => setOpen(false), options: props }}>
-      <Popover.Root {...rest} open={open()} onOpenChange={setOpen}>
+    <PickerContext.Provider value={{ ...picker, options: props }}>
+      <Popover.Root {...rest} open={picker.open()} onOpenChange={picker.setOpen}>
         {own.children}
       </Popover.Root>
     </PickerContext.Provider>
@@ -83,10 +76,7 @@ function PickerCalendar(props: Omit<CalendarRootProps, 'value' | 'defaultValue' 
       isDateUnavailable={picker.options.isDateUnavailable}
       {...props}
       value={picker.value()}
-      onValueChange={(date) => {
-        picker.setValue(date);
-        picker.close();
-      }}
+      onValueChange={picker.select}
     />
   );
 }

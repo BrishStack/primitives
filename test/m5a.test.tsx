@@ -1,9 +1,9 @@
-import { signal } from '@brishstack/signals';
+import { createRoot, signal } from '@brishstack/signals';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Calendar } from '../src/calendar/index.js';
-import { DateField } from '../src/date-field/index.js';
-import { DatePicker } from '../src/date-picker/index.js';
+import { createDateField, DateField } from '../src/date-field/index.js';
+import { createDatePicker, DatePicker } from '../src/date-picker/index.js';
 import {
   addDays,
   addMonths,
@@ -14,7 +14,7 @@ import {
   parseDate,
   toISODate,
 } from '../src/internal/date.js';
-import { TimeField, type TimeValue } from '../src/time-field/index.js';
+import { createTimeField, TimeField, type TimeValue } from '../src/time-field/index.js';
 
 let host: HTMLElement;
 let dispose: (() => void) | undefined;
@@ -214,4 +214,22 @@ test('a date picker keeps field and calendar in step and closes on choosing', as
   expect(onValueChange).toHaveBeenLastCalledWith(date(2026, 12, 30));
   expect(segment('day').value).toBe('30');
   expect($('[role="dialog"]')).toBeNull();
+});
+
+test('the field and picker state work without the parts', () => {
+  const onDate = vi.fn();
+  createRoot((done) => {
+    const field = createDateField({ locale: 'en-US', onValueChange: onDate });
+    const spins = field.items.filter((item) => typeof item !== 'string');
+    for (const [i, number] of [3, 4, 2027].entries()) spins[i]?.set(number);
+    expect(onDate).toHaveBeenLastCalledWith(date(2027, 3, 4));
+    const time = createTimeField({ locale: 'en-GB' });
+    for (const item of time.items) if (typeof item !== 'string') item.set(7);
+    expect(time.value()).toEqual({ hour: 7, minute: 7, second: 0 });
+    const picker = createDatePicker({ defaultValue: date(2027, 1, 1) });
+    picker.setOpen(true);
+    picker.select(date(2027, 1, 2));
+    expect([picker.value(), picker.open()]).toEqual([date(2027, 1, 2), false]);
+    done();
+  });
 });

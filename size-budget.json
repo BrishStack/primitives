@@ -35,5 +35,13 @@
   "navigation-menu": 2300,
   "tree-view": 2300,
   "scroll-area": 500,
-  "splitter": 1900
+  "splitter": 1900,
+  "calendar": 3700,
+  "date-field": 3100,
+  "time-field": 3200,
+  "date-picker": 11900,
+  "color-picker": 2800,
+  "command": 2400,
+  "virtual-list": 1400,
+  "carousel": 2000
 }

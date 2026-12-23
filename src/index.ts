@@ -47,6 +47,16 @@ export { NavigationMenu, createNavigationMenu } from './navigation-menu/index.js
 export { TreeView, createTreeView } from './tree-view/index.js';
 export { ScrollArea } from './scroll-area/index.js';
 export { Splitter, createSplitter } from './splitter/index.js';
+export { Calendar, createCalendar, parseDate, toISODate, today } from './calendar/index.js';
+export { DateField, createDateField } from './date-field/index.js';
+export { TimeField, createTimeField } from './time-field/index.js';
+export { DatePicker, createDatePicker } from './date-picker/index.js';
+export { ColorPicker, createColorPicker, hexToHsv, hsvToHex, normalizeHex } from './color-picker/index.js';
+export { Command, createCommand } from './command/index.js';
+export { VirtualList, createVirtualizer } from './virtual-list/index.js';
+export { Carousel, createCarousel } from './carousel/index.js';
+export type { CalendarDate } from './calendar/index.js';
+export type { TimeValue } from './time-field/index.js';
 
 /** The package version, kept in step with `package.json` by `npm run version-packages`. */
 export const version = '0.0.0';
