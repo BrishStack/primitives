@@ -32,6 +32,8 @@ export interface DialogOptions {
   initialFocus?: (() => HTMLElement | null | undefined) | undefined;
   /** `'alertdialog'` is for `AlertDialog`. */
   role?: 'dialog' | 'alertdialog' | undefined;
+  /** Warn in development when there is no Title. Default: yes. A popover does not need one. */
+  requireTitle?: boolean | undefined;
 }
 
 export type DialogApi = ReturnType<typeof createDialog>;
@@ -71,6 +73,8 @@ export function createDialog(options: DialogOptions = {}) {
     const node = contentEl();
     if (!open() || !node) return;
     const isModal = modal();
+    // Set when a press or focus outside closes a non-modal layer: focus then stays where the user put it.
+    let leftByOutside = false;
     const undo: (() => void)[] = [];
     undo.push(
       createFocusScope({
@@ -82,6 +86,10 @@ export function createDialog(options: DialogOptions = {}) {
         onCloseAutoFocus: (event) => {
           options.onCloseAutoFocus?.(event);
           if (event.defaultPrevented) return;
+          if (leftByOutside) {
+            event.preventDefault();
+            return;
+          }
           // A click does not focus a button in every browser, so the trigger is focused by name.
           event.preventDefault();
           if (triggerEl?.isConnected) triggerEl.focus();
@@ -101,6 +109,7 @@ export function createDialog(options: DialogOptions = {}) {
         onOutsidePress: (event) => {
           if (!(options.closeOnOutsidePress ?? true)) return;
           options.onPointerDownOutside?.(event);
+          leftByOutside = !isModal && !event.defaultPrevented;
           dismiss(event);
         },
       }),
@@ -116,7 +125,7 @@ export function createDialog(options: DialogOptions = {}) {
 
   // The title registers itself after the content renders, so look a moment later.
   effect(() => {
-    if (!open()) return;
+    if (!open() || options.requireTitle === false) return;
     queueMicrotask(() => {
       if (untrack(open) && untrack(titles) === 0)
         warn(true, 'Dialog needs a Title, so that it has an accessible name.');
@@ -136,6 +145,9 @@ export function createDialog(options: DialogOptions = {}) {
     registerContent(el: HTMLElement | undefined) {
       setContentEl(el);
     },
+    /** The element that opens it, and the content, once they exist. */
+    trigger: () => triggerEl,
+    content: contentEl,
     hasTitle: () => titles() > 0,
     hasDescription: () => descriptions() > 0,
     /** For a `Title` part: counts it while it is mounted, and returns the function that uncounts it. */

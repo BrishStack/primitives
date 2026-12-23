@@ -9,13 +9,13 @@ export interface PositionOptions {
   /** Nothing is measured or listened to while this is false. */
   open: () => boolean;
   placement?: () => Placement;
-  offset?: number;
-  flip?: boolean;
-  shift?: number | false;
-  sizeToAnchor?: boolean;
+  offset?: number | undefined;
+  flip?: boolean | undefined;
+  shift?: number | false | undefined;
+  sizeToAnchor?: boolean | undefined;
   /** Default: the floating element's computed `direction`. */
-  dir?: () => 'ltr' | 'rtl';
-  arrow?: { size: number; padding?: number };
+  dir?: (() => 'ltr' | 'rtl') | undefined;
+  arrow?: { size: number; padding?: number } | undefined;
 }
 
 export interface PositionApi {
@@ -72,6 +72,8 @@ export function createPosition(options: PositionOptions): PositionApi {
         setArrowY(result.arrowY);
       });
 
+    // Fixed before the first measure, or a block element would still be as wide as the page.
+    floating.style.position = 'fixed';
     update();
     onCleanup(autoUpdate(anchor, floating, update));
   });

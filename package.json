@@ -36,6 +36,10 @@
       "types": "./dist/alert-dialog/index.d.ts",
       "default": "./dist/alert-dialog/index.js"
     },
+    "./popover": {
+      "types": "./dist/popover/index.d.ts",
+      "default": "./dist/popover/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
