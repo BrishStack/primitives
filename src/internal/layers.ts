@@ -1,0 +1,74 @@
+/**
+ * The stack of open layers (dialogs, popovers, menus). Only the top layer answers Escape and a press
+ * outside, so a popover inside a dialog closes first.
+ *
+ * shortcut: one document. A layer rendered inside an iframe hears nothing from the page's listeners.
+ * Upgrade when a component has to layer across documents.
+ */
+export interface Layer {
+  /** The layer's element, once it exists. */
+  node: () => Element | undefined;
+  /** What opened it: a press on it is not "outside", so the trigger can toggle the layer itself. */
+  trigger?: (() => Element | undefined) | undefined;
+  onEscape?: ((event: KeyboardEvent) => void) | undefined;
+  onOutsidePress?: ((event: PointerEvent | FocusEvent) => void) | undefined;
+  /** Also report focus moving outside, which is right for a layer that does not trap focus. */
+  dismissOnFocusOutside?: boolean | undefined;
+}
+
+const stack: Layer[] = [];
+const top = (): Layer | undefined => stack[stack.length - 1];
+
+/** Whether the event happened in the layer, or on its trigger, in the open shadow roots too. */
+function inside(layer: Layer, event: Event): boolean {
+  const path = event.composedPath();
+  const node = layer.node();
+  const trigger = layer.trigger?.();
+  return (node !== undefined && path.includes(node)) || (trigger !== undefined && path.includes(trigger));
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  if (event.key !== 'Escape' || event.isComposing) return;
+  top()?.onEscape?.(event);
+}
+
+function onPointerdown(event: PointerEvent): void {
+  const layer = top();
+  if (layer?.onOutsidePress && !inside(layer, event)) layer.onOutsidePress(event);
+}
+
+function onFocusin(event: FocusEvent): void {
+  const layer = top();
+  if (layer?.dismissOnFocusOutside && layer.onOutsidePress && !inside(layer, event)) layer.onOutsidePress(event);
+}
+
+// Capture phase, so a handler that stops the event further down cannot hide it from the layer.
+// The casts are because `addEventListener` is typed per event name and these are looked up together.
+const listeners: [string, EventListener][] = [
+  ['keydown', onKeydown as EventListener],
+  ['pointerdown', onPointerdown as EventListener],
+  ['focusin', onFocusin as EventListener],
+];
+function listen(add: boolean): void {
+  for (const [type, listener] of listeners) {
+    if (add) document.addEventListener(type, listener, true);
+    else document.removeEventListener(type, listener, true);
+  }
+}
+
+/** Pushes `layer` on the stack, and returns the function that removes it. */
+export function registerLayer(layer: Layer): () => void {
+  if (stack.length === 0) listen(true);
+  stack.push(layer);
+  return () => {
+    const index = stack.indexOf(layer);
+    if (index < 0) return;
+    stack.splice(index, 1);
+    if (stack.length === 0) listen(false);
+  };
+}
+
+/** Whether `layer` is registered and nothing is above it. */
+export function isTopLayer(layer: Layer): boolean {
+  return top() === layer;
+}
