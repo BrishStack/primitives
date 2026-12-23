@@ -1,4 +1,4 @@
-import { revealHidden } from './hide-others.js';
+import { ALWAYS_REACHABLE, revealHidden } from './hide-others.js';
 
 /**
  * The stack of open layers (dialogs, popovers, menus). Only the top layer answers Escape and a press
@@ -34,11 +34,16 @@ function onKeydown(event: KeyboardEvent): void {
   top()?.onEscape?.(event);
 }
 
+export const inReachable = (event: Event): boolean =>
+  event.composedPath().some((el) => el instanceof Element && el.hasAttribute(ALWAYS_REACHABLE));
+
 /**
  * The layer that answers for a press or focus outside: the topmost one that takes it. A layer with
  * no handler (a tooltip) is passed over, but an event inside it is inside, so nothing below it closes.
  */
 function outsideLayer(event: Event): Layer | undefined {
+  // A press on a toast is not a press outside the dialog under it.
+  if (inReachable(event)) return undefined;
   for (let i = stack.length - 1; i >= 0; i--) {
     const layer = stack[i]!;
     if (inside(layer, event)) return undefined;

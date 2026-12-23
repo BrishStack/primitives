@@ -202,6 +202,8 @@ function Content(props: PartProps<'div'>): Renderable {
     const at = items.indexOf(current);
     let next: HTMLElement | undefined;
     if (event.key === 'Tab') {
+      // The list is at the end of the page: the browser moves on from the trigger instead.
+      untrack(select.trigger)?.focus();
       select.setOpen(false);
       return;
     }

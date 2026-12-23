@@ -17,17 +17,28 @@ export interface ControllableOptions<T> {
 export function createControllable<T>(
   options: ControllableOptions<T>,
 ): [get: () => T, set: (next: T | ((previous: T) => T)) => void] {
-  const [inner, setInner] = signal(options.defaultValue);
+  // Boxed, so that setting the same value again still notifies after a parent has held the state.
+  const [inner, setInner] = signal({ value: options.defaultValue });
+  let held = false;
   const controlled = (): T | undefined => options.value?.();
   const get = (): T => {
     const value = controlled();
-    return value !== undefined ? value : inner();
+    const own = inner().value;
+    if (value !== undefined) {
+      held = true;
+      return value;
+    }
+    // Back to `undefined` after holding a value: the parent cleared it.
+    return held ? options.defaultValue : own;
   };
   const set = (next: T | ((previous: T) => T)): void => {
     const previous = untrack(get);
     const resolved = typeof next === 'function' ? (next as (previous: T) => T)(previous) : next;
     if (Object.is(resolved, previous)) return;
-    if (untrack(controlled) === undefined) setInner(() => resolved);
+    if (untrack(controlled) === undefined) {
+      held = false;
+      setInner({ value: resolved });
+    }
     options.onChange?.(resolved);
   };
   return [get, set];

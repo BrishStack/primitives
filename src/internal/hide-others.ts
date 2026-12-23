@@ -1,3 +1,6 @@
+/** Put on what stays usable over a modal layer: the toasts. */
+export const ALWAYS_REACHABLE = 'data-bs-live';
+
 /** What is hidden, and by how many callers. An element already hidden by something else is never in it. */
 const hidden = new Map<Element, number>();
 const SKIPPED = new Set(['SCRIPT', 'STYLE', 'LINK', 'TEMPLATE', 'NOSCRIPT']);
@@ -12,20 +15,28 @@ const SKIPPED = new Set(['SCRIPT', 'STYLE', 'LINK', 'TEMPLATE', 'NOSCRIPT']);
  */
 export function hideOthers(target: Element): () => void {
   const mine: Element[] = [];
+  const hide = (el: Element): void => {
+    if (SKIPPED.has(el.tagName) || el.hasAttribute('aria-live') || el.hasAttribute(ALWAYS_REACHABLE)) return;
+    // Toasts stay reachable, so what holds them is hidden around them.
+    if (el.querySelector(`[${ALWAYS_REACHABLE}]`)) {
+      for (const child of el.children) hide(child);
+      return;
+    }
+    const count = hidden.get(el);
+    if (count !== undefined) {
+      hidden.set(el, count + 1);
+    } else if (el.getAttribute('aria-hidden') === 'true' || el.hasAttribute('inert')) {
+      return;
+    } else {
+      el.setAttribute('aria-hidden', 'true');
+      el.setAttribute('inert', '');
+      hidden.set(el, 1);
+    }
+    mine.push(el);
+  };
   for (let node: Element = target; node !== document.body && node.parentElement; node = node.parentElement) {
     for (const sibling of node.parentElement.children) {
-      if (sibling === node || SKIPPED.has(sibling.tagName) || sibling.hasAttribute('aria-live')) continue;
-      const count = hidden.get(sibling);
-      if (count !== undefined) {
-        hidden.set(sibling, count + 1);
-      } else if (sibling.getAttribute('aria-hidden') === 'true' || sibling.hasAttribute('inert')) {
-        continue;
-      } else {
-        sibling.setAttribute('aria-hidden', 'true');
-        sibling.setAttribute('inert', '');
-        hidden.set(sibling, 1);
-      }
-      mine.push(sibling);
+      if (sibling !== node) hide(sibling);
     }
   }
   let released = false;

@@ -68,16 +68,18 @@ function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof 
         onEscape: (event) => {
           event.preventDefault();
           menu.setOpen(false);
-          untrack(menu.trigger)?.focus();
+          menu.returnTo()?.focus();
         },
         onOutsidePress: menu.parent ? undefined : () => menu.setOpen(false),
       }),
     );
-    const items = itemsOf(node);
-    const where = menu.focusOnOpen();
-    if (where === 'first') (items[0] ?? node).focus({ preventScroll: true });
-    else if (where === 'last') (items[items.length - 1] ?? node).focus({ preventScroll: true });
-    else node.focus({ preventScroll: true });
+    untrack(() => {
+      const items = itemsOf(node);
+      const where = menu.focusOnOpen();
+      if (where === 'first') (items[0] ?? node).focus({ preventScroll: true });
+      else if (where === 'last') (items[items.length - 1] ?? node).focus({ preventScroll: true });
+      else node.focus({ preventScroll: true });
+    });
   });
 
   const onKeyDown = (event: KeyboardEvent) => {

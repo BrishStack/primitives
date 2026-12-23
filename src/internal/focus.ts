@@ -1,4 +1,4 @@
-import { inLayerAbove } from './layers.js';
+import { inLayerAbove, inReachable } from './layers.js';
 
 const CANDIDATES =
   'a[href], area[href], button, input, select, textarea, summary, iframe, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [tabindex]';
@@ -106,7 +106,7 @@ function onFocusin(event: FocusEvent): void {
   const scope = top();
   const node = scope?.trapped() ? scope.node() : undefined;
   if (!scope || !node) return;
-  if (inLayerAbove(node, event)) return;
+  if (inLayerAbove(node, event) || inReachable(event)) return;
   if (event.composedPath().includes(node)) {
     const target = event.composedPath()[0];
     if (target instanceof HTMLElement) scope.last = target;

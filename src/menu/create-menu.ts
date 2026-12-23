@@ -18,6 +18,8 @@ export interface Menu {
   setContent: (el: HTMLElement | undefined) => void;
   /** The menu this one is a submenu of. */
   parent?: Menu | undefined;
+  /** Where focus goes when the menu closes. */
+  returnTo: () => HTMLElement | undefined;
   /** Closes every level, and returns focus to what opened the first. */
   closeAll: (restoreFocus?: boolean) => void;
   /** Which submenu of this one is open, by its content id. */
@@ -35,6 +37,8 @@ export interface MenuOptions {
   placement?: (() => Placement) | undefined;
   anchor?: (() => Element | VirtualElement | undefined) | undefined;
   sibling?: ((step: 1 | -1) => void) | undefined;
+  /** Where focus goes on closing, when the trigger is not it. */
+  returnFocus?: (() => HTMLElement | undefined) | undefined;
 }
 
 export function createMenu(options: MenuOptions): Menu {
@@ -58,11 +62,12 @@ export function createMenu(options: MenuOptions): Menu {
     content,
     setContent,
     parent: options.parent,
+    returnTo: () => options.returnFocus?.() ?? untrack(trigger),
     closeAll(restoreFocus = true) {
       let root: Menu = menu;
       while (root.parent) root = root.parent;
       root.setOpen(false);
-      if (restoreFocus) untrack(root.trigger)?.focus();
+      if (restoreFocus) root.returnTo()?.focus();
     },
     openSub,
     setOpenSub,

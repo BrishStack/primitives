@@ -1,4 +1,4 @@
-import { createContext, For, type Renderable, splitProps, useContext } from '@brishstack/js';
+import { createContext, effect, For, type Renderable, splitProps, useContext } from '@brishstack/js';
 import { composeHandlers } from '../internal/events.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import type { ToastData, Toaster } from './create-toaster.js';
@@ -22,16 +22,29 @@ function Viewport(
   },
 ): Renderable {
   const [own, rest] = splitProps(props, ['toaster', 'label', 'children']);
+  // Each holds the timers on its own; they run again when neither does.
+  const held = { pointer: false, focus: false };
+  const hold = (by: keyof typeof held, on: boolean) => {
+    held[by] = on;
+    if (held.pointer || held.focus) own.toaster.pause();
+    else own.toaster.resume();
+  };
+  effect(() => {
+    if (!own.toaster.toasts().length) held.pointer = held.focus = false;
+  });
   return (
     <ToasterContext.Provider value={own.toaster}>
-      <Polymorphic tag="div" role="region" aria-label={own.label} tabindex={-1} {...rest}>
+      <Polymorphic tag="div" role="region" aria-label={own.label} tabindex={-1} data-bs-live="" {...rest}>
         {/* The list is in the page before any toast, so that screen readers hear the first one. */}
         <ol
           aria-live="polite"
-          onPointerEnter={() => own.toaster.pause()}
-          onPointerLeave={() => own.toaster.resume()}
-          onFocusIn={() => own.toaster.pause()}
-          onFocusOut={() => own.toaster.resume()}
+          onPointerEnter={() => hold('pointer', true)}
+          onPointerLeave={() => hold('pointer', false)}
+          onFocusIn={() => hold('focus', true)}
+          onFocusOut={(event: FocusEvent) => {
+            const list = event.currentTarget as Element;
+            if (!list.contains(event.relatedTarget as Node | null)) hold('focus', false);
+          }}
         >
           <For each={own.toaster.toasts()}>{(toast) => own.children(toast)}</For>
         </ol>

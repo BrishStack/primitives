@@ -35,7 +35,8 @@ function Root(props: ContextMenuRootProps): Renderable {
   return <MenuContext.Provider value={menu}>{props.children}</MenuContext.Provider>;
 }
 
-/** The area that has the menu: right-click, long press, Shift+F10 or the menu key opens it. */
+/** The area that has the menu: right-click, Shift+F10 or the menu key opens it. Long press works where the browser sends
+ * `contextmenu` for it, which iOS does not. */
 function Trigger(props: PartProps<'div'>): Renderable {
   const menu = useMenu();
   const [own, rest] = splitProps(props, ['ref', 'onContextMenu']);

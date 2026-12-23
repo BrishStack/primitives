@@ -1,4 +1,4 @@
-import { signal } from '@brishstack/js';
+import { signal, untrack } from '@brishstack/js';
 import { createControllable } from '../internal/controllable.js';
 import { createIds } from '../internal/ids.js';
 
@@ -36,6 +36,8 @@ export function createCombobox(options: ComboboxOptions = {}) {
   const ids = createIds('content');
   const [highlighted, highlight] = signal<string | undefined>(undefined);
   const disabled = () => Boolean(options.disabled?.());
+  // The text the value was chosen with: once it is edited away, there is no choice any more.
+  let chosen: string | undefined;
   const setOpen = (next: boolean) => {
     if (next && disabled()) return;
     setOpenState(next);
@@ -51,16 +53,19 @@ export function createCombobox(options: ComboboxOptions = {}) {
     highlight,
     setOpen,
     type(next: string) {
+      if (untrack(value) && next !== chosen) setValue('');
       setText(next);
       highlight(undefined);
       setOpen(true);
     },
     choose(next: string, label: string) {
+      chosen = label;
       setValue(next);
       setText(label);
       setOpen(false);
     },
     clear() {
+      if (untrack(value)) setValue('');
       setText('');
       highlight(undefined);
     },

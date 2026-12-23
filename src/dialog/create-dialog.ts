@@ -1,6 +1,6 @@
-import { effect, onCleanup, signal, untrack } from '@brishstack/js';
+import { effect, memo, onCleanup, signal, untrack } from '@brishstack/js';
 import { createControllable } from '../internal/controllable.js';
-import { createFocusScope } from '../internal/focus.js';
+import { createFocusScope, tabbables } from '../internal/focus.js';
 import { hideOthers } from '../internal/hide-others.js';
 import { createIds } from '../internal/ids.js';
 import { registerLayer } from '../internal/layers.js';
@@ -69,57 +69,80 @@ export function createDialog(options: DialogOptions = {}) {
   // Everything that must be true while the dialog is open, set up in an order that its cleanup,
   // which runs backwards, can undo: the page is made reachable again before focus goes back to the
   // trigger, which is inert while the page is hidden.
+  // Memos, so that a new value that means the same does not tear down and move the focus.
+  const isOpen = memo(() => Boolean(open()));
+  const modality = memo(() => modal());
   effect(() => {
     const node = contentEl();
-    if (!open() || !node) return;
-    const isModal = modal();
+    if (!isOpen() || !node) return;
+    const isModal = modality();
     // Set when a press or focus outside closes a non-modal layer: focus then stays where the user put it.
     let leftByOutside = false;
     const undo: (() => void)[] = [];
-    undo.push(
-      createFocusScope({
-        node: () => node,
-        trapped: () => isModal,
-        restoreFocus: true,
-        initialFocus: options.initialFocus,
-        onOpenAutoFocus: options.onOpenAutoFocus,
-        onCloseAutoFocus: (event) => {
-          options.onCloseAutoFocus?.(event);
-          if (event.defaultPrevented) return;
-          if (leftByOutside) {
+    untrack(() => {
+      undo.push(
+        createFocusScope({
+          node: () => node,
+          trapped: () => isModal,
+          restoreFocus: true,
+          initialFocus: options.initialFocus,
+          onOpenAutoFocus: options.onOpenAutoFocus,
+          onCloseAutoFocus: (event) => {
+            options.onCloseAutoFocus?.(event);
+            if (event.defaultPrevented) return;
+            if (leftByOutside) {
+              event.preventDefault();
+              return;
+            }
+            // A click does not focus a button in every browser, so the trigger is focused by name.
+            // With no trigger, focus goes back to where it was.
+            if (!triggerEl?.isConnected) return;
+            event.preventDefault();
+            triggerEl.focus();
+          },
+        }),
+      );
+      undo.push(
+        registerLayer({
+          node: () => node,
+          trigger: () => triggerEl,
+          dismissOnFocusOutside: !isModal,
+          onEscape: (event) => {
+            if (!(options.closeOnEscape ?? true)) return;
+            options.onEscapeKeyDown?.(event);
+            dismiss(event);
+          },
+          onOutsidePress: (event) => {
+            if (!(options.closeOnOutsidePress ?? true)) return;
+            options.onPointerDownOutside?.(event);
+            leftByOutside = !isModal && !event.defaultPrevented;
+            dismiss(event);
+          },
+        }),
+      );
+      if (isModal) {
+        undo.push(lockScroll());
+        undo.push(hideOthers(node));
+      }
+      if (!isModal) {
+        const onKeyDown = (event: KeyboardEvent) => {
+          if (event.key !== 'Tab' || !triggerEl?.isConnected) return;
+          const items = tabbables(node);
+          const edge = event.shiftKey ? items[0] : items[items.length - 1];
+          if (event.target !== edge && !(event.shiftKey && event.target === node)) return;
+          triggerEl.focus();
+          if (event.shiftKey) {
             event.preventDefault();
             return;
           }
-          // A click does not focus a button in every browser, so the trigger is focused by name.
-          // With no trigger, focus goes back to where it was.
-          if (!triggerEl?.isConnected) return;
-          event.preventDefault();
-          triggerEl.focus();
-        },
-      }),
-    );
-    undo.push(
-      registerLayer({
-        node: () => node,
-        trigger: () => triggerEl,
-        dismissOnFocusOutside: !isModal,
-        onEscape: (event) => {
-          if (!(options.closeOnEscape ?? true)) return;
-          options.onEscapeKeyDown?.(event);
-          dismiss(event);
-        },
-        onOutsidePress: (event) => {
-          if (!(options.closeOnOutsidePress ?? true)) return;
-          options.onPointerDownOutside?.(event);
-          leftByOutside = !isModal && !event.defaultPrevented;
-          dismiss(event);
-        },
-      }),
-    );
-    if (isModal) {
-      undo.push(lockScroll());
-      undo.push(hideOthers(node));
-    }
+          // Left alone, the browser now moves on from the trigger.
+          leftByOutside = true;
+          close();
+        };
+        node.addEventListener('keydown', onKeyDown);
+        undo.push(() => node.removeEventListener('keydown', onKeyDown));
+      }
+    });
     onCleanup(() => {
       for (const fn of undo.reverse()) fn();
     });
