@@ -252,3 +252,16 @@ test('the menu and tree state work without the parts', () => {
     done();
   });
 });
+
+test('TreeView: `before` shows beside the label, and is no part of the name or of typing to find', () => {
+  mount(() => (
+    <TreeView.Root aria-label="Files">
+      <TreeView.Item value="a" label="assam" before={<i>x</i>} />
+      <TreeView.Item value="m" label="mint" />
+    </TreeView.Root>
+  ));
+  const item = document.querySelector('[role=treeitem]') as HTMLElement;
+  expect(item.querySelector('[data-tree-row] > i')).not.toBeNull();
+  expect(item.querySelector('[data-tree-label]')?.textContent).toBe('assam');
+  expect(item.getAttribute('aria-label')).toBe('assam');
+});

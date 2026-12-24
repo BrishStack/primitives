@@ -130,14 +130,14 @@ function Root(props: TreeViewRootProps): Renderable {
   );
 }
 
-/** A node; put nodes inside it to give it children. `label` is its text. */
-function Item(props: PartProps<'li'> & { value: string; label: string }): Renderable {
+/** A node; put nodes inside it to give it children. `label` is its text, `before` an icon beside it. */
+function Item(props: PartProps<'li'> & { value: string; label: string; before?: Renderable }): Renderable {
   const tree = useContext(TreeContext);
   if (!tree) throw new Error('@brishstack/primitives: TreeView.Item must be used inside <TreeView.Root>.');
   const level = useContext(LevelContext);
   // Asking whether there are children must not build them.
   const branch = 'children' in props;
-  const [own, rest] = splitProps(props, ['value', 'label', 'children', 'onClick', 'onFocus']);
+  const [own, rest] = splitProps(props, ['value', 'label', 'before', 'children', 'onClick', 'onFocus']);
   onMount(() => tree.register());
   return (
     <Polymorphic
@@ -158,7 +158,10 @@ function Item(props: PartProps<'li'> & { value: string; label: string }): Render
         (event.currentTarget as HTMLElement).focus();
       })}
     >
-      <span data-tree-label="">{own.label}</span>
+      <span data-tree-row="">
+        {own.before}
+        <span data-tree-label="">{own.label}</span>
+      </span>
       <Show when={branch && tree.expanded(own.value)}>
         {/* biome-ignore lint/a11y/useSemanticElements: a tree nests groups, not fieldsets. */}
         <ul role="group">

@@ -158,7 +158,7 @@ test('TreeView is one tab stop and walks with real keys', async () => {
   expect($('[data-value="src"]').getAttribute('aria-expanded')).toBe('false');
   await press('r');
   expect(focused()).toBe('readme');
-  await userEvent.click($('[data-value="src"] > [data-tree-label]'));
+  await userEvent.click($('[data-value="src"] > [data-tree-row]'));
   expect($('[data-value="src"]').getAttribute('aria-expanded')).toBe('true');
   // A tree item's name is its label, not the labels of the items inside it (the WAI-ARIA tree pattern).
   await clean(['label-content-name-mismatch']);

@@ -12,6 +12,8 @@ Numbered pages with previous and next.
 
 The current page has `aria-current="page"`; the ends are disabled. `createPagination({ count })` returns `page()`, `setPage()` and `items()`, where `'gap'` marks a run left out.
 
+To give each page its own address, render links: `<Pagination.Item as="a" href={`?page=${page}`} page={page}>`.
+
 ## Keys
 
 | Key | Does |

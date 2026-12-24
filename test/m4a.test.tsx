@@ -126,3 +126,16 @@ test('a hover card opens after a delay, stays while you are on it, and closes', 
   key(document.body, 'Escape');
   expect(card()).toBeNull();
 });
+
+test('Pagination as links: a link has no button type', () => {
+  mount(() => (
+    <Pagination.Root count={2} aria-label="Results">
+      <Pagination.Item as="a" page={1} {...{ href: '?page=1' }}>
+        1
+      </Pagination.Item>
+      <Pagination.Next>Next</Pagination.Next>
+    </Pagination.Root>
+  ));
+  expect(document.querySelector('nav a')?.hasAttribute('type')).toBe(false);
+  expect(document.querySelector('nav button')?.getAttribute('type')).toBe('button');
+});

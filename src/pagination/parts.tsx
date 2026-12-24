@@ -49,7 +49,7 @@ function PageButton(props: PartProps<'button'> & { act: () => void; off?: boolea
   return (
     <Polymorphic
       tag="button"
-      type="button"
+      type={props.as === 'a' ? undefined : 'button'}
       // Not `disabled`, which would drop the focus of the person who just pressed it.
       aria-disabled={own.off ? 'true' : undefined}
       data-disabled={own.off ? '' : undefined}
