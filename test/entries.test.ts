@@ -99,6 +99,7 @@ test('the root entry exports exactly the public names', async () => {
     'createPopover',
     'createProgress',
     'createRadioGroup',
+    'createRangeCalendar',
     'createSelect',
     'createSlider',
     'createSplitter',

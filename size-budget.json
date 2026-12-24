@@ -18,8 +18,8 @@
   "slider": 2400,
   "field": 1100,
   "number-input": 2300,
-  "pin-input": 1900,
-  "tags-input": 2100,
+  "pin-input": 2300,
+  "tags-input": 2400,
   "listbox": 2400,
   "select": 4900,
   "combobox": 5300,
@@ -43,6 +43,6 @@
   "color-picker": 2800,
   "command": 2400,
   "virtual-list": 1400,
-  "carousel": 2000,
+  "carousel": 2400,
   "direction": 500
 }

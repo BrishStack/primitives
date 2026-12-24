@@ -1,5 +1,6 @@
 import { createContext, For, type Renderable, splitProps, untrack, useContext } from '@brishstack/js';
 import { composeHandlers } from '../internal/events.js';
+import { FormValue } from '../internal/form-input.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { warn } from '../internal/warn.js';
 import { createTagsInput } from './create-tags-input.js';
@@ -14,6 +15,8 @@ export type TagsInputRootProps = PartProps<'div'> & {
   delimiter?: string | undefined;
   disabled?: boolean | undefined;
   name?: string | undefined;
+  /** With a name: the form is not sent while there is no tag. */
+  required?: boolean | undefined;
   /** The accessible name of each remove button. */
   labels?: { remove?: ((value: string) => string) | undefined } | undefined;
 };
@@ -45,6 +48,7 @@ function Root(props: TagsInputRootProps): Renderable {
     'delimiter',
     'disabled',
     'name',
+    'required',
     'labels',
     'children',
   ]);
@@ -68,6 +72,9 @@ function Root(props: TagsInputRootProps): Renderable {
           <For each={tags.values()}>
             {(value) => <input type="hidden" name={own.name} value={value} disabled={own.disabled} />}
           </For>
+        )}
+        {own.name !== undefined && own.required && !tags.values().length && (
+          <FormValue name={own.name} value="" required disabled={own.disabled} />
         )}
       </Polymorphic>
     </TagsContext.Provider>

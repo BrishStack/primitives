@@ -1,6 +1,7 @@
 import { useLocale } from '../internal/locale.js';
 import { type Renderable, splitProps, untrack } from '@brishstack/js';
 import { type CalendarDate, toISODate } from '../internal/date.js';
+import { FormValue } from '../internal/form-input.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { Segments } from '../internal/segments.js';
 import { createDateField } from './create-date-field.js';
@@ -16,6 +17,8 @@ export type DateFieldRootProps = Omit<PartProps<'div'>, 'children'> & {
   disabled?: boolean | undefined;
   /** Submits the date as `YYYY-MM-DD` with the form. */
   name?: string | undefined;
+  /** With a name: the form is not sent while it is empty. */
+  required?: boolean | undefined;
   /** Dates that may not be chosen. */
   isInvalid?: ((date: CalendarDate) => boolean) | undefined;
   /** Names for the parts, in place of the locale's. */
@@ -32,6 +35,7 @@ function Root(props: DateFieldRootProps): Renderable {
     'calendar',
     'disabled',
     'name',
+    'required',
     'labels',
     'isInvalid',
   ]);
@@ -68,10 +72,11 @@ function Root(props: DateFieldRootProps): Renderable {
         />
       ))}
       {own.name !== undefined && (
-        <input
-          type="hidden"
+        <FormValue
           name={own.name}
-          prop:value={field.value() ? toISODate(field.value() as CalendarDate) : ''}
+          value={field.value() ? toISODate(field.value() as CalendarDate) : ''}
+          required={own.required}
+          disabled={own.disabled}
         />
       )}
     </Polymorphic>

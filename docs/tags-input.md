@@ -24,3 +24,5 @@ Enter or `delimiter` (`,`) adds a tag, Backspace in the empty field removes the 
 | Enter, or the delimiter | adds the tag |
 | Backspace in the empty field | removes the last tag |
 | Enter, Space on a remove button | removes that tag |
+
+With `name` and `required`, the form is not sent while there is no tag.

@@ -1,3 +1,10 @@
 export { type CalendarDate, parseDate, toISODate, today } from '../internal/date.js';
 export { type CalendarApi, type CalendarOptions, createCalendar } from './create-calendar.js';
-export { Calendar, type CalendarRootProps } from './parts.js';
+export {
+  createRangeCalendar,
+  type DateRange,
+  type RangeCalendarApi,
+  type RangeCalendarOptions,
+  type RangePlace,
+} from './create-range-calendar.js';
+export { Calendar, type CalendarRangeProps, type CalendarRootProps } from './parts.js';

@@ -21,3 +21,5 @@ The value is `{ hour, minute, second }` with `hour` 0 to 23. A 12-hour locale ad
 | Left, Right | previous or next part |
 
 Left and Right swap in right-to-left.
+
+With `name` and `required`, the form is not sent while there is no whole time.

@@ -1,5 +1,6 @@
 import { useLocale } from '../internal/locale.js';
 import { type Renderable, splitProps, untrack } from '@brishstack/js';
+import { FormValue } from '../internal/form-input.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { Segments } from '../internal/segments.js';
 import { createTimeField, type TimeValue, timeText } from './create-time-field.js';
@@ -15,6 +16,8 @@ export type TimeFieldRootProps = Omit<PartProps<'div'>, 'children'> & {
   disabled?: boolean | undefined;
   /** Submits the time as `HH:MM:SS` with the form. */
   name?: string | undefined;
+  /** With a name: the form is not sent while it is empty. */
+  required?: boolean | undefined;
   labels?: Partial<Record<'hour' | 'minute' | 'second' | 'dayPeriod', string>> | undefined;
 };
 
@@ -29,6 +32,7 @@ function Root(props: TimeFieldRootProps): Renderable {
     'showSeconds',
     'disabled',
     'name',
+    'required',
     'labels',
   ]);
   const locale = useLocale(() => own.locale);
@@ -59,7 +63,7 @@ function Root(props: TimeFieldRootProps): Renderable {
         />
       ))}
       {own.name !== undefined && (
-        <input type="hidden" name={own.name} prop:value={timeText(field.value())} disabled={own.disabled} />
+        <FormValue name={own.name} value={timeText(field.value())} required={own.required} disabled={own.disabled} />
       )}
     </Polymorphic>
   );

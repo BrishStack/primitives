@@ -1,13 +1,33 @@
 import { useLocale } from '../internal/locale.js';
-import { createContext, For, onMount, type Renderable, splitProps, untrack, useContext } from '@brishstack/js';
+import {
+  createContext,
+  For,
+  mergeProps,
+  onMount,
+  type Renderable,
+  splitProps,
+  untrack,
+  useContext,
+} from '@brishstack/js';
 import { addDays, type CalendarDate, compareDates, today, toISODate } from '../internal/date.js';
 import { rtlOf } from '../internal/direction.js';
 import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { createIds } from '../internal/ids.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { type CalendarApi, type CalendarOptions, createCalendar } from './create-calendar.js';
+import {
+  createRangeCalendar,
+  type DateRange,
+  type RangeCalendarOptions,
+  type RangePlace,
+} from './create-range-calendar.js';
 
-const CalendarContext = createContext<(CalendarApi & { headingId: string }) | undefined>(undefined);
+type Days = Omit<CalendarApi, 'value'> & {
+  chosen: (date: CalendarDate) => boolean;
+  place?: (date: CalendarDate) => RangePlace | undefined;
+  point?: (date: CalendarDate | undefined) => void;
+};
+const CalendarContext = createContext<(Days & { headingId: string }) | undefined>(undefined);
 
 function useCalendar() {
   const calendar = useContext(CalendarContext);
@@ -15,37 +35,37 @@ function useCalendar() {
   return calendar;
 }
 
-export type CalendarRootProps = PartProps<'div'> &
-  Omit<CalendarOptions, 'value'> & {
-    value?: CalendarDate | null | undefined;
-    /** Focuses the chosen day when the calendar appears. */
-    autoFocus?: boolean | undefined;
-  };
+type FrameProps = PartProps<'div'> & {
+  /** Focuses the chosen day when the calendar appears. */
+  autoFocus?: boolean | undefined;
+};
+export type CalendarRootProps = FrameProps &
+  Omit<CalendarOptions, 'value'> & { value?: CalendarDate | null | undefined };
+export type CalendarRangeProps = FrameProps &
+  Omit<RangeCalendarOptions, 'value'> & { value?: DateRange | null | undefined };
+
+const optionNames = [
+  'value',
+  'defaultValue',
+  'onValueChange',
+  'locale',
+  'calendar',
+  'firstDayOfWeek',
+  'min',
+  'max',
+  'isDateUnavailable',
+] as const;
 
 const dayIn = (root: Element | undefined, date: CalendarDate) =>
   root?.querySelector<HTMLElement>(`[data-date="${toISODate(date)}"]:not([data-outside])`);
 
-function Root(props: CalendarRootProps): Renderable {
-  const [own, rest] = splitProps(props, [
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'locale',
-    'calendar',
-    'firstDayOfWeek',
-    'min',
-    'max',
-    'isDateUnavailable',
-    'autoFocus',
-    'children',
-    'ref',
-  ]);
+/** What the two roots share: the options as they are now, whichever way they come in. */
+function settings<T extends Omit<CalendarOptions, 'value' | 'defaultValue' | 'onValueChange'>>(own: T) {
   const locale = useLocale(() => own.locale);
-  const calendar = createCalendar({
-    value: () => own.value,
-    defaultValue: own.defaultValue,
-    onValueChange: (value) => own.onValueChange?.(value),
-    isDateUnavailable: (date) => Boolean(own.isDateUnavailable?.(date)),
+  return {
+    get isDateUnavailable() {
+      return own.isDateUnavailable;
+    },
     get calendar() {
       return own.calendar;
     },
@@ -61,14 +81,19 @@ function Root(props: CalendarRootProps): Renderable {
     get max() {
       return own.max;
     },
-  });
+  };
+}
+
+function Frame(props: FrameProps & { days: Days }): Renderable {
+  const [own, rest] = splitProps(props, ['days', 'autoFocus', 'children', 'ref']);
+  const { days } = own;
   const ids = createIds('heading');
   let element: Element | undefined;
   onMount(() => {
-    if (own.autoFocus) queueMicrotask(() => dayIn(element, untrack(calendar.focused))?.focus());
+    if (own.autoFocus) queueMicrotask(() => dayIn(element, untrack(days.focused))?.focus());
   });
   return (
-    <CalendarContext.Provider value={{ ...calendar, headingId: ids.heading }}>
+    <CalendarContext.Provider value={{ ...days, headingId: ids.heading }}>
       <Polymorphic
         tag="div"
         {...rest}
@@ -80,6 +105,35 @@ function Root(props: CalendarRootProps): Renderable {
       </Polymorphic>
     </CalendarContext.Provider>
   );
+}
+
+function Root(props: CalendarRootProps): Renderable {
+  const [own, rest] = splitProps(props, optionNames);
+  const calendar = createCalendar(
+    mergeProps(settings(own), {
+      value: () => own.value,
+      defaultValue: own.defaultValue,
+      onValueChange: (value: CalendarDate) => own.onValueChange?.(value),
+    }),
+  );
+  const chosen = (date: CalendarDate) => {
+    const value = calendar.value();
+    return value !== null && compareDates(value, date) === 0;
+  };
+  return <Frame {...rest} days={{ ...calendar, chosen }} />;
+}
+
+/** In place of `Root`, to choose the first and the last day of a range. */
+function Range(props: CalendarRangeProps): Renderable {
+  const [own, rest] = splitProps(props, optionNames);
+  const calendar = createRangeCalendar(
+    mergeProps(settings(own), {
+      value: () => own.value,
+      defaultValue: own.defaultValue,
+      onValueChange: (value: DateRange) => own.onValueChange?.(value),
+    }),
+  );
+  return <Frame {...rest} days={{ ...calendar, chosen: (date) => calendar.place(date) !== undefined }} />;
 }
 
 /** The month and year shown; read out when they change. */
@@ -132,21 +186,19 @@ function Next(props: PartProps<'button'>): Renderable {
 /** The table of days. It is one tab stop; arrows, Home, End and PageUp/Down move within it. */
 function Grid(props: PartProps<'table'>): Renderable {
   const calendar = useCalendar();
-  const [own, rest] = splitProps(props, ['onKeyDown']);
+  const [own, rest] = splitProps(props, ['onKeyDown', 'onPointerLeave']);
   const onKeyDown = (event: KeyboardEvent) => {
     const grid = event.currentTarget as Element;
     const next = calendar.keyTarget(event, rtlOf(grid as HTMLElement) === 'rtl');
     if (!next) return;
     event.preventDefault();
+    calendar.point?.(undefined);
     calendar.setFocused(next);
     queueMicrotask(() => dayIn(grid, untrack(calendar.focused))?.focus());
   };
   const day = (date: CalendarDate) => {
     const outside = !calendar.inMonth(date);
-    const chosen = () => {
-      const value = calendar.value();
-      return !outside && value !== null && compareDates(value, date) === 0;
-    };
+    const chosen = () => !outside && calendar.chosen(date);
     return (
       // biome-ignore lint/a11y/useFocusableInteractive: the button inside takes the focus.
       // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: a cell of a grid is a gridcell.
@@ -158,9 +210,11 @@ function Grid(props: PartProps<'table'>): Renderable {
           data-today={compareDates(date, today()) === 0 ? '' : undefined}
           data-weekend={calendar.weekend(date) ? '' : undefined}
           data-selected={chosen() ? '' : undefined}
+          data-range={outside ? undefined : calendar.place?.(date)}
           aria-label={calendar.format(date, { dateStyle: 'full' })}
           aria-disabled={calendar.unavailable(date) ? 'true' : undefined}
           tabindex={!outside && compareDates(calendar.focused(), date) === 0 ? 0 : -1}
+          onPointerEnter={() => calendar.point?.(date)}
           onClick={(event: MouseEvent) => {
             const grid = (event.currentTarget as Element).closest('table') as Element;
             // A day of the next month turns the page, which replaces the button that was pressed.
@@ -177,7 +231,11 @@ function Grid(props: PartProps<'table'>): Renderable {
       tag="table"
       role="grid"
       aria-labelledby={calendar.headingId}
+      aria-multiselectable={calendar.place ? 'true' : undefined}
       {...rest}
+      onPointerLeave={composeHandlers(own.onPointerLeave as ((event: Event) => void) | undefined, () =>
+        calendar.point?.(undefined),
+      )}
       onKeyDown={composeHandlers(own.onKeyDown as ((event: KeyboardEvent) => void) | undefined, onKeyDown)}
     >
       <thead>
@@ -204,5 +262,5 @@ function Grid(props: PartProps<'table'>): Renderable {
   );
 }
 
-/** A month to pick a day from. */
-export const Calendar = { Root, Heading, Previous, Next, Grid };
+/** A month to pick a day from, or a range of days. */
+export const Calendar = { Root, Range, Heading, Previous, Next, Grid };

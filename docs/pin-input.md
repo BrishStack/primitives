@@ -22,3 +22,5 @@ Typing moves on, pasting fills from the start, Backspace walks back, and the fir
 | Left, Right | previous or next box |
 
 Left and Right swap in right-to-left.
+
+With `name` and `required`, the form is not sent while it is empty.

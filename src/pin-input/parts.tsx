@@ -1,6 +1,7 @@
 import { createContext, type Renderable, splitProps, untrack, useContext } from '@brishstack/js';
 import { rtlOf } from '../internal/direction.js';
 import { composeHandlers, mergeRefs } from '../internal/events.js';
+import { FormValue } from '../internal/form-input.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { createPinInput } from './create-pin-input.js';
 
@@ -18,6 +19,8 @@ export type PinInputRootProps = PartProps<'div'> & {
   mask?: boolean | undefined;
   disabled?: boolean | undefined;
   name?: string | undefined;
+  /** With a name: the form is not sent while it is empty. */
+  required?: boolean | undefined;
 };
 
 interface PinState {
@@ -45,6 +48,7 @@ function Root(props: PinInputRootProps): Renderable {
     'mask',
     'disabled',
     'name',
+    'required',
     'children',
   ]);
   const pin = createPinInput({
@@ -76,7 +80,9 @@ function Root(props: PinInputRootProps): Renderable {
     <PinContext.Provider value={state}>
       <Polymorphic tag="div" role="group" {...rest}>
         {own.children}
-        {own.name !== undefined && <input type="hidden" name={own.name} value={pin.value()} disabled={own.disabled} />}
+        {own.name !== undefined && (
+          <FormValue name={own.name} value={pin.value()} required={own.required} disabled={own.disabled} />
+        )}
       </Polymorphic>
     </PinContext.Provider>
   );

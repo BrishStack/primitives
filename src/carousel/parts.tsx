@@ -3,6 +3,7 @@ import { styleText } from '../internal/style.js';
 import {
   createContext,
   effect,
+  For,
   onCleanup,
   onMount,
   type Renderable,
@@ -66,10 +67,12 @@ function Root(props: CarouselRootProps): Renderable {
   );
 }
 
-/** How far the slide's leading edge is from the viewport's. */
+/** How far the slide's leading edge is from where it rests: the viewport's edge, inside its padding. */
 function distance(viewport: Element, slide: Element): number {
   const [a, b] = [viewport.getBoundingClientRect(), slide.getBoundingClientRect()];
-  return getComputedStyle(viewport).direction === 'rtl' ? b.right - a.right : b.left - a.left;
+  const { direction, paddingInlineStart } = getComputedStyle(viewport);
+  const inset = Number.parseFloat(paddingInlineStart) || 0;
+  return direction === 'rtl' ? b.right - a.right + inset : b.left - a.left - inset;
 }
 
 /** The strip that scrolls, with the browser's own swiping and snapping. */
@@ -79,14 +82,30 @@ function Viewport(props: PartProps<'div'>): Renderable {
   const [element, setElement] = signal<Element | undefined>(undefined);
   let settle: ReturnType<typeof setTimeout> | undefined;
   onCleanup(() => clearTimeout(settle));
+  let sized = false;
+  const show = (viewport: Element, slide: Element, behavior: ScrollBehavior) => {
+    const by = distance(viewport, slide);
+    // A place, not a distance: Firefox adds a distance to a scroll that is still under way.
+    if (Math.abs(by) >= 1) viewport.scrollTo({ left: viewport.scrollLeft + by, behavior });
+  };
   effect(() => {
     const viewport = element();
     const slide = carousel.slides()[carousel.index()];
-    if (!viewport || !slide) return;
-    const left = distance(viewport, slide);
-    if (Math.abs(left) < 1) return;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    viewport.scrollBy({ left, behavior: still ? 'auto' : 'smooth' });
+    if (!viewport || !slide || !sized) return;
+    show(viewport, slide, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+  });
+  // At once, when it first gets a size (later than its start in a closed tab) and whenever that changes:
+  // Safari does not keep the slide in place itself.
+  onMount(() => {
+    const viewport = untrack(element);
+    if (!viewport || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      sized = viewport.clientWidth > 0;
+      const slide = untrack(carousel.slides)[untrack(carousel.index)];
+      if (sized && slide) show(viewport, slide, 'instant');
+    });
+    observer.observe(viewport);
+    return () => observer.disconnect();
   });
   // After a swipe comes to rest, the slide nearest the start is the current one.
   const settled = () => {
@@ -128,6 +147,18 @@ function Slide(props: PartProps<'div'>): Renderable {
   );
 }
 
+/** One `span` for each slide, with its `data-state`. For the eye only: each slide says its own number. */
+function Dots(props: PartProps<'div'>): Renderable {
+  const carousel = useCarousel();
+  return (
+    <Polymorphic tag="div" aria-hidden="true" {...props}>
+      <For each={carousel.slides()}>
+        {(_, position) => <span data-state={carousel.index() === position() ? 'active' : 'inactive'} />}
+      </For>
+    </Polymorphic>
+  );
+}
+
 function Step(props: PartProps<'button'> & { by: 1 | -1 }): Renderable {
   const carousel = useCarousel();
   const [own, rest] = splitProps(props, ['by', 'onClick']);
@@ -157,4 +188,4 @@ function Next(props: PartProps<'button'>): Renderable {
 }
 
 /** Slides shown one at a time. It does not play on its own. */
-export const Carousel = { Root, Viewport, Slide, Previous, Next };
+export const Carousel = { Root, Viewport, Slide, Dots, Previous, Next };

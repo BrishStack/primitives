@@ -13,6 +13,19 @@ A month to pick a day from.
 
 A date is `{ year, month, day }` on the Gregorian calendar, with no time and no time zone; `toISODate()`, `parseDate()` and `today()` help. Names, digits, the first day of the week and weekends follow `locale`. Firefox has no week data, so pass `firstDayOfWeek` (0 is Sunday) for regions where the built-in exceptions do not cover you.
 
+## A range of days
+
+```tsx
+<Calendar.Range onValueChange={({ start, end }) => book(start, end)}>
+  <Calendar.Heading />
+  <Calendar.Grid />
+</Calendar.Range>
+```
+
+`Range` takes the place of `Root`. The first day chosen waits for the second, in either order, and `onValueChange` runs when there are both; the same day twice is a range of one day. Meanwhile the days up to the pointer or the focus are shown as chosen. A range cannot run over a day that `isDateUnavailable` rules out: it starts again from the day pressed.
+
+Days in the range set `data-range` to `start`, `middle`, `end` or `only`, besides `data-selected`.
+
 ## Other calendars
 
 ```tsx

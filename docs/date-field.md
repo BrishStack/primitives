@@ -20,3 +20,5 @@ Each part is a spinbutton: type digits, or use Up, Down, PageUp, PageDown, Home 
 | Left, Right | previous or next part |
 
 Left and Right swap in right-to-left.
+
+With `name` and `required`, the form is not sent while there is no whole date.
