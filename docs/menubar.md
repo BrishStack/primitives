@@ -13,7 +13,7 @@ A row of menus, as in an application.
 </Menubar.Root>
 ```
 
-One tab stop; Left and Right walk the bar, and switch menus while one is open. Items and keys are those of [DropdownMenu](dropdown-menu.md).
+`offset` on `Menu` is the gap under the bar's button in px. One tab stop; Left and Right walk the bar, and switch menus while one is open. Items and keys are those of [DropdownMenu](dropdown-menu.md).
 
 ## Keys
 

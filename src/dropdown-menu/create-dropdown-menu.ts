@@ -7,6 +7,7 @@ export interface DropdownMenuOptions {
   defaultOpen?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
   placement?: (() => Placement | undefined) | undefined;
+  offset?: (() => number | undefined) | undefined;
 }
 
 export type DropdownMenuApi = ReturnType<typeof createDropdownMenu>;
@@ -22,6 +23,7 @@ export function createDropdownMenu(options: DropdownMenuOptions = {}) {
     open,
     onOpenChange: setOpen,
     placement: () => options.placement?.() ?? 'bottom-start',
+    offset: () => options.offset?.(),
   });
   return { menu };
 }

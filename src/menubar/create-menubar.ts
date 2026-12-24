@@ -35,13 +35,14 @@ export function createMenubar() {
       return () => setValues((all) => all.filter((v) => v !== value));
     },
     /** The menu that hangs from `value`. */
-    createMenu(value: string): Menu {
+    createMenu(value: string, offset?: () => number | undefined): Menu {
       const menu = createMenu({
         open: () => open() === value,
         onOpenChange: (next) => {
           if (next) setOpen(value);
           else if (untrack(open) === value) setOpen(undefined);
         },
+        offset,
         sibling: (step) => move(value, step),
       });
       menus.set(value, menu);

@@ -23,6 +23,8 @@ export type DropdownMenuRootProps = {
   defaultOpen?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
   placement?: Placement | undefined;
+  /** The gap between the button and the menu, in px. */
+  offset?: number | undefined;
   children?: Renderable;
 };
 
@@ -32,6 +34,7 @@ function Root(props: DropdownMenuRootProps): Renderable {
     defaultOpen: props.defaultOpen,
     onOpenChange: (next) => props.onOpenChange?.(next),
     placement: () => props.placement,
+    offset: () => props.offset,
   });
   return <MenuContext.Provider value={menu}>{props.children}</MenuContext.Provider>;
 }

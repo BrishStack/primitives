@@ -47,6 +47,9 @@ function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof 
     floating: element,
     open: menu.open,
     placement: menu.placement,
+    get offset() {
+      return menu.offset();
+    },
     dir: () => (portalDir(menu.trigger(), direction) ? 'rtl' : 'ltr'),
   });
   onCleanup(() => menu.setContent(undefined));

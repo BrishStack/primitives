@@ -156,3 +156,38 @@ test('right-to-left: the left arrow opens a submenu and the right arrow closes i
   expect([menus(), focused()]).toEqual([1, 'Share']);
   document.documentElement.removeAttribute('dir');
 });
+
+test('offset leaves a gap between the button and its menu, in a menubar too', async () => {
+  host = document.body.appendChild(document.createElement('div'));
+  dispose = render(
+    () => (
+      <>
+        <DropdownMenu.Root offset={6}>
+          <DropdownMenu.Trigger id="gap">Order</DropdownMenu.Trigger>
+          <DropdownMenu.Content>
+            <DropdownMenu.Item>Copy</DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Root>
+        <Menubar.Root aria-label="App">
+          <Menubar.Menu value="file" offset={4}>
+            <Menubar.Trigger id="file">File</Menubar.Trigger>
+            <Menubar.Content>
+              <Menubar.Item>New</Menubar.Item>
+            </Menubar.Content>
+          </Menubar.Menu>
+        </Menubar.Root>
+      </>
+    ),
+    host,
+  );
+  for (const [id, gap] of [
+    ['gap', 6],
+    ['file', 4],
+  ] as const) {
+    const trigger = document.getElementById(id) as HTMLElement;
+    await userEvent.click(trigger);
+    const menu = document.querySelector('[role=menu]') as HTMLElement;
+    expect(menu.getBoundingClientRect().top - trigger.getBoundingClientRect().bottom).toBeCloseTo(gap, 0);
+    await userEvent.keyboard('{Escape}');
+  }
+});

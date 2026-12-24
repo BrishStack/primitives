@@ -7,6 +7,7 @@ export { createDismissableLayer, DismissableLayer } from './dismissable.js';
 export { composeHandlers, mergeRefs } from './events.js';
 export { createFocusScope, tabbables } from './focus.js';
 export { hideOthers } from './hide-others.js';
+export { FormValue } from './form-input.js';
 export { createIds } from './ids.js';
 export { isTopLayer, registerLayer } from './layers.js';
 export { Polymorphic } from './polymorphic.js';

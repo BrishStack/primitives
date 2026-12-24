@@ -26,6 +26,7 @@ export interface Menu {
   openSub: () => string | undefined;
   setOpenSub: (id: string | undefined) => void;
   placement: () => Placement;
+  offset: () => number | undefined;
   /** A menubar's: move to the menu beside this one. */
   sibling?: ((step: 1 | -1) => void) | undefined;
 }
@@ -35,6 +36,7 @@ export interface MenuOptions {
   onOpenChange: (open: boolean) => void;
   parent?: Menu | undefined;
   placement?: (() => Placement) | undefined;
+  offset?: (() => number | undefined) | undefined;
   anchor?: (() => Element | VirtualElement | undefined) | undefined;
   sibling?: ((step: 1 | -1) => void) | undefined;
   /** Where focus goes on closing, when the trigger is not it. */
@@ -72,6 +74,7 @@ export function createMenu(options: MenuOptions): Menu {
     openSub,
     setOpenSub,
     placement: () => options.placement?.() ?? (options.parent ? 'right-start' : 'bottom-start'),
+    offset: () => options.offset?.(),
     sibling: options.sibling,
   };
   return menu;

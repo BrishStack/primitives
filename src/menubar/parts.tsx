@@ -36,10 +36,10 @@ function useBar(): MenubarApi {
   return bar;
 }
 
-/** One menu of the bar: its `Trigger` and `Content`. */
-function MenuOfBar(props: { value: string; children?: Renderable }): Renderable {
+/** One menu of the bar: its `Trigger` and `Content`. `offset` is the gap between them, in px. */
+function MenuOfBar(props: { value: string; offset?: number | undefined; children?: Renderable }): Renderable {
   const bar = useBar();
-  const menu = bar.createMenu(props.value);
+  const menu = bar.createMenu(props.value, () => props.offset);
   return (
     <ValueContext.Provider value={props.value}>
       <MenuContext.Provider value={menu}>{props.children}</MenuContext.Provider>
