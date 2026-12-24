@@ -53,6 +53,8 @@ export function createPosition(options: PositionOptions): PositionApi {
       untrack(() => {
         const a = anchor.getBoundingClientRect();
         const root = document.documentElement;
+        // Before the box is measured, so that `min-width: var(--anchor-width)` counts.
+        floating.style.setProperty('--anchor-width', `${a.width}px`);
         const result = computePosition(
           { x: a.x, y: a.y, width: a.width, height: a.height },
           { width: floating.offsetWidth, height: floating.offsetHeight },

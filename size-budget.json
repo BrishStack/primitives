@@ -21,7 +21,7 @@
   "pin-input": 1900,
   "tags-input": 2100,
   "listbox": 2400,
-  "select": 4800,
+  "select": 4900,
   "combobox": 5300,
   "dropdown-menu": 5600,
   "context-menu": 6500,

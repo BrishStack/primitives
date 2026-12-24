@@ -63,5 +63,5 @@ Opening moves focus to the first tabbable element inside. Closing with Escape or
 | Part | Attributes |
 | --- | --- |
 | Trigger | `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls`, `data-state` |
-| Content | `role="dialog"`, `data-state`, `data-placement`, and its position as inline style |
+| Content | `role="dialog"`, `data-state`, `data-placement`, and its position as inline style, with `--anchor-width`: the width of what it is next to |
 | Arrow | `data-placement`, `aria-hidden`; its `left` or `top` as inline style. Give it `position` on the other axis in CSS. |

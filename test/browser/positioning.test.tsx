@@ -47,6 +47,19 @@ test('the box sits under the centre of its anchor, offset below', async () => {
   expect(Math.round(f.top)).toBe(Math.round(a.bottom + 8));
 });
 
+test('a box can be as wide as its anchor through --anchor-width, and still ends where the anchor ends', async () => {
+  const anchor = element(document.body, 'position: absolute; left: 200px; top: 100px; width: 180px; height: 30px');
+  const floating = element(document.body, 'width: 20px; min-width: var(--anchor-width); height: 50px');
+  const [open] = signal(true);
+  follow(floating, { anchor: () => anchor, open, placement: () => 'bottom-end' });
+  await frames();
+  expect(rect(floating).width).toBe(180);
+  expect(Math.round(rect(floating).right)).toBe(Math.round(rect(anchor).right));
+  anchor.style.width = '240px';
+  await frames();
+  expect(rect(floating).width).toBe(240);
+});
+
 test('it flips to the top near the bottom of the viewport, and reports it', async () => {
   const anchor = element(
     document.body,

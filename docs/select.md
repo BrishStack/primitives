@@ -14,7 +14,7 @@ A button that opens a list to choose one value.
 </Select.Root>
 ```
 
-Enter, Space or an arrow opens on the chosen option; typing on the closed button chooses; Escape, Tab or an outside press closes. `Content` stays in the page while closed, with `hidden`, so the trigger can show the chosen text: style with `data-state`, and it has no exit animation.
+Enter, Space or an arrow opens on the chosen option; typing on the closed button chooses; Escape, Tab or an outside press closes. `Content` stays in the page while closed, with `hidden`, so the trigger can show the chosen text: style with `data-state`, and it has no exit animation. `min-width: var(--anchor-width)` makes the list at least as wide as its button.
 
 With `name` the value submits with a form, and `required` blocks submitting while nothing is chosen. A form reset does not change the choice.
 
