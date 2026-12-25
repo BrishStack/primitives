@@ -1,12 +1,26 @@
 # ScrollArea
 
-A box that scrolls and can be scrolled from the keyboard.
+A box that scrolls and can be scrolled from the keyboard, for a long text or list in a small place.
 
-```tsx
-<ScrollArea aria-label="Terms" style="max-height: 20rem">
-  {terms}
-</ScrollArea>
+```tsx live
+import { ScrollArea } from '@brishstack/primitives/scroll-area';
+
+export default () => (
+  <ScrollArea
+    aria-label="Terms"
+    class="h-36 w-full max-w-xs border border-line p-3"
+  >
+    <p>We send your order within two days, by post.</p>
+    <p class="mt-3">You can send it back within 30 days, in its own box.</p>
+    <p class="mt-3">
+      The money is back in your account a week after we have it.
+    </p>
+    <p class="mt-3">For anything else, write to us. We answer every letter.</p>
+  </ScrollArea>
+);
 ```
+
+The classes are only an example: the box has no height or border of its own.
 
 It uses the browser's own scrollbars. With `aria-label` or `aria-labelledby` it is also a region.
 

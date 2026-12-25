@@ -2,18 +2,25 @@
 
 A small floating panel next to what opened it: filters, a share menu, a little form. It is non-modal: the page behind stays usable, and Escape, a press outside or moving focus away closes it.
 
-```tsx
+```tsx live
 import { Popover } from '@brishstack/primitives/popover';
 
-<Popover.Root placement="bottom-start" offset={8}>
-  <Popover.Trigger>Filters</Popover.Trigger>
-  <Popover.Content aria-label="Filter options">
-    <input aria-label="Search" />
-    <Popover.Close>Done</Popover.Close>
-    <Popover.Arrow />
-  </Popover.Content>
-</Popover.Root>
+export default () => (
+  <Popover.Root placement="bottom-start" offset={10}>
+    <Popover.Trigger class="btn">Filters</Popover.Trigger>
+    <Popover.Content
+      aria-label="Filter options"
+      class="card z-10 gap-3 overflow-visible p-4"
+    >
+      <input aria-label="Search" placeholder="Search" class="input" />
+      <Popover.Close class="btn">Done</Popover.Close>
+      <Popover.Arrow class="size-2.5 rotate-45 bg-surface data-[placement^=bottom]:-top-1.5 data-[placement^=bottom]:border-s data-[placement^=bottom]:border-t data-[placement^=bottom]:border-line data-[placement^=top]:-bottom-1.5 data-[placement^=top]:border-e data-[placement^=top]:border-b data-[placement^=top]:border-line" />
+    </Popover.Content>
+  </Popover.Root>
+);
 ```
+
+The classes are only an example: the parts have no styles of their own.
 
 ## Parts
 
@@ -32,7 +39,7 @@ Every part accepts `as` and `render`.
 
 Everything [Dialog](dialog.md) takes (`open`, `defaultOpen`, `onOpenChange`, `closeOnEscape`, `closeOnOutsidePress`, the focus and dismiss callbacks, `labels`), and:
 
-| Option | Default | |
+| Option | Default | Meaning |
 | --- | --- | --- |
 | `modal` | `false` | `true` traps focus, locks scroll and hides the page, as a Dialog does. |
 | `placement` | `'bottom'` | `top`, `right`, `bottom`, `left`, each also `-start` or `-end`. |

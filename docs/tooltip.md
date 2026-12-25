@@ -2,16 +2,26 @@
 
 A short description that appears on hover (mouse and pen, not touch) and on keyboard focus. It takes no focus and holds nothing to act on. For content people interact with, use [Popover](popover.md). On touch screens a tooltip does not appear, so it must never carry information that is needed to use the page.
 
-```tsx
+```tsx live
 import { Tooltip } from '@brishstack/primitives/tooltip';
 
-<Tooltip.Provider>
-  <Tooltip.Root>
-    <Tooltip.Trigger aria-label="Save">💾</Tooltip.Trigger>
-    <Tooltip.Content>Save your work (Ctrl+S)</Tooltip.Content>
-  </Tooltip.Root>
-</Tooltip.Provider>
+const tip = 'z-10 rounded-control bg-primary px-3 py-1.5 text-on-primary';
+
+export default () => (
+  <Tooltip.Provider>
+    <Tooltip.Root offset={6}>
+      <Tooltip.Trigger class="btn">Save</Tooltip.Trigger>
+      <Tooltip.Content class={tip}>Also with Ctrl+S</Tooltip.Content>
+    </Tooltip.Root>
+    <Tooltip.Root offset={6}>
+      <Tooltip.Trigger class="btn">Print</Tooltip.Trigger>
+      <Tooltip.Content class={tip}>Also with Ctrl+P</Tooltip.Content>
+    </Tooltip.Root>
+  </Tooltip.Provider>
+);
 ```
+
+The classes are only an example: the parts have no styles of their own.
 
 ## Parts
 
@@ -26,7 +36,7 @@ import { Tooltip } from '@brishstack/primitives/tooltip';
 
 ## Options
 
-| `Root` option | Default | |
+| `Root` option | Default | Meaning |
 | --- | --- | --- |
 | `open`, `defaultOpen`, `onOpenChange` | | Controlled and uncontrolled state. |
 | `openDelay` | `700` | Hover time before it opens, in ms. |

@@ -1,25 +1,40 @@
 # Dialog
 
-A window over the page that asks for the user's attention. While it is open, focus stays inside it, the page behind cannot be scrolled or reached, Escape and a press outside close it, and closing puts focus back on what opened it.
+A window over the page, for a short task that the rest of the page waits for.
 
-For a dialog that must get an answer before the user can go on (confirm a delete), use [AlertDialog](alert-dialog.md).
+While it is open, focus stays inside it, the page behind cannot be scrolled or reached, Escape and a press outside close it, and closing puts focus back on what opened it. For a dialog that must get an answer before the user can go on (confirm a delete), use [AlertDialog](alert-dialog.md).
 
-```tsx
+```tsx live
+import { signal } from '@brishstack/js';
 import { Dialog } from '@brishstack/primitives/dialog';
 
-<Dialog.Root>
-  <Dialog.Trigger>Edit profile</Dialog.Trigger>
-  <Dialog.Overlay class="overlay" />
-  <Dialog.Content class="panel">
-    <Dialog.Title>Edit profile</Dialog.Title>
-    <Dialog.Description>Changes show on your public page.</Dialog.Description>
-    <input aria-label="Name" />
-    <Dialog.Close>Done</Dialog.Close>
-  </Dialog.Content>
-</Dialog.Root>
+export default () => {
+  const [name, setName] = signal('Nadia Rahman');
+
+  return (
+    <Dialog.Root>
+      <p>{name()}</p>
+      <Dialog.Trigger class="btn">Edit profile</Dialog.Trigger>
+      <Dialog.Overlay class="fixed inset-0 z-10 bg-black/50" />
+      <Dialog.Content class="card card-body fixed inset-0 z-10 m-auto h-fit w-80">
+        <Dialog.Title class="card-title">Edit profile</Dialog.Title>
+        <Dialog.Description>
+          Changes show on your public page.
+        </Dialog.Description>
+        <input
+          aria-label="Name"
+          class="input"
+          value={name()}
+          onInput={(event) => setName(event.currentTarget.value)}
+        />
+        <Dialog.Close class="btn btn-primary">Done</Dialog.Close>
+      </Dialog.Content>
+    </Dialog.Root>
+  );
+};
 ```
 
-The parts have no styles. Style them with the attributes they set (below).
+The classes are only an example: the parts have no styles of their own. Style them with the attributes they set (below).
 
 ## Parts
 
@@ -36,13 +51,24 @@ The parts have no styles. Style them with the attributes they set (below).
 Every part accepts `as` (a tag name or a component) and `render` (a function that receives the part's props), and passes every other prop to its element.
 
 ```tsx
-<Dialog.Trigger as="a" {...{ href: '#edit' }}>Edit</Dialog.Trigger>
-<Dialog.Trigger render={(props) => <MyButton {...props} variant="primary" />}>Edit</Dialog.Trigger>
+import { Dialog } from '@brishstack/primitives/dialog';
+
+export const AsLink = () => (
+  <Dialog.Trigger as="a" {...{ href: '#edit' }}>
+    Edit
+  </Dialog.Trigger>
+);
+
+export const AsButton = () => (
+  <Dialog.Trigger render={(props) => <button {...props} class="btn btn-primary" />}>
+    Edit
+  </Dialog.Trigger>
+);
 ```
 
 ## Options (on `Dialog.Root`)
 
-| Option | Default | |
+| Option | Default | Meaning |
 | --- | --- | --- |
 | `open` | | The open state, when you own it (controlled). |
 | `defaultOpen` | `false` | The starting state, when the dialog owns it. |
@@ -58,10 +84,25 @@ Every part accepts `as` (a tag name or a component) and `render` (a function tha
 
 ## Controlled and uncontrolled
 
+Without `open` the dialog keeps its own state, and `defaultOpen` says how it starts. With `open` you keep it:
+
 ```tsx
-<Dialog.Root>                                       {/* it keeps its own state */}
-<Dialog.Root defaultOpen>
-<Dialog.Root open={open()} onOpenChange={setOpen}>  {/* you keep the state */}
+import { signal } from '@brishstack/js';
+import { Dialog } from '@brishstack/primitives/dialog';
+
+export const Saved = () => {
+  const [open, setOpen] = signal(false);
+
+  return (
+    <Dialog.Root open={open()} onOpenChange={setOpen}>
+      <Dialog.Trigger>Save</Dialog.Trigger>
+      <Dialog.Content>
+        <Dialog.Title>Saved</Dialog.Title>
+        <Dialog.Close>Close</Dialog.Close>
+      </Dialog.Content>
+    </Dialog.Root>
+  );
+};
 ```
 
 If you own the state and your handler refuses a change, the dialog stays as it is.
@@ -80,17 +121,35 @@ If you own the state and your handler refuses a change, the dialog stays as it i
 `createDialog()` returns the state and the props for each part. You render the elements and mount the content yourself.
 
 ```tsx
+import { onMount, Show } from '@brishstack/js';
 import { createDialog } from '@brishstack/primitives/dialog';
+import { Portal } from '@brishstack/primitives/portal';
 
-const dialog = createDialog();
+export const EditProfile = () => {
+  const dialog = createDialog();
+  const Title = () => {
+    onMount(dialog.registerTitle);
+    return <h2 {...dialog.getTitleProps()}>Edit profile</h2>;
+  };
 
-<button {...dialog.getTriggerProps()}>Edit</button>
-<Show when={dialog.open()}>
-  <div {...dialog.getContentProps()}>
-    <h2 {...dialog.getTitleProps()}>Edit profile</h2>
-    <button {...dialog.getCloseProps()}>Done</button>
-  </div>
-</Show>
+  return (
+    <>
+      <button type="button" {...dialog.getTriggerProps()}>
+        Edit
+      </button>
+      <Show when={dialog.open()}>
+        <Portal>
+          <div {...dialog.getContentProps()}>
+            <Title />
+            <button type="button" {...dialog.getCloseProps()}>
+              Done
+            </button>
+          </div>
+        </Portal>
+      </Show>
+    </>
+  );
+};
 ```
 
 Focus, the layer, scroll locking and hiding the page work as soon as the element with `getContentProps()` is on the page. Call `dialog.registerTitle()` and `dialog.registerDescription()` from your title and description (they return the function that undoes them) so that `aria-labelledby` and `aria-describedby` are only set when those elements exist.

@@ -1,21 +1,48 @@
 # DropdownMenu
 
-A button that opens a menu of actions.
+A button that opens a menu of actions, such as Copy and Delete. To choose a value, use a [Select](select.md); for links to pages, a [NavigationMenu](navigation-menu.md).
 
-```tsx
-<DropdownMenu.Root>
-  <DropdownMenu.Trigger>Actions</DropdownMenu.Trigger>
-  <DropdownMenu.Content>
-    <DropdownMenu.Item onSelect={copy}>Copy</DropdownMenu.Item>
-    <DropdownMenu.Sub>
-      <DropdownMenu.SubTrigger>Share</DropdownMenu.SubTrigger>
-      <DropdownMenu.SubContent>
-        <DropdownMenu.Item>Email</DropdownMenu.Item>
-      </DropdownMenu.SubContent>
-    </DropdownMenu.Sub>
-  </DropdownMenu.Content>
-</DropdownMenu.Root>
+```tsx live
+import { signal } from '@brishstack/js';
+import { DropdownMenu } from '@brishstack/primitives/dropdown-menu';
+
+const menu = 'card z-10 min-w-40 p-1.5';
+const item = 'rounded-row px-3 py-1.5 focus:bg-soft';
+
+export default () => {
+  const [last, setLast] = signal('nothing');
+
+  return (
+    <DropdownMenu.Root offset={6}>
+      <DropdownMenu.Trigger class="btn">Actions</DropdownMenu.Trigger>
+      <DropdownMenu.Content class={menu}>
+        <DropdownMenu.Item onSelect={() => setLast('copy')} class={item}>
+          Copy
+        </DropdownMenu.Item>
+        <DropdownMenu.Sub>
+          <DropdownMenu.SubTrigger class={item}>
+            Share ›
+          </DropdownMenu.SubTrigger>
+          <DropdownMenu.SubContent class={menu}>
+            <DropdownMenu.Item onSelect={() => setLast('email')} class={item}>
+              Email
+            </DropdownMenu.Item>
+            <DropdownMenu.Item onSelect={() => setLast('link')} class={item}>
+              Link
+            </DropdownMenu.Item>
+          </DropdownMenu.SubContent>
+        </DropdownMenu.Sub>
+        <DropdownMenu.Item onSelect={() => setLast('delete')} class={item}>
+          Delete
+        </DropdownMenu.Item>
+      </DropdownMenu.Content>
+      <p role="status">Chosen: {last()}</p>
+    </DropdownMenu.Root>
+  );
+};
 ```
+
+The classes are only an example: the parts have no styles of their own.
 
 Also `CheckboxItem`, `RadioGroup`/`RadioItem`, `Group`, `Label`, `Separator`. Arrows wrap, Home, End and typing jump, Right opens a submenu and Left closes it (mirrored in right-to-left), Escape closes one level, Tab closes all. Choosing closes the menu unless `onSelect` calls `preventDefault()`.
 

@@ -1,25 +1,64 @@
 # Calendar
 
-A month to pick a day from.
+A month to pick a day from, always in view. To type the date too, use a [DatePicker](date-picker.md).
 
-```tsx
-<Calendar.Root onValueChange={choose} min={{ year: 2027, month: 1, day: 1 }}>
-  <Calendar.Previous aria-label="Previous month">‹</Calendar.Previous>
-  <Calendar.Heading />
-  <Calendar.Next aria-label="Next month">›</Calendar.Next>
-  <Calendar.Grid />
-</Calendar.Root>
+```tsx live height=420
+import { signal } from '@brishstack/js';
+import {
+  Calendar,
+  type CalendarDate,
+  toISODate,
+  today,
+} from '@brishstack/primitives/calendar';
+
+const grid =
+  '[&_button]:size-9 [&_button]:rounded-control [&_[data-outside]]:text-quiet [&_[data-selected]]:bg-primary [&_[data-selected]]:text-on-primary';
+
+export default () => {
+  const [day, setDay] = signal<CalendarDate>(today());
+
+  return (
+    <div class="grid justify-items-center gap-3">
+      <Calendar.Root value={day()} onValueChange={setDay} class="card p-3">
+        <div class="flex items-center justify-between">
+          <Calendar.Previous aria-label="Previous month" class="btn">
+            ‹
+          </Calendar.Previous>
+          <Calendar.Heading class="font-semibold" />
+          <Calendar.Next aria-label="Next month" class="btn">
+            ›
+          </Calendar.Next>
+        </div>
+        <Calendar.Grid class={grid} />
+      </Calendar.Root>
+      <p role="status">Delivery on {toISODate(day())}</p>
+    </div>
+  );
+};
 ```
+
+The classes are only an example: the parts have no styles of their own.
 
 A date is `{ year, month, day }` on the Gregorian calendar, with no time and no time zone; `toISODate()`, `parseDate()` and `today()` help. Names, digits, the first day of the week and weekends follow `locale`. Firefox has no week data, so pass `firstDayOfWeek` (0 is Sunday) for regions where the built-in exceptions do not cover you.
 
 ## A range of days
 
 ```tsx
-<Calendar.Range onValueChange={({ start, end }) => book(start, end)}>
-  <Calendar.Heading />
-  <Calendar.Grid />
-</Calendar.Range>
+import { signal } from '@brishstack/js';
+import { Calendar, type DateRange } from '@brishstack/primitives/calendar';
+
+export const Stay = () => {
+  const [days, setDays] = signal<DateRange | null>(null);
+
+  return (
+    <Calendar.Range value={days()} onValueChange={setDays}>
+      <Calendar.Previous aria-label="Previous month">‹</Calendar.Previous>
+      <Calendar.Heading />
+      <Calendar.Next aria-label="Next month">›</Calendar.Next>
+      <Calendar.Grid />
+    </Calendar.Range>
+  );
+};
 ```
 
 `Range` takes the place of `Root`. The first day chosen waits for the second, in either order, and `onValueChange` runs when there are both; the same day twice is a range of one day. Meanwhile the days up to the pointer or the focus are shown as chosen. A range cannot run over a day that `isDateUnavailable` rules out: it starts again from the day pressed.
@@ -29,8 +68,21 @@ Days in the range set `data-range` to `start`, `middle`, `end` or `only`, beside
 ## Other calendars
 
 ```tsx
-<Calendar.Root calendar="bangla-bd" locale="bn-BD-u-nu-beng">
-<Calendar.Root calendar="persian" locale="fa-IR">
+import { Calendar } from '@brishstack/primitives/calendar';
+
+export const Bangla = () => (
+  <Calendar.Root calendar="bangla-bd" locale="bn-BD-u-nu-beng">
+    <Calendar.Heading />
+    <Calendar.Grid />
+  </Calendar.Root>
+);
+
+export const Persian = () => (
+  <Calendar.Root calendar="persian" locale="fa-IR">
+    <Calendar.Heading />
+    <Calendar.Grid />
+  </Calendar.Root>
+);
 ```
 
 `calendar` is `'gregory'` (default), a calendar `Intl` knows (`'persian'`, `'islamic-umalqura'`, `'hebrew'`, `'buddhist'`, …) or `'bangla-bd'`, Bangladesh's calendar as revised in 2019. It is separate from `locale`, which sets the language: `th-TH` shows Gregorian years until you also pass `calendar="buddhist"`. Only what is shown changes. `value`, `min`, `max` and `isDateUnavailable` stay Gregorian. A calendar the browser does not have falls back to Gregorian, with a warning in development.

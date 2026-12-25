@@ -1,16 +1,36 @@
 # Presence
 
-Keeps an element in the page until its exit animation has ended.
+Keeps an element in the page until its exit animation has ended. Use it for things of your own: the parts that open and close already do this.
 
-```tsx
-<Presence present={open()}>
-  {({ ref, state }) => (
-    <div ref={ref} data-state={state()}>
-      Saved
-    </div>
-  )}
-</Presence>
+```tsx live
+import { signal } from '@brishstack/js';
+import { Presence } from '@brishstack/primitives/presence';
+
+export default () => {
+  const [open, setOpen] = signal(true);
+
+  return (
+    <>
+      <button type="button" class="btn" onClick={() => setOpen(!open())}>
+        {open() ? 'Hide' : 'Show'}
+      </button>
+      <Presence present={open()}>
+        {({ ref, state }) => (
+          <p
+            ref={ref}
+            data-state={state()}
+            class="transition-opacity duration-500 data-[state=closed]:opacity-0"
+          >
+            Your changes are saved.
+          </p>
+        )}
+      </Presence>
+    </>
+  );
+};
 ```
+
+The classes are only an example: `Presence` draws nothing of its own.
 
 Animate the exit with `[data-state="closed"]`. With no CSS animation or transition the element goes at once, and an animation that repeats forever is not waited for. `createPresence()` returns `mounted()`, `state()` and `ref`.
 
