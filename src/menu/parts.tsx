@@ -36,6 +36,11 @@ const itemsOf = (content: Element): HTMLElement[] =>
     (item) => item.closest('[role="menu"]') === content,
   );
 
+function focusIn(node: HTMLElement, where: FocusOnOpen): void {
+  const item = where === 'menu' ? undefined : itemsOf(node).at(where === 'first' ? 0 : -1);
+  (item ?? node).focus({ preventScroll: true });
+}
+
 function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof createPresence> }): Renderable {
   const menu = useMenu();
   const direction = useContext(DirectionContext);
@@ -59,6 +64,20 @@ function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof 
     if (!node || !menu.open()) return;
     Object.assign(node.style, position.styles());
   });
+  // In a low window a submenu can come up under the mouse that opened it. A click is for the row until the mouse
+  // has moved: by 10 px, since a hand that comes to rest on the row, or presses, moves it a little.
+  const guard = (event: PointerEvent) => {
+    const from = menu.pointer;
+    // Beside its row, it came up under no mouse.
+    if (!from || !(event.currentTarget as Node).contains(document.elementFromPoint(from.x, from.y))) return;
+    if (event.type !== 'click') {
+      if (event.pointerType !== 'mouse' || Math.hypot(event.x - from.x, event.y - from.y) > 10)
+        menu.pointer = undefined;
+    } else if (event.detail) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
   effect(() => {
     const node = element();
     if (!node || !menu.open()) return;
@@ -77,13 +96,7 @@ function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof 
         onOutsidePress: menu.parent ? undefined : () => menu.setOpen(false),
       }),
     );
-    untrack(() => {
-      const items = itemsOf(node);
-      const where = menu.focusOnOpen();
-      if (where === 'first') (items[0] ?? node).focus({ preventScroll: true });
-      else if (where === 'last') (items[items.length - 1] ?? node).focus({ preventScroll: true });
-      else node.focus({ preventScroll: true });
-    });
+    untrack(() => focusIn(node, menu.focusOnOpen()));
   });
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -97,10 +110,12 @@ function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof 
     const rtl = getComputedStyle(node).direction === 'rtl';
     const [into, out] = rtl ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
     let next: HTMLElement | undefined;
-    if (event.key === 'ArrowDown') next = items[(at + 1) % items.length];
-    else if (event.key === 'ArrowUp') next = items[at <= 0 ? items.length - 1 : at - 1];
+    // A submenu that the mouse opened has the focus itself.
+    if (menu.parent && current === node && [into, 'Enter', ' '].includes(event.key)) next = items[0];
+    else if (event.key === 'ArrowDown') next = items[(at + 1) % items.length];
+    else if (event.key === 'ArrowUp') next = items.at(at <= 0 ? -1 : at - 1);
     else if (event.key === 'Home' || event.key === 'PageUp') next = items[0];
-    else if (event.key === 'End' || event.key === 'PageDown') next = items[items.length - 1];
+    else if (event.key === 'End' || event.key === 'PageDown') next = items.at(-1);
     else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       current.click();
@@ -111,11 +126,7 @@ function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof 
     } else if (event.key === into) {
       event.preventDefault();
       if (current.getAttribute('aria-haspopup') === 'menu') current.click();
-      else {
-        let root: Menu = menu;
-        while (root.parent) root = root.parent;
-        root.sibling?.(1);
-      }
+      else menu.root().sibling?.(1);
       return;
     } else if (event.key === out) {
       event.preventDefault();
@@ -142,7 +153,12 @@ function ContentElement(props: PartProps<'div'> & { presence: ReturnType<typeof 
       id={menu.ids.content}
       data-state={menu.open() ? 'open' : 'closed'}
       data-placement={position.placement()}
-      ref={mergeRefs<HTMLElement>(own.ref as never, own.presence.ref, setElement, (el) => menu.setContent(el))}
+      ref={mergeRefs<HTMLElement>(own.ref as never, own.presence.ref, setElement, (el) => {
+        menu.setContent(el);
+        // Before what the items do with it.
+        for (const type of ['pointerdown', 'pointermove', 'click'])
+          el.addEventListener(type, guard as EventListener, true);
+      })}
       onKeyDown={composeHandlers(own.onKeyDown as ((event: KeyboardEvent) => void) | undefined, onKeyDown)}
     />
   );
@@ -161,16 +177,11 @@ export function MenuContent(props: PartProps<'div'>): Renderable {
   );
 }
 
-type Grace = { from: { x: number; y: number }; box: DOMRect; until: number };
-/** A menu whose pointer is on its way into one of its submenus. */
-const graces = new WeakMap<object, Grace>();
-
 /** True while the pointer moves towards the open submenu, so that what it crosses is left alone. */
-function crossing(menu: object, event: PointerEvent): boolean {
-  const grace = graces.get(menu);
-  if (grace && Date.now() < grace.until && headingFor({ x: event.clientX, y: event.clientY }, grace.from, grace.box))
-    return true;
-  graces.delete(menu);
+function crossing(menu: Menu, event: PointerEvent): boolean {
+  const { grace } = menu;
+  if (grace && Date.now() < grace.until && headingFor(event, grace.from, grace.box)) return true;
+  menu.grace = undefined;
   return false;
 }
 
@@ -293,10 +304,12 @@ export function MenuSub(props: { children?: Renderable }): Renderable {
 export function MenuSubTrigger(props: PartProps<'div'> & { disabled?: boolean | undefined }): Renderable {
   const sub = useMenu();
   const [own, rest] = splitProps(props, ['disabled', 'onClick', 'onPointerMove', 'onPointerLeave', 'ref']);
-  // Where the pointer last was on the trigger: `pointerleave` already reports a point outside it.
-  let last: { x: number; y: number } | undefined;
   const openNow = (focus: FocusOnOpen) => {
-    if (!own.disabled) sub.setOpen(true, focus);
+    if (own.disabled) return;
+    // Open already, by the mouse: nothing opens, so nothing else moves the focus in.
+    const content = untrack(sub.open) && untrack(sub.content);
+    if (content) focusIn(content, focus);
+    else sub.setOpen(true, focus);
   };
   return (
     <Polymorphic
@@ -313,7 +326,7 @@ export function MenuSubTrigger(props: PartProps<'div'> & { disabled?: boolean | 
       onPointerMove={composeHandlers(
         own.onPointerMove as ((event: PointerEvent) => void) | undefined,
         (event: PointerEvent) => {
-          last = { x: event.clientX, y: event.clientY };
+          sub.pointer = event;
           if (event.pointerType !== 'mouse' || own.disabled || (sub.parent && crossing(sub.parent, event))) return;
           (event.currentTarget as HTMLElement).focus();
           if (!untrack(sub.open)) openNow('menu');
@@ -323,12 +336,13 @@ export function MenuSubTrigger(props: PartProps<'div'> & { disabled?: boolean | 
         own.onPointerLeave as ((event: PointerEvent) => void) | undefined,
         (event: PointerEvent) => {
           const content = untrack(sub.content);
-          if (event.pointerType !== 'mouse' || !sub.parent || !content || !last || !untrack(sub.open)) return;
-          graces.set(sub.parent, {
-            from: last,
+          if (event.pointerType !== 'mouse' || !sub.parent || !content || !sub.pointer || !untrack(sub.open)) return;
+          sub.parent.grace = {
+            // `pointerleave` already reports a point outside the trigger.
+            from: sub.pointer,
             box: content.getBoundingClientRect(),
             until: Date.now() + 300,
-          });
+          };
         },
       )}
       onClick={composeHandlers(own.onClick as ((event: Event) => void) | undefined, () => openNow('first'))}

@@ -41,6 +41,8 @@ The classes are only an example: the element has no styles of its own.
 | `initialFocus` | first tabbable | A function returning the element to focus. |
 | `onOpenAutoFocus`, `onCloseAutoFocus` | | `event.preventDefault()` leaves focus where it is. |
 
+While it is trapped, what is outside is not in use: a press there keeps the focus inside, so text outside cannot be selected and native controls such as a slider do not react.
+
 `createFocusScope()` and `tabbables()` are the behaviour without the element.
 
 ## Keys

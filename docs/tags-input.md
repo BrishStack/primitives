@@ -27,7 +27,7 @@ export default () => (
 
 The classes are only an example: the parts have no styles of their own.
 
-Enter or `delimiter` (`,`) adds a tag, Backspace in the empty field removes the last, pasted text is split, and a tag is not added twice. When the list is at `max`, Enter leaves what you typed in the field. Give `labels.remove` so each remove button has a name.
+Enter or `delimiter` (`,`) adds a tag, Backspace in the empty field removes the last, pasted text is split, and a tag is not added twice. What finds no room at `max`, typed or pasted, stays in the field. Give `labels.remove` so each remove button has a name.
 
 ## Keys
 

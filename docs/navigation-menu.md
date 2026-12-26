@@ -31,7 +31,7 @@ export default () => (
 
 The classes are only an example: the parts have no styles of their own.
 
-These are disclosure buttons and links, not an application menu: Tab moves between them, Enter or Space opens a panel, Escape closes it. A mouse opens a panel by hovering. `createNavigationMenu()` holds which panel is open.
+These are disclosure buttons and links, not an application menu: Tab moves between them, Enter or Space opens a panel, Escape closes it. A mouse opens a panel by hovering. `value` and `onValueChange` hold which panel is open, by the `value` of its item, and `defaultValue` says which is open at the start; `''` is none. `createNavigationMenu()` is that without the parts.
 
 ## Keys
 

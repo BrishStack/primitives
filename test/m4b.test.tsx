@@ -265,3 +265,24 @@ test('TreeView: `before` shows beside the label, and is no part of the name or o
   expect(item.querySelector('[data-tree-label]')?.textContent).toBe('assam');
   expect(item.getAttribute('aria-label')).toBe('assam');
 });
+
+test('a navigation menu can start with a panel open', () => {
+  mount(() => (
+    <NavigationMenu.Root aria-label="Main" defaultValue="docs">
+      <NavigationMenu.List>
+        <NavigationMenu.Item value="docs">
+          <NavigationMenu.Trigger>Docs</NavigationMenu.Trigger>
+          <NavigationMenu.Content>
+            <a href="#g">Guide</a>
+          </NavigationMenu.Content>
+        </NavigationMenu.Item>
+      </NavigationMenu.List>
+    </NavigationMenu.Root>
+  ));
+  const docs = $('button');
+  expect(docs.getAttribute('aria-expanded')).toBe('true');
+  expect(host.textContent).toContain('Guide');
+  expect($('nav').hasAttribute('defaultvalue')).toBe(false);
+  docs.click();
+  expect(docs.getAttribute('aria-expanded')).toBe('false');
+});

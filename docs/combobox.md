@@ -48,7 +48,7 @@ export default () => {
 
 The classes are only an example: the parts have no styles of their own.
 
-Focus stays in the input while arrows move a highlight (`data-highlighted`); Enter or a click chooses; Escape closes, and again clears. You filter the items from `onInputValueChange`. `Content` is `hidden` while closed.
+Focus stays in the input while arrows move a highlight (`data-highlighted`); Enter or a click chooses; Escape closes, and again clears. You filter the items from `onInputValueChange`. `Content` is `hidden` while closed. Name the input with a label or `aria-label`; the list takes the same name.
 
 With `name` the value submits with a form, and `required` blocks submitting while nothing is chosen. A form reset does not change the choice.
 

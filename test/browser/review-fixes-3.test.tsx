@@ -170,11 +170,11 @@ test('slides and menubar menus follow page order when one is added first', async
     </>
   ));
   setItems(['a', 'b', 'c']);
-  const slides = all('[role="group"]');
+  const slides = all('[role="group"][data-state]');
   expect(slides.map((s) => s.getAttribute('aria-label'))).toEqual(['1 / 3', '2 / 3', '3 / 3']);
   expect(slides[0]?.dataset.state).toBe('active');
   // A mouse left over the bar by an earlier test would switch menus on its own.
-  await userEvent.hover(all('[role="group"]')[0] as HTMLElement);
+  await userEvent.hover(all('[role="group"][data-state]')[0] as HTMLElement);
   all('[role="menubar"] button')[0]?.focus();
   await userEvent.keyboard('{Enter}');
   await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('a item'));

@@ -48,7 +48,7 @@ Also `CheckboxItem`, `RadioGroup`/`RadioItem`, `Group`, `Label`, `Separator`. Ar
 
 `Root` takes `placement`, and `offset`: the gap between the button and the menu in px (none by default).
 
-While the pointer heads for an open submenu, the items it crosses are left alone.
+While the pointer heads for an open submenu, the items it crosses are left alone. Where there is no room beside its menu, as on a phone, a submenu opens under its own row.
 
 ## Keys
 

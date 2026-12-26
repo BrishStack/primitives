@@ -86,8 +86,8 @@ const listeners: [string, EventListener][] = [
   ['pointerdown', onPointerdown as EventListener],
   ['focusin', onFocusin as EventListener],
 ];
-function listen(add: boolean): void {
-  if (!add) cancelTap?.();
+/** Adds or removes them on the page. Capture phase, as above. */
+export function listenAll(listeners: [string, EventListener][], add: boolean): void {
   for (const [type, listener] of listeners) {
     if (add) document.addEventListener(type, listener, true);
     else document.removeEventListener(type, listener, true);
@@ -96,7 +96,7 @@ function listen(add: boolean): void {
 
 /** Pushes `layer` on the stack, and returns the function that removes it. */
 export function registerLayer(layer: Layer): () => void {
-  if (stack.length === 0) listen(true);
+  if (stack.length === 0) listenAll(listeners, true);
   stack.push(layer);
   // A layer that opens over a modal one is part of it, wherever in the page it was put.
   const node = layer.node();
@@ -106,7 +106,10 @@ export function registerLayer(layer: Layer): () => void {
     if (index < 0) return;
     conceal?.();
     stack.splice(index, 1);
-    if (stack.length === 0) listen(false);
+    if (stack.length === 0) {
+      cancelTap?.();
+      listenAll(listeners, false);
+    }
   };
 }
 

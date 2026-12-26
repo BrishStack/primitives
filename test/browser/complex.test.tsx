@@ -114,10 +114,12 @@ for (const dir of ['ltr', 'rtl']) {
         </Carousel.Root>
       </div>
     ));
-    const viewport = $('[role="group"]').parentElement as HTMLElement;
+    const viewport = $('[role="group"][data-state]').parentElement as HTMLElement;
     const offBy = (i: number) =>
       Math.abs(
-        Math.round(all('[role="group"]')[i]!.getBoundingClientRect().left - viewport.getBoundingClientRect().left),
+        Math.round(
+          all('[role="group"][data-state]')[i]!.getBoundingClientRect().left - viewport.getBoundingClientRect().left,
+        ),
       );
     await userEvent.click($('button[aria-label="Next"]'));
     await vi.waitFor(() => expect(offBy(1)).toBeLessThanOrEqual(1), { timeout: 3000 });

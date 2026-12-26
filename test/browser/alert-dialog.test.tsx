@@ -75,3 +75,11 @@ test('axe finds no violations', async () => {
   const results = await axe.run(document.body);
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`)).toEqual([]);
 });
+
+test('a press on the page behind leaves the focus where it was', async () => {
+  mount();
+  await userEvent.click($('#open'));
+  $('#action').focus();
+  await userEvent.click(document.body, { position: { x: 2, y: 300 } });
+  expect(active()).toBe('action');
+});

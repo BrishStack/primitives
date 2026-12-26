@@ -33,11 +33,16 @@ function useItem() {
 }
 
 function Root(
-  props: PartProps<'nav'> & { value?: string | undefined; onValueChange?: ((value: string) => void) | undefined },
+  props: PartProps<'nav'> & {
+    value?: string | undefined;
+    defaultValue?: string | undefined;
+    onValueChange?: ((value: string) => void) | undefined;
+  },
 ): Renderable {
-  const [own, rest] = splitProps(props, ['value', 'onValueChange']);
+  const [own, rest] = splitProps(props, ['value', 'defaultValue', 'onValueChange']);
   const nav = createNavigationMenu({
     value: () => own.value,
+    defaultValue: own.defaultValue,
     onValueChange: (next) => own.onValueChange?.(next),
   });
   return (

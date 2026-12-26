@@ -75,7 +75,7 @@ function distance(viewport: Element, slide: Element): number {
   return direction === 'rtl' ? b.right - a.right + inset : b.left - a.left - inset;
 }
 
-/** The strip that scrolls, with the browser's own swiping and snapping. */
+/** The strip that scrolls, with the browser's own swiping and snapping. With a name it is a group. */
 function Viewport(props: PartProps<'div'>): Renderable {
   const carousel = useCarousel();
   const [own, rest] = splitProps(props, ['ref', 'style', 'onScroll']);
@@ -117,6 +117,8 @@ function Viewport(props: PartProps<'div'>): Renderable {
     <Polymorphic
       tag="div"
       tabindex={0}
+      // A name counts only on something with a role.
+      role={'aria-label' in props || 'aria-labelledby' in props ? 'group' : undefined}
       {...rest}
       style={`display:flex;overflow-x:auto;scroll-snap-type:x mandatory;${styleText(own.style)}`}
       ref={mergeRefs<HTMLElement>(own.ref as never, setElement)}

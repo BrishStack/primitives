@@ -1,6 +1,8 @@
 import { createRoot, onCleanup } from '@brishstack/js';
+import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
+import { FocusScope } from '../../src/focus-scope/index.js';
 import { createFocusScope } from '../../src/internal/focus.js';
 
 const cleanups: (() => void)[] = [];
@@ -34,7 +36,7 @@ test('focus moves to the first tabbable, or to initialFocus, or to the node itse
   const first = scope({ node: () => node });
   expect(active()).toBe('one');
   first();
-  scope({ node: () => node, initialFocus: () => root.querySelector('#two') });
+  scope({ node: () => node, initialFocus: () => root.querySelector<HTMLElement>('#two') });
   expect(active()).toBe('two');
   const empty = mount('<div id="empty"></div>').firstElementChild as HTMLElement;
   scope({ node: () => empty });
@@ -59,6 +61,30 @@ test('while trapped, focus sent outside by script comes back', () => {
   scope({ node: () => root.querySelector('#node'), trapped: () => true });
   (root.querySelector('#outside') as HTMLElement).focus();
   expect(active()).toBe('one');
+});
+
+test('a press outside a trapped FocusScope keeps the focus inside, and outside a free one does not', async () => {
+  for (const trapped of [true, false]) {
+    const host = mount('');
+    const dispose = render(
+      () => (
+        <>
+          <p id="text">text</p>
+          <FocusScope trapped={trapped}>
+            <input id="one" aria-label="one" />
+            <input id="two" aria-label="two" />
+          </FocusScope>
+        </>
+      ),
+      host,
+    );
+    cleanups.push(dispose);
+    await userEvent.click(host.querySelector('#two') as HTMLElement);
+    await userEvent.click(host.querySelector('#text') as HTMLElement);
+    expect(document.activeElement).toBe(trapped ? host.querySelector('#two') : document.body);
+    dispose();
+    host.remove();
+  }
 });
 
 test('when not trapped, focus can leave', async () => {

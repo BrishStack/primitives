@@ -14,7 +14,10 @@ export interface ComputeOptions {
   dir?: 'ltr' | 'rtl' | undefined;
   /** The gap between the anchor and the floating box. Default 0. */
   offset?: number | undefined;
-  /** Switch to the opposite side when the box would overflow the boundary on its side. Default on. */
+  /**
+   * Switch to the opposite side when the box would overflow the boundary on its side. Default on.
+   * With room at neither `left` nor `right`, the box goes under or over the anchor instead.
+   */
   flip?: boolean | undefined;
   /** Slide along the edge to stay inside the boundary, keeping this much space from it. `false` is off. Default 0. */
   shift?: number | false | undefined;
@@ -44,6 +47,9 @@ function split(placement: Placement): [Side, 'start' | 'end' | 'center'] {
   const [side, align] = placement.split('-') as [Side, 'start' | 'end' | undefined];
   return [side, align ?? 'center'];
 }
+
+const join = (side: Side, align: 'start' | 'end' | 'center'): Placement =>
+  align === 'center' ? side : `${side}-${align}`;
 
 /** The box's top-left corner for `side`, before any shifting. */
 function place(
@@ -99,6 +105,9 @@ export function computePosition(
   const size = options.sizeToAnchor ? { width: anchor.width, height: floating.height } : floating;
   let [side, align] = split(options.placement);
 
+  const gap = options.shift || 0;
+  const within = (at: number, length: number, start: number, room: number): number =>
+    clamp(at, start + gap, Math.max(start + gap, start + room - gap - length));
   let { x, y } = place(anchor, size, side, align, dir, offset);
   if (options.flip !== false && overflow({ x, y, ...size }, boundary, side) > 0) {
     const flipped = OPPOSITE[side];
@@ -106,23 +115,27 @@ export function computePosition(
     if (overflow({ ...other, ...size }, boundary, flipped) <= 0) {
       side = flipped;
       ({ x, y } = other);
+    } else if ((side === 'left' || side === 'right') && options.shift !== false) {
+      const upright = computePosition(anchor, floating, boundary, { ...options, placement: join('bottom', align) });
+      const box = { ...upright, ...size };
+      if (overflow(box, boundary, 'top') <= 0 && overflow(box, boundary, 'bottom') <= 0) return upright;
+      // No room there either: on top of the anchor, which is better than out of the window.
+      x = within(x, size.width, boundary.x, boundary.width);
     }
   }
 
-  const padding = options.shift;
-  if (padding !== false) {
-    const gap = padding ?? 0;
+  if (options.shift !== false) {
     if (side === 'top' || side === 'bottom') {
-      x = clamp(x, boundary.x + gap, Math.max(boundary.x + gap, boundary.x + boundary.width - gap - size.width));
+      x = within(x, size.width, boundary.x, boundary.width);
       // Never so far that the box no longer touches the anchor.
       x = clamp(x, anchor.x - size.width, anchor.x + anchor.width);
     } else {
-      y = clamp(y, boundary.y + gap, Math.max(boundary.y + gap, boundary.y + boundary.height - gap - size.height));
+      y = within(y, size.height, boundary.y, boundary.height);
       y = clamp(y, anchor.y - size.height, anchor.y + anchor.height);
     }
   }
 
-  const position: Position = { x, y, placement: (align === 'center' ? side : `${side}-${align}`) as Placement };
+  const position: Position = { x, y, placement: join(side, align) };
   if (options.sizeToAnchor) position.width = size.width;
   if (options.arrow) {
     const { size: arrow, padding: arrowPadding = 0 } = options.arrow;

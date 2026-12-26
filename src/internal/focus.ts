@@ -1,4 +1,4 @@
-import { inLayerAbove, inReachable } from './layers.js';
+import { inLayerAbove, inReachable, listenAll } from './layers.js';
 
 const CANDIDATES =
   'a[href], area[href], button, input, select, textarea, summary, iframe, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [tabindex]';
@@ -71,7 +71,8 @@ interface Scope {
 }
 
 const scopes: Scope[] = [];
-const top = (): Scope | undefined => scopes[scopes.length - 1];
+/** The newest that traps. One that does not, such as a popover in a dialog, leaves the trap under it as it is. */
+const trap = (): Scope | undefined => scopes.filter((scope) => scope.trapped()).pop();
 
 function focusNode(node: Element): void {
   if (!node.hasAttribute('tabindex')) node.setAttribute('tabindex', '-1');
@@ -80,8 +81,7 @@ function focusNode(node: Element): void {
 
 function onKeydown(event: KeyboardEvent): void {
   if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
-  const scope = top();
-  const node = scope?.trapped() ? scope.node() : undefined;
+  const node = trap()?.node();
   if (!node) return;
   const items = tabbables(node);
   const first = items[0];
@@ -102,30 +102,31 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
-function onFocusin(event: FocusEvent): void {
-  const scope = top();
-  const node = scope?.trapped() ? scope.node() : undefined;
-  if (!scope || !node) return;
-  if (inLayerAbove(node, event) || inReachable(event)) return;
-  if (event.composedPath().includes(node)) {
-    const target = event.composedPath()[0];
-    if (target instanceof HTMLElement) scope.last = target;
+/** Brings back focus that left, and lets no press outside take it to `body`, which no `focusin` would tell of. */
+function keepInside(event: FocusEvent | MouseEvent): void {
+  const path = event.composedPath();
+  const scope = trap();
+  const node = scope?.node();
+  if (!scope || !node || inLayerAbove(node, event) || inReachable(event)) return;
+  if (scopes.slice(scopes.indexOf(scope) + 1).some((newer) => path.includes(newer.node() as Element))) return;
+  if (path.includes(node)) {
+    const target = path[0];
+    if (event.type === 'focusin' && target instanceof HTMLElement) scope.last = target;
     return;
   }
+  event.preventDefault();
+  // A press leaves it inside, unless it closed a menu that had the focus.
+  if (node.contains(document.activeElement)) return;
   const back = scope.last?.isConnected ? scope.last : (tabbables(node)[0] ?? node);
   if (back === node) focusNode(node);
   else (back as HTMLElement).focus({ preventScroll: true });
 }
 
-function listen(add: boolean): void {
-  if (add) {
-    document.addEventListener('keydown', onKeydown, true);
-    document.addEventListener('focusin', onFocusin, true);
-  } else {
-    document.removeEventListener('keydown', onKeydown, true);
-    document.removeEventListener('focusin', onFocusin, true);
-  }
-}
+const listeners: [string, EventListener][] = [
+  ['keydown', onKeydown as EventListener],
+  ['focusin', keepInside as EventListener],
+  ['mousedown', keepInside as EventListener],
+];
 
 /**
  * Moves focus into `node`, optionally keeps it there, and returns it to where it was when the
@@ -135,7 +136,7 @@ function listen(add: boolean): void {
 export function createFocusScope(options: FocusScopeOptions): () => void {
   const previous = document.activeElement;
   const scope: Scope = { node: options.node, trapped: () => options.trapped?.() ?? false, last: undefined };
-  if (scopes.length === 0) listen(true);
+  if (scopes.length === 0) listenAll(listeners, true);
   scopes.push(scope);
 
   const open = new Event('focusScope.openAutoFocus', { cancelable: true });
@@ -150,7 +151,7 @@ export function createFocusScope(options: FocusScopeOptions): () => void {
   return () => {
     const index = scopes.indexOf(scope);
     if (index >= 0) scopes.splice(index, 1);
-    if (scopes.length === 0) listen(false);
+    if (scopes.length === 0) listenAll(listeners, false);
     if (!options.restoreFocus) return;
     const close = new Event('focusScope.closeAutoFocus', { cancelable: true });
     options.onCloseAutoFocus?.(close);

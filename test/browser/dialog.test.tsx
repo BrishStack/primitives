@@ -4,6 +4,8 @@ import axe from 'axe-core';
 import { afterEach, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { Dialog } from '../../src/dialog/index.js';
+import { DropdownMenu } from '../../src/dropdown-menu/index.js';
+import { Popover } from '../../src/popover/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;
@@ -175,4 +177,89 @@ test('axe finds no violations with the dialog open', async () => {
   await userEvent.click($('#open'));
   const results = await axe.run(document.body);
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`)).toEqual([]);
+});
+
+test('a press on the overlay that does not close the dialog leaves the focus where it was', async () => {
+  const blurred = vi.fn();
+  for (const dialog of [
+    { closeOnOutsidePress: false },
+    { onPointerDownOutside: (event: Event) => event.preventDefault() },
+  ]) {
+    mount(() => <Form dialog={dialog} />);
+    // The overlay is inert, so a press on it lands on the body.
+    css('#overlay { position: fixed; inset: 0 }');
+    await userEvent.click($('#open'));
+    await userEvent.click($('#two'));
+    $('#two').addEventListener('blur', blurred);
+    await userEvent.click(document.body, { position: { x: 2, y: 300 } });
+    expect(active()).toBe('two');
+    expect(blurred).not.toHaveBeenCalled();
+    $('#two').removeEventListener('blur', blurred);
+    dispose?.();
+    host?.remove();
+  }
+});
+
+test('a press on the overlay that closes a menu of the dialog gives the focus back to the dialog', async () => {
+  mount(() => (
+    <Dialog.Root closeOnOutsidePress={false}>
+      <Dialog.Trigger id="open">Open</Dialog.Trigger>
+      <Dialog.Overlay id="overlay" />
+      <Dialog.Content>
+        <Dialog.Title>Edit</Dialog.Title>
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger id="more">More</DropdownMenu.Trigger>
+          <DropdownMenu.Content>
+            <DropdownMenu.Item>Copy</DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Root>
+      </Dialog.Content>
+    </Dialog.Root>
+  ));
+  css('#overlay { position: fixed; inset: 0 }');
+  await userEvent.click($('#open'));
+  await userEvent.click($('#more'));
+  expect(document.activeElement?.textContent).toBe('Copy');
+  await userEvent.click(document.body, { position: { x: 2, y: 300 } });
+  expect(document.querySelector('[role="menu"]')).toBeNull();
+  expect(content()).not.toBeNull();
+  // On the button, or in Safari, where a click does not focus one, on the dialog.
+  expect(content()?.contains(document.activeElement)).toBe(true);
+});
+
+/** What a finger on the page behind reports. The browser moves the focus unless `mousedown` is prevented. */
+const tapBehind = () => {
+  const touch = { bubbles: true, cancelable: true, pointerType: 'touch' };
+  document.body.dispatchEvent(new PointerEvent('pointerdown', touch));
+  document.body.dispatchEvent(new PointerEvent('pointerup', touch));
+  if (document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })))
+    (document.activeElement as HTMLElement).blur();
+  document.body.dispatchEvent(new PointerEvent('click', touch));
+};
+
+test('a tap behind the dialog that closes a popover of it gives the focus back to the dialog', async () => {
+  mount(() => (
+    <Dialog.Root closeOnOutsidePress={false}>
+      <Dialog.Trigger id="open">Open</Dialog.Trigger>
+      <Dialog.Content>
+        <Dialog.Title>Edit</Dialog.Title>
+        <Popover.Root>
+          <Popover.Trigger id="more">More</Popover.Trigger>
+          <Popover.Content id="popover" aria-label="More">
+            <input id="inner" aria-label="inner" />
+            <p id="words">words</p>
+          </Popover.Content>
+        </Popover.Root>
+      </Dialog.Content>
+    </Dialog.Root>
+  ));
+  await userEvent.click($('#open'));
+  await userEvent.click($('#more'));
+  expect(active()).toBe('inner');
+  // A press in the popover is its own business.
+  expect($('#words').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))).toBe(true);
+  expect(active()).toBe('inner');
+  tapBehind();
+  await vi.waitFor(() => expect($('#popover')).toBeNull());
+  expect(document.querySelector('[role="dialog"]')?.contains(document.activeElement)).toBe(true);
 });

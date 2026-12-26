@@ -77,3 +77,57 @@ test('the arrow points at the anchor centre and stays inside the box', () => {
   expect(shifted.arrowX).toBe(78);
   expect(at({ placement: 'right', arrow: { size: 10, padding: 4 } }).arrowY).toBe(15);
 });
+
+test('with room at neither side, left and right go under the anchor, or over it', () => {
+  const phone = { ...boundary, width: 360, height: 640 };
+  const wide = { width: 200, height: 40 };
+  const trigger = { x: 20, y: 100, width: 170, height: 20 };
+  expect(at({ placement: 'right-start' }, trigger, phone, wide)).toEqual({ placement: 'bottom-start', x: 20, y: 120 });
+  expect(at({ placement: 'left-start', dir: 'rtl' }, { ...trigger, x: 170 }, phone, wide)).toEqual({
+    placement: 'bottom-start',
+    x: 140,
+    y: 120,
+  });
+  // Inside the window sideways too, with its padding, its gap and its arrow.
+  expect(at({ placement: 'right', offset: 8, shift: 8, arrow: { size: 10 } }, trigger, phone, wide)).toEqual({
+    placement: 'bottom',
+    x: 8,
+    y: 128,
+    arrowX: 92,
+  });
+  expect(at({ placement: 'right-start' }, { ...trigger, y: 610 }, phone, wide)).toMatchObject({
+    placement: 'top-start',
+    y: 570,
+  });
+});
+
+test('with no room around the anchor at all, left and right stay in the window, on top of it', () => {
+  const phone = { ...boundary, width: 360, height: 640 };
+  const trigger = { x: 20, y: 300, width: 170, height: 20 };
+  expect(at({ placement: 'right-start' }, trigger, phone, { width: 200, height: 600 })).toEqual({
+    placement: 'right-start',
+    x: 160,
+    y: 40,
+  });
+  // Larger than the window: its start shows.
+  expect(at({ placement: 'right' }, trigger, phone, { width: 400, height: 600 }).x).toBe(0);
+  expect(at({ placement: 'right', shift: false }, trigger, phone, { width: 200, height: 40 }).x).toBe(190);
+});
+
+test('on top of the anchor the box keeps its padding, so text that wraps does not move it to and fro', () => {
+  const phone = { ...boundary, width: 310, height: 480 };
+  const trigger = { x: 120, y: 300, width: 60, height: 30 };
+  const on = { width: 200, height: 460 };
+  expect(at({ placement: 'left', shift: 8 }, trigger, phone, on).x).toBe(8);
+  expect(at({ placement: 'right', shift: 8 }, trigger, phone, on).x).toBe(102);
+  // Text of one size, whose box gets narrower the further right it starts.
+  let x = 0;
+  const seen = [];
+  for (let i = 0; i < 12; i++) {
+    const width = 310 - x;
+    const place = at({ placement: 'left', shift: 8 }, trigger, phone, { width, height: Math.ceil(86_900 / width) });
+    x = place.x;
+    seen.push(`${place.placement} ${place.x} ${place.y}`);
+  }
+  expect(new Set(seen.slice(2)).size).toBe(1);
+});

@@ -1,4 +1,5 @@
 import { signal, untrack } from '@brishstack/js';
+import { rtlOf } from '../internal/direction.js';
 import { createIds } from '../internal/ids.js';
 import type { Placement, VirtualElement } from '../positioning/index.js';
 
@@ -20,6 +21,8 @@ export interface Menu {
   parent?: Menu | undefined;
   /** Where focus goes when the menu closes. */
   returnTo: () => HTMLElement | undefined;
+  /** The first level. */
+  root: () => Menu;
   /** Closes every level, and returns focus to what opened the first. */
   closeAll: (restoreFocus?: boolean) => void;
   /** Which submenu of this one is open, by its content id. */
@@ -27,6 +30,10 @@ export interface Menu {
   setOpenSub: (id: string | undefined) => void;
   placement: () => Placement;
   offset: () => number | undefined;
+  /** Where the mouse last was on the row that opens this submenu, until it moves away in the submenu. */
+  pointer?: { x: number; y: number } | undefined;
+  /** Set while the pointer may be on its way from this menu into one of its submenus. */
+  grace?: { from: { x: number; y: number }; box: DOMRect; until: number } | undefined;
   /** A menubar's: move to the menu beside this one. */
   sibling?: ((step: 1 | -1) => void) | undefined;
 }
@@ -65,15 +72,17 @@ export function createMenu(options: MenuOptions): Menu {
     setContent,
     parent: options.parent,
     returnTo: () => options.returnFocus?.() ?? untrack(trigger),
+    root: () => options.parent?.root() ?? menu,
     closeAll(restoreFocus = true) {
-      let root: Menu = menu;
-      while (root.parent) root = root.parent;
+      const root = menu.root();
       root.setOpen(false);
       if (restoreFocus) root.returnTo()?.focus();
     },
     openSub,
     setOpenSub,
-    placement: () => options.placement?.() ?? (options.parent ? 'right-start' : 'bottom-start'),
+    // A submenu opens where its key points.
+    placement: () =>
+      options.placement?.() ?? (options.parent ? (rtlOf(trigger()) ? 'left-start' : 'right-start') : 'bottom-start'),
     offset: () => options.offset?.(),
     sibling: options.sibling,
   };

@@ -2,8 +2,9 @@ import { For, signal } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import axe from 'axe-core';
 import { afterEach, expect, test } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { Combobox } from '../../src/combobox/index.js';
+import { Field } from '../../src/field/index.js';
 import { Listbox } from '../../src/listbox/index.js';
 import { Select } from '../../src/select/index.js';
 
@@ -129,4 +130,70 @@ test('axe: closed, select open, and combobox open with a highlight', async () =>
   await userEvent.click($('#country'));
   await userEvent.keyboard('{ArrowDown}');
   await check();
+});
+
+test('a combobox list has the name of its field, wherever that comes from', async () => {
+  host = document.body.appendChild(document.createElement('div'));
+  const List = (props: Record<string, unknown>) => (
+    <Combobox.Content {...props}>
+      <Combobox.Item value="tea">tea</Combobox.Item>
+    </Combobox.Content>
+  );
+  dispose = render(
+    () => (
+      <main>
+        <label for="outside">
+          For it <span aria-hidden="true">*</span>
+        </label>
+        <Combobox.Root>
+          <Combobox.Input id="outside" />
+          <List />
+        </Combobox.Root>
+        <Combobox.Root>
+          <label for="around">
+            Around it <Combobox.Input id="around" />
+          </label>
+          <List />
+        </Combobox.Root>
+        <Field.Root>
+          <Field.Label>In a field</Field.Label>
+          <Combobox.Root>
+            <Field.Control as={Combobox.Input} data-id="field" />
+            <List />
+          </Combobox.Root>
+        </Field.Root>
+        <b id="heading">By another element</b>
+        <Combobox.Root>
+          <Combobox.Input id="by" aria-labelledby="heading" />
+          <List />
+        </Combobox.Root>
+        <label for="own">Not this</label>
+        <Combobox.Root>
+          <Combobox.Input id="own" />
+          <List aria-label="Its own" />
+        </Combobox.Root>
+        <Combobox.Root open>
+          <Combobox.Input id="late" />
+          <List />
+        </Combobox.Root>
+        <label for="late">After it, open from the start</label>
+      </main>
+    ),
+    host,
+  );
+  const list = (selector: string) =>
+    page.elementLocator(document.getElementById($(selector).getAttribute('aria-controls')!)!);
+  await expect.element(list('#late')).toHaveAccessibleName('After it, open from the start');
+  for (const [selector, name] of [
+    ['#outside', 'For it'],
+    ['#around', 'Around it'],
+    ['[data-id=field]', 'In a field'],
+    ['#by', 'By another element'],
+    ['#own', 'Its own'],
+  ] as const) {
+    // What is typed is not part of the name.
+    await userEvent.type($(selector), 't');
+    await expect.element(list(selector)).toHaveAccessibleName(name);
+    await userEvent.keyboard('{Escape}');
+  }
 });

@@ -3,7 +3,7 @@ import { composeHandlers } from '../internal/events.js';
 import { FormValue } from '../internal/form-input.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 import { warn } from '../internal/warn.js';
-import { createTagsInput } from './create-tags-input.js';
+import { createTagsInput, newTags } from './create-tags-input.js';
 
 export type TagsInputRootProps = PartProps<'div'> & {
   value?: string[] | undefined;
@@ -23,7 +23,8 @@ export type TagsInputRootProps = PartProps<'div'> & {
 
 interface TagsState {
   values: () => string[];
-  add: (texts: string[]) => boolean;
+  /** Returns the new tags, and the texts that found no room, for the field. */
+  add: (texts: string[]) => [added: string[], left: string[]];
   remove: (value: string) => void;
   delimiter: () => string;
   disabled: () => boolean;
@@ -60,6 +61,12 @@ function Root(props: TagsInputRootProps): Renderable {
   });
   const state: TagsState = {
     ...tags,
+    add(texts) {
+      // Before adding: a parent that owns the tags may change them later.
+      const split = newTags(untrack(tags.values), texts, own.max);
+      tags.add(texts);
+      return split;
+    },
     delimiter: () => own.delimiter ?? ',',
     disabled: () => Boolean(own.disabled),
     removeLabel: (value) => own.labels?.remove?.(value),
@@ -131,6 +138,11 @@ function Remove(props: PartProps<'button'>): Renderable {
 function Input(props: PartProps<'input'>): Renderable {
   const tags = useTags();
   const [own, rest] = splitProps(props, ['onInput', 'onKeyDown', 'onPaste']);
+  /** Makes tags of the text in the field. What finds no room stays, and with room for nothing all stays as it is. */
+  const take = (input: HTMLInputElement) => {
+    const [added, left] = tags.add(input.value.split(tags.delimiter()));
+    if (added.length || !left.length) input.value = left.join(tags.delimiter());
+  };
   return (
     <Polymorphic
       tag="input"
@@ -139,9 +151,13 @@ function Input(props: PartProps<'input'>): Renderable {
       disabled={tags.disabled()}
       onInput={composeHandlers(own.onInput as ((event: Event) => void) | undefined, (event: Event) => {
         const input = event.target as HTMLInputElement;
-        if (!input.value.includes(tags.delimiter())) return;
-        tags.add(input.value.split(tags.delimiter()));
-        input.value = '';
+        const { data, inputType } = event as InputEvent;
+        // Only a delimiter ends a tag: another key, beside texts that stayed, would make one of half a word.
+        const before = input.value.slice(0, input.selectionEnd ?? undefined);
+        const ended = data
+          ? data.includes(tags.delimiter()) || before.endsWith(tags.delimiter())
+          : !inputType?.startsWith('delete');
+        if (ended && input.value.includes(tags.delimiter())) take(input);
       })}
       onKeyDown={composeHandlers(
         own.onKeyDown as ((event: KeyboardEvent) => void) | undefined,
@@ -150,7 +166,7 @@ function Input(props: PartProps<'input'>): Renderable {
           // Enter that ends an input method's composition is part of the typing, not a new tag.
           if (event.key === 'Enter' && !event.isComposing && input.value.trim()) {
             event.preventDefault();
-            if (tags.add([input.value])) input.value = '';
+            take(input);
           } else if (event.key === 'Backspace' && input.value === '') {
             const last = untrack(tags.values).at(-1);
             if (last !== undefined) tags.remove(last);
@@ -163,7 +179,9 @@ function Input(props: PartProps<'input'>): Renderable {
           const text = event.clipboardData?.getData('text') ?? '';
           if (!text.includes(tags.delimiter())) return;
           event.preventDefault();
-          tags.add(text.split(tags.delimiter()));
+          const input = event.target as HTMLInputElement;
+          const [, left] = tags.add(text.split(tags.delimiter()));
+          if (left.length) input.value = (input.value ? [input.value, ...left] : left).join(tags.delimiter());
         },
       )}
     />

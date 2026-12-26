@@ -188,12 +188,31 @@ function Input(props: PartProps<'input'>): Renderable {
   );
 }
 
+/** The name of the field, for its list. A link to the field would give the text typed in it instead. */
+function nameOf(input: HTMLElement | undefined) {
+  const labels = [...((input as HTMLInputElement | undefined)?.labels ?? [])].map((label) => {
+    const copy = label.cloneNode(true) as Element;
+    for (const el of copy.querySelectorAll('[aria-hidden="true"]')) el.remove();
+    return copy.textContent?.trim();
+  });
+  return {
+    by: input?.getAttribute('aria-labelledby') || undefined,
+    text: input?.getAttribute('aria-label') || labels.join(' ') || undefined,
+  };
+}
+
 /** The list, in the page body, `hidden` while closed. */
 function Content(props: PartProps<'div'>): Renderable {
   const combobox = useCombobox();
   const direction = useContext(DirectionContext);
   const [own, rest] = splitProps(props, ['ref']);
   const [element, setElement] = signal<HTMLElement | undefined>(undefined);
+  const [name, setName] = signal<ReturnType<typeof nameOf>>({ by: undefined, text: undefined });
+  // Once the page is there, and again at each opening: a label can come after the field, and change.
+  effect(() => {
+    combobox.open();
+    setName(nameOf(combobox.input()));
+  });
   effect(() => {
     const node = element();
     if (node) Object.assign(node.style, combobox.position.styles());
@@ -207,7 +226,8 @@ function Content(props: PartProps<'div'>): Renderable {
       <Polymorphic
         tag="div"
         role="listbox"
-        aria-label={props['aria-label'] ?? (combobox.input()?.getAttribute('aria-label') || undefined)}
+        aria-label={name().text}
+        aria-labelledby={props['aria-label'] ? undefined : name().by}
         dir={portalDir(combobox.input(), direction)}
         {...rest}
         id={combobox.ids.content}

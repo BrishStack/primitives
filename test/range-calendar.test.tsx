@@ -86,3 +86,20 @@ test('Carousel.Dots marks the current slide, for the eye only', () => {
   expect(dots.getAttribute('aria-hidden')).toBe('true');
   expect([...dots.children].map((dot) => (dot as HTMLElement).dataset.state)).toEqual(['inactive', 'active']);
 });
+
+test('a named viewport is a group, so that its name is read; without a name it has no role', () => {
+  mount(() => (
+    <Carousel.Root aria-label="Teas">
+      <Carousel.Viewport aria-label="Slides" />
+      <Carousel.Viewport aria-labelledby="elsewhere" />
+      <Carousel.Viewport />
+      <Carousel.Viewport aria-label="Slides" role="list" />
+    </Carousel.Root>
+  ));
+  expect([...document.querySelectorAll('[tabindex]')].map((el) => el.getAttribute('role'))).toEqual([
+    'group',
+    'group',
+    null,
+    'list',
+  ]);
+});

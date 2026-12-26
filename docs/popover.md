@@ -30,7 +30,7 @@ The classes are only an example: the parts have no styles of their own.
 | `Popover.Trigger` | `button` | Toggles it. |
 | `Popover.Anchor` | `div` | Optional: place the popover against this, not the trigger. |
 | `Popover.Content` | `div` | The panel, in the page body, with `role="dialog"`. |
-| `Popover.Arrow` | `span` | Optional pointer, placed along the edge that faces the anchor. |
+| `Popover.Arrow` | `span` | Optional pointer, placed along the edge that faces the anchor. Style it for each `data-placement`: a `left` or `right` popover can need `top` and `bottom` too. |
 | `Popover.Close` | `button` | Closes it. |
 
 Every part accepts `as` and `render`.
@@ -44,7 +44,7 @@ Everything [Dialog](dialog.md) takes (`open`, `defaultOpen`, `onOpenChange`, `cl
 | `modal` | `false` | `true` traps focus, locks scroll and hides the page, as a Dialog does. |
 | `placement` | `'bottom'` | `top`, `right`, `bottom`, `left`, each also `-start` or `-end`. |
 | `offset` | `0` | The gap to the anchor. |
-| `flip` | `true` | Switch to the other side when there is no room. |
+| `flip` | `true` | Switch to the other side when there is no room. With room at neither `left` nor `right`, it goes under or over the anchor, unless `shift` is `false`. |
 | `shift` | `0` | Keep this far from the viewport edge. `false` is off. |
 | `dir` | the anchor's | `start` and `end` swap in right-to-left. |
 | `arrowSize` | `10` | The arrow's size, to place it. |

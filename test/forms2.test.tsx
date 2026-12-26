@@ -179,3 +179,68 @@ test('a limit stops more tags, and pasted text splits into tags', () => {
   input.dispatchEvent(paste);
   expect(tags()).toEqual(['a', 'b', 'c']);
 });
+
+const pasteInto = (el: HTMLElement, text: string) => {
+  const paste = new Event('paste', { bubbles: true, cancelable: true }) as Event & { clipboardData?: unknown };
+  paste.clipboardData = { getData: () => text };
+  el.dispatchEvent(paste);
+};
+
+/** One key, as a browser reports it. */
+const press = (el: HTMLInputElement, data: string) => {
+  el.value += data;
+  el.dispatchEvent(new InputEvent('input', { bubbles: true, data, inputType: 'insertText' }));
+};
+
+test('what finds no room stays in the field, however it was entered', () => {
+  mount(() => <Tags defaultValue={['tea', 'milk']} max={3} />);
+  const input = $<HTMLInputElement>('input[aria-label]');
+  pasteInto(input, 'tea, rice, salt, oil, salt,');
+  expect(tags()).toEqual(['tea', 'milk', 'rice']);
+  expect(input.value).toBe('salt,oil');
+  input.value = '';
+  for (const key of 'green tea,oil,') press(input, key);
+  expect(input.value).toBe('green tea,oil,');
+  key(input, 'Enter');
+  expect(input.value).toBe('green tea,oil,');
+  // A repeat is not a loss.
+  type(input, 'rice,');
+  expect(input.value).toBe('');
+});
+
+test('pasting leaves what was typed before it, with what found no room after it', () => {
+  mount(() => <Tags max={1} />);
+  const input = $<HTMLInputElement>('input[aria-label]');
+  input.value = 'half';
+  pasteInto(input, 'a,b,c');
+  expect(tags()).toEqual(['a']);
+  expect(input.value).toBe('half,b,c');
+});
+
+test.each([',', ' ', ' -- '])('what stayed becomes the same tags once there is room, delimiter "%s"', (delimiter) => {
+  mount(() => <Tags defaultValue={['x', 'y']} max={2} delimiter={delimiter} />);
+  const input = $<HTMLInputElement>('input[aria-label]');
+  pasteInto(input, ['a@x.com', 'b@x.com', 'c@x.com'].join(delimiter));
+  expect(input.value).toBe(['a@x.com', 'b@x.com', 'c@x.com'].join(delimiter));
+  $('button').click();
+  key(input, 'Enter');
+  expect(tags()).toEqual(['y', 'a@x.com']);
+  expect(input.value).toBe(['b@x.com', 'c@x.com'].join(delimiter));
+  $('button').click();
+  $('button').click();
+  // Half a word is no tag, and neither is one that is being deleted: only a delimiter ends one.
+  press(input, 'm');
+  input.value = input.value.slice(0, -1);
+  input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }));
+  expect(tags()).toEqual([]);
+  for (const key of delimiter) press(input, key);
+  expect(tags()).toEqual(['b@x.com', 'c@x.com']);
+  expect(input.value).toBe('');
+});
+
+test('a parent that takes the tags later does not leave them in the field too', () => {
+  mount(() => <Tags value={[]} max={1} />);
+  const input = $<HTMLInputElement>('input[aria-label]');
+  pasteInto(input, 'a,b');
+  expect(input.value).toBe('b');
+});
