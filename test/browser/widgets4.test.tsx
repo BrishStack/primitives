@@ -1,3 +1,4 @@
+import { For, signal } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import axe from 'axe-core';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -207,4 +208,90 @@ test('Splitter resizes by dragging and by keys', async () => {
   await press('{ArrowRight}');
   expect(value()).toBe(26);
   await clean();
+});
+
+test('a Splitter panel is a stop for Tab only while it scrolls', async () => {
+  const [lines, setLines] = signal(1);
+  mount(() => (
+    <Splitter.Root style="width: 400px; height: 100px">
+      <Splitter.Panel>
+        <For each={Array.from({ length: lines() }, (_, i) => i)}>{(i) => <p>line {i}</p>}</For>
+      </Splitter.Panel>
+      <Splitter.Handle aria-label="Resize" style="width: 10px" />
+      <Splitter.Panel style="overflow: hidden">
+        <div style="height: 300px">cut off on purpose</div>
+      </Splitter.Panel>
+    </Splitter.Root>
+  ));
+  const handle = $('[role="separator"]');
+  const [first, second] = [handle.previousElementSibling, handle.nextElementSibling] as [HTMLElement, HTMLElement];
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  await frames();
+  expect([first.hasAttribute('tabindex'), second.hasAttribute('tabindex')]).toEqual([false, false]);
+  // More to show.
+  setLines(20);
+  await expect.poll(() => first.getAttribute('tabindex')).toBe('0');
+  await clean();
+  await userEvent.tab();
+  expect(document.activeElement).toBe(first);
+  await press('{End}');
+  await expect.poll(() => first.scrollTop).toBeGreaterThan(0);
+  setLines(1);
+  await expect.poll(() => first.hasAttribute('tabindex')).toBe(false);
+  // A line that grows where it is.
+  (first.querySelector('p') as HTMLElement).style.height = '300px';
+  await expect.poll(() => first.getAttribute('tabindex')).toBe('0');
+  // Less room, and more.
+  (first.querySelector('p') as HTMLElement).style.height = '40px';
+  await expect.poll(() => first.hasAttribute('tabindex')).toBe(false);
+  handle.parentElement?.style.setProperty('height', '50px');
+  await expect.poll(() => first.getAttribute('tabindex')).toBe('0');
+});
+
+test('words straight in a Splitter panel count too, and its own tabindex has the last word', async () => {
+  const [text, setText] = signal('a');
+  mount(() => (
+    <Splitter.Root style="width: 200px; height: 40px">
+      <Splitter.Panel>{text()}</Splitter.Panel>
+      <Splitter.Handle aria-label="Resize" />
+      <Splitter.Panel tabindex={-1}>{text()}</Splitter.Panel>
+    </Splitter.Root>
+  ));
+  const panels = () => [...$('[role="separator"]').parentElement!.children].filter((el) => !el.role);
+  setText('many words '.repeat(40));
+  await expect.poll(() => panels().map((el) => el.getAttribute('tabindex'))).toEqual(['0', '-1']);
+});
+
+test('an urgent toast is an alert inside its item, also among others, and passes axe', async () => {
+  const toaster = createToaster({ duration: Number.POSITIVE_INFINITY });
+  mount(() => (
+    <Toast.Viewport toaster={toaster} label="Notes">
+      {(toast) => (
+        <Toast.Root toast={toast} class="item" data-mine="" style="display: flex; gap: 40px">
+          <Toast.Title>{toast.title}</Toast.Title>
+          <Toast.Close aria-label="Dismiss">x</Toast.Close>
+        </Toast.Root>
+      )}
+    </Toast.Viewport>
+  ));
+  toaster.add({ title: 'Saved' });
+  toaster.add({ title: 'Failed', urgent: true });
+  toaster.add({ title: 'Sent' });
+  const items = all('ol > li.item[data-mine]');
+  expect(items.map((li) => li.getAttribute('role'))).toEqual([null, null, null]);
+  expect(all('[role="alert"]').map((el) => el.closest('li'))).toEqual([items[1]]);
+  expect($('[role="alert"]').textContent).toBe('Failedx');
+  // Only the alert speaks for it: the polite list does not say it again.
+  expect(items.map((li) => li.getAttribute('aria-live'))).toEqual([null, 'off', null]);
+  // The layout of the item reaches its parts, whichever kind it is.
+  const gap = (li?: Element) => {
+    const [title, close] = [li?.querySelector('div > div'), li?.querySelector('button')] as [Element, Element];
+    return Math.round(close.getBoundingClientRect().left - title.getBoundingClientRect().right);
+  };
+  expect(items.map(gap)).toEqual([40, 40, 40]);
+  await clean();
+  items[1]?.focus();
+  await press('{Escape}');
+  expect(all('li').map((li) => li.textContent)).toEqual(['Savedx', 'Sentx']);
+  expect(document.activeElement).toBe($('[role="region"]'));
 });

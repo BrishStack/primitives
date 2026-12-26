@@ -24,7 +24,7 @@ export interface Segment {
 export interface SegmentsProps {
   locale: string;
   /** The parts in order, with the separators between them as strings. */
-  items: (Segment | string)[];
+  items: Item[];
   labels?: Partial<Record<string, string>> | undefined;
   disabled?: boolean | undefined;
   invalid?: boolean | undefined;
@@ -32,12 +32,42 @@ export interface SegmentsProps {
   commit: () => void;
 }
 
-const inputs = (from: Element) => [
-  ...(from.parentElement as Element).querySelectorAll<HTMLInputElement>('input[data-segment]'),
-];
-function step(from: Element, by: 1 | -1) {
-  const all = inputs(from);
-  all[all.indexOf(from as HTMLInputElement) + by]?.focus();
+type Item = Segment | string;
+const isPart = (item: Item): item is Segment => typeof item !== 'string';
+// Hebrew and Arabic letters, and the marks that `Intl` puts where a date is to go from right to left.
+const rightToLeft = /[\u0590-\u08ff\u200f]/;
+const letters = /\p{L}/u;
+
+/**
+ * The parts that stay in order from left to right in a right-to-left page too, each group in an array,
+ * and the separators between those groups. As browsers place plain text: 09:35 is one group, the words
+ * for AM and PM are often another, and a date with marks has one for each part.
+ */
+function groupsOf(items: Item[], arabicDigits: boolean): (Item[] | string)[] {
+  const groups: (Item[] | string)[] = [];
+  let group: Item[] | undefined;
+  let gap = '';
+  // Numbers after a left-to-right word go on from left to right.
+  let afterWord = false;
+  for (const item of items) {
+    if (!isPart(item)) {
+      gap += item;
+      continue;
+    }
+    const words = gap + (item.words?.[0] ?? '');
+    const turns = rightToLeft.test(words);
+    const numbers = !item.words && !(group?.at(-1) as Segment | undefined)?.words;
+    // Plain text would tear "09 h 35" apart; it stays one group here.
+    const joins = letters.test(gap) || (arabicDigits ? /^[:/.,]?$/ : /^[-:/.,]?$/).test(gap);
+    if (group && !turns && (afterWord || (numbers && joins))) group.push(...(gap ? [gap] : []), item);
+    else {
+      group = [item];
+      groups.push(gap, group);
+    }
+    afterWord = !turns && (afterWord || letters.test(words));
+    gap = '';
+  }
+  return [...groups, gap].filter((entry) => entry !== '');
 }
 
 export function Segments(props: SegmentsProps): Renderable {
@@ -49,6 +79,12 @@ export function Segments(props: SegmentsProps): Renderable {
     digit.set(String(i), i);
   }
 
+  const groups = groupsOf(props.items, plain.format(0) === '٠');
+  const parts = props.items.filter(isPart);
+  const inputs = new Map<Segment, HTMLInputElement>();
+  const step = (from: Segment, by: 1 | -1, order = parts) =>
+    inputs.get(order[order.indexOf(from) + by] as Segment)?.focus();
+
   const segment = (part: Segment) => {
     let typed = '';
     const show = (value: number | undefined) => {
@@ -58,7 +94,7 @@ export function Segments(props: SegmentsProps): Renderable {
         value,
       );
     };
-    const type = (el: HTMLElement, data: string) => {
+    const type = (data: string) => {
       if (part.words) {
         const letter = data.toLocaleLowerCase(props.locale);
         let found = part.words.findIndex((word) => word.toLocaleLowerCase(props.locale).startsWith(letter));
@@ -74,13 +110,15 @@ export function Segments(props: SegmentsProps): Renderable {
       if (number >= part.min) part.set(number, !done);
       if (done) {
         typed = '';
-        step(el, 1);
+        step(part, 1);
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
       const el = event.currentTarget as HTMLInputElement;
       if (event.altKey || event.ctrlKey || event.metaKey || props.disabled) return;
-      const forth = rtlOf(el) === 'rtl' ? -1 : 1;
+      // The group has a direction of its own; the field around it has that of the page.
+      const rtl = rtlOf(el.parentElement?.parentElement);
+      const seen = rtl ? [...groups].reverse().flat().filter(isPart) : parts;
       const value = part.value();
       const max = part.max();
       // Wraps round at both ends.
@@ -96,14 +134,15 @@ export function Segments(props: SegmentsProps): Renderable {
       else if (event.key === 'Home') part.set(part.min);
       else if (event.key === 'End') part.set(max);
       else if (event.key === 'Backspace' || event.key === 'Delete') part.set(undefined);
-      else if (event.key === 'ArrowRight') step(el, forth);
-      else if (event.key === 'ArrowLeft') step(el, -forth as 1 | -1);
+      else if (event.key === 'ArrowRight') step(part, 1, seen);
+      else if (event.key === 'ArrowLeft') step(part, -1, seen);
       else return;
       typed = '';
       event.preventDefault();
     };
     return (
       <input
+        ref={(el: HTMLInputElement) => inputs.set(part, el)}
         type="text"
         inputmode={part.words ? 'text' : 'numeric'}
         role="spinbutton"
@@ -126,7 +165,7 @@ export function Segments(props: SegmentsProps): Renderable {
         onInput={(event: Event) => {
           const el = event.currentTarget as HTMLInputElement;
           const data = (event as InputEvent).data;
-          if (data) for (const character of data) type(el, character);
+          if (data) for (const character of data) type(character);
           el.value = show(part.value());
         }}
         onBlur={() => {
@@ -137,9 +176,18 @@ export function Segments(props: SegmentsProps): Renderable {
     );
   };
 
+  const show = (item: Item) => (isPart(item) ? segment(item) : <span aria-hidden="true">{item}</span>);
   return (
-    <For each={props.items}>
-      {(item) => (typeof item === 'string' ? <span aria-hidden="true">{item}</span> : segment(item))}
+    <For each={groups}>
+      {(entry) =>
+        typeof entry === 'string' ? (
+          show(entry)
+        ) : (
+          <span dir={entry.length > 1 ? 'ltr' : undefined}>
+            <For each={entry}>{show}</For>
+          </span>
+        )
+      }
     </For>
   );
 }

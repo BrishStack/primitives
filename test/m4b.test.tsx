@@ -46,7 +46,7 @@ test('toasts appear, are announced, leave after their time, and can be closed', 
   toaster.add({ title: 'Saved' });
   toaster.add({ title: 'Sent', duration: 5000 });
   toaster.add({ title: 'Third' });
-  const titles = () => all('li').map((li) => li.firstElementChild?.textContent);
+  const titles = () => all('li').map((li) => li.querySelector('div > div')?.textContent);
   expect(titles()).toEqual(['Sent', 'Third']);
   vi.advanceTimersByTime(1000);
   expect(titles()).toEqual(['Sent']);
@@ -59,7 +59,7 @@ test('a toast does not leave while you are on the list, and an urgent one is an 
   const toaster = createToaster({ duration: 1000 });
   mount(() => <Toasts toaster={toaster} />);
   toaster.add({ title: 'Failed', urgent: true });
-  expect($('li').getAttribute('role')).toBe('alert');
+  expect($('li > [role="alert"]').textContent).toBe('Failedx');
   $('ol').dispatchEvent(new PointerEvent('pointerenter'));
   vi.advanceTimersByTime(5000);
   expect(all('li')).toHaveLength(1);

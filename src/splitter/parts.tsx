@@ -83,17 +83,48 @@ function Root(props: SplitterRootProps): Renderable {
   );
 }
 
-/** The first panel takes its share; the second takes the rest. */
+/** Whether the user can scroll `el`. A hair more than fits is only rounding. */
+function scrolls(el: Element): boolean {
+  const { overflowX, overflowY } = getComputedStyle(el);
+  const more = (overflow: string, all: number, seen: number) =>
+    /auto|scroll/.test(overflow) && seen > 0 && all > seen + 1;
+  return more(overflowX, el.scrollWidth, el.clientWidth) || more(overflowY, el.scrollHeight, el.clientHeight);
+}
+
+/** The first panel takes its share; the second takes the rest. While one scrolls, Tab stops at it. */
 function Panel(props: PartProps<'div'>): Renderable {
   const api = useSplitter();
   const { ref, first } = api.place();
   const [own, rest] = splitProps(props, ['style', 'ref']);
+  const [stop, setStop] = signal(false);
+  let panel: Element | undefined;
+  // shortcut: a larger font on words straight in a panel, or a part deeper than its children that sticks
+  // out, is noticed at the next change of size or content. Observe more once that is missed.
+  onMount(() => {
+    if (!panel || typeof ResizeObserver === 'undefined') return;
+    const el = panel;
+    const sizes = new ResizeObserver(() => setStop(scrolls(el)));
+    const watch = () => {
+      sizes.disconnect();
+      for (const each of [el, ...el.children]) sizes.observe(each);
+    };
+    const content = new MutationObserver(watch);
+    content.observe(el, { childList: true, characterData: true, subtree: true });
+    watch();
+    return () => {
+      sizes.disconnect();
+      content.disconnect();
+    };
+  });
   return (
     <Polymorphic
       tag="div"
+      tabindex={stop() ? 0 : undefined}
       id={first() ? api.panelId : undefined}
       {...rest}
-      ref={mergeRefs<HTMLElement>(own.ref as never, ref)}
+      ref={mergeRefs<HTMLElement>(own.ref as never, ref, (el: HTMLElement) => {
+        panel = el;
+      })}
       style={`${first() ? `flex:0 0 ${api.size()}%` : 'flex:1 1 0'};overflow:auto;min-width:0;min-height:0;${styleText(own.style)}`}
     />
   );

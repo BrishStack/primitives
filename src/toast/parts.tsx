@@ -63,12 +63,13 @@ function dismiss(toaster: Toaster, id: string, from: Element) {
 function Root(props: PartProps<'li'> & { toast: ToastData }): Renderable {
   const toaster = useContext(ToasterContext);
   if (!toaster) throw new Error('@brishstack/primitives: Toast.Root must be used inside <Toast.Viewport>.');
-  const [own, rest] = splitProps(props, ['toast', 'onKeyDown']);
+  const [own, rest] = splitProps(props, ['toast', 'onKeyDown', 'children']);
   return (
     <ToastContext.Provider value={own.toast}>
       <Polymorphic
         tag="li"
-        role={own.toast.urgent ? 'alert' : undefined}
+        // The alert inside says it; the list around it must not say it again.
+        aria-live={own.toast.urgent ? 'off' : undefined}
         tabindex={0}
         {...rest}
         onKeyDown={composeHandlers(
@@ -77,7 +78,12 @@ function Root(props: PartProps<'li'> & { toast: ToastData }): Renderable {
             if (event.key === 'Escape') dismiss(toaster, own.toast.id, event.target as Element);
           },
         )}
-      />
+      >
+        {/* The item stays one of the list. With no box of its own, this leaves the layout to the item. */}
+        <div role={own.toast.urgent ? 'alert' : undefined} style="display:contents">
+          {own.children}
+        </div>
+      </Polymorphic>
     </ToastContext.Provider>
   );
 }

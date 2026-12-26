@@ -27,10 +27,13 @@ The classes are only an example: the parts have no height or colour of their own
 
 Give the handle a width in your CSS, and `touch-action: none` so that touch can drag it. `min` and `max` are 0 and 100, and `step` is 1, when left out. `orientation="vertical"` puts one panel above the other. `createSplitter()` holds the size in percent. The first panel on the page is the one `size` applies to.
 
+A panel whose content does not fit scrolls, and only then Tab stops at it, so that it can be scrolled without a mouse.
+
 ## Keys
 
 | Key | Does |
 | --- | --- |
+| Tab | reaches the handle, and a panel that scrolls |
 | arrows along the split | moves the handle by `step` |
 | Home, End | the limits |
 | Enter | takes the first panel to `min`, and back |

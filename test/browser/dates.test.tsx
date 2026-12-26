@@ -104,3 +104,98 @@ test('the date picker opens on the chosen day, and Escape returns to the button'
   await vi.waitFor(() => expect($('[role="dialog"]')).toBeNull());
   expect(focused()).toBe(trigger);
 });
+
+/** The parts from left to right, as the browser draws the plain text of `Intl` in that direction. */
+const drawn = (locale: string, dir: string, options: Intl.DateTimeFormatOptions, types: string[]) => {
+  const text = document.body.appendChild(document.createElement('p'));
+  text.dir = dir;
+  const parts = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).formatToParts(
+    new Date(Date.UTC(2026, 11, 24, 9, 35)),
+  );
+  text.textContent = parts.map((part) => part.value).join('');
+  let at = 0;
+  const places = parts.map(({ type, value }) => {
+    const range = document.createRange();
+    range.setStart(text.firstChild as Text, at);
+    at += value.length;
+    range.setEnd(text.firstChild as Text, at);
+    return { type, left: range.getBoundingClientRect().left };
+  });
+  text.remove();
+  return places
+    .filter(({ type }) => types.includes(type))
+    .sort((a, b) => a.left - b.left)
+    .map(({ type }) => type);
+};
+const left = (el: Element) => el.getBoundingClientRect().left;
+const fields = (group: string) =>
+  [...$(`[aria-label="${group}"]`).querySelectorAll<HTMLInputElement>('[data-segment]')].sort(
+    (a, b) => left(a) - left(b),
+  );
+const names = (group: string) => fields(group).map((el) => el.dataset.segment as string);
+
+test.each([
+  ['en', 'ltr'],
+  ['ko', 'ltr'],
+  ['en', 'rtl'],
+  ['ar', 'rtl'],
+  ['ar-EG', 'rtl'],
+  ['he', 'rtl'],
+  ['fa', 'rtl'],
+  ['ur', 'rtl'],
+  ['sd', 'rtl'],
+  ['cs', 'rtl'],
+  ['ko', 'rtl'],
+  ['zh-TW', 'rtl'],
+])('%s in %s: the parts are where plain text has them, and the arrows go to that side', async (locale, dir) => {
+  const time = { hour: 9, minute: 35, second: 0 };
+  // As inline text, and as a row.
+  for (const style of ['', 'display: flex']) {
+    mount(() => (
+      <div dir={dir as 'rtl'}>
+        <DateField.Root locale={locale} aria-label="Day" defaultValue={DATE} style={style} />
+        <TimeField.Root locale={locale} aria-label="Half" hourCycle={12} defaultValue={time} style={style} />
+        <TimeField.Root locale={locale} aria-label="Whole" hourCycle={24} defaultValue={time} style={style} />
+      </div>
+    ));
+    const clock = { hour: '2-digit', minute: '2-digit' } as const;
+    const day = { year: 'numeric', month: '2-digit', day: '2-digit' } as const;
+    const calendar = 'gregory';
+    expect(names('Day')).toEqual(drawn(locale, dir, { ...day, calendar }, ['year', 'month', 'day']));
+    const half = drawn(locale, dir, { ...clock, hourCycle: 'h12' }, ['hour', 'minute', 'dayPeriod']);
+    expect(names('Half')).toEqual(half);
+    expect(names('Whole')).toEqual(drawn(locale, dir, { ...clock, hourCycle: 'h23' }, ['hour', 'minute']));
+    for (const group of ['Day', 'Half', 'Whole']) {
+      const order = fields(group);
+      order[0]?.focus();
+      for (const next of [...order.slice(1), order.at(-1)]) {
+        await press('{ArrowRight}');
+        expect(focused()).toBe(next);
+      }
+      for (const next of [...order.slice(0, -1).reverse(), order[0]]) {
+        await press('{ArrowLeft}');
+        expect(focused()).toBe(next);
+      }
+    }
+    dispose?.();
+    host?.remove();
+  }
+});
+
+test('right to left, typing and Tab go on in reading order, and a clock with letters stays a clock', async () => {
+  const onDate = vi.fn();
+  mount(() => (
+    <div dir="rtl">
+      <DateField.Root locale="ar-EG" aria-label="Day" onValueChange={onDate} />
+      <TimeField.Root locale="fr-CA" aria-label="At" defaultValue={{ hour: 9, minute: 35, second: 0 }} />
+    </div>
+  ));
+  $('[data-segment="day"]').focus();
+  await press('24122026');
+  expect(onDate).toHaveBeenLastCalledWith({ year: 2026, month: 12, day: 24 });
+  $('[data-segment="day"]').focus();
+  await userEvent.tab();
+  expect(focused().dataset.segment).toBe('month');
+  // Plain text puts the hour last here, "h 35 09", which nobody reads as a time.
+  expect(names('At')).toEqual(['hour', 'minute']);
+});

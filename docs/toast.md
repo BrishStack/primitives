@@ -39,7 +39,7 @@ export default () => (
 
 The classes are only an example: the parts have no styles of their own.
 
-Render the viewport early, so that screen readers hear the first toast. Toasts are announced politely; `urgent: true` makes one an alert. Timers wait while the pointer or focus is on the list; Escape closes the focused toast. Do not put the only route to an action in a toast.
+Render the viewport early, so that screen readers hear the first toast. Toasts are announced politely; `urgent: true` makes one an alert, read out at once. `Toast.Root` is the list item; its children sit in an element inside it that takes no part in the layout. Timers wait while the pointer or focus is on the list; Escape closes the focused toast. Do not put the only route to an action in a toast.
 
 ## Keys
 

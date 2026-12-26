@@ -25,7 +25,7 @@ export default () => {
         name="born"
         value={born()}
         onValueChange={setBorn}
-        class="input flex gap-1 [&>input]:text-center"
+        class="input flex gap-1 [&_input]:text-center"
       />
       <p role="status">{text()}</p>
     </div>
@@ -46,8 +46,8 @@ Each part is a spinbutton: type digits, or use Up, Down, PageUp, PageDown, Home 
 | PageUp, PageDown | a bigger step |
 | Home, End | smallest or largest |
 | Backspace, Delete | empties the part |
-| Left, Right | previous or next part |
+| Left, Right | the part on that side |
 
-Left and Right swap in right-to-left.
+In a right-to-left page the parts stand where the locale's own text has them. Left and Right go to the part on that side.
 
 With `name` and `required`, the form is not sent while there is no whole date.
