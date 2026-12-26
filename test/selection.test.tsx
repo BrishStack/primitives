@@ -161,6 +161,23 @@ const type = (text: string) => {
 };
 const active = () => document.getElementById(input().getAttribute('aria-activedescendant') ?? '-')?.textContent;
 
+test('a combobox item with more than text fills the input with its textValue, not with all it shows', () => {
+  mount(() => (
+    <Combobox.Root>
+      <Combobox.Input aria-label="Font" />
+      <Combobox.Content>
+        <Combobox.Item value="hind" textValue="Hind Siliguri">
+          <b>Hind Siliguri</b>
+          <i>Bangla</i>
+        </Combobox.Item>
+      </Combobox.Content>
+    </Combobox.Root>
+  ));
+  options()[0]?.click();
+  expect(input().value).toBe('Hind Siliguri');
+  expect(options()[0]?.outerHTML).not.toContain('textValue');
+});
+
 test('a combobox opens as you type, keeps focus in the input, and selects the highlighted one', () => {
   const onValueChange = vi.fn();
   mount(() => <Countries onValueChange={onValueChange} />);

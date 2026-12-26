@@ -240,9 +240,24 @@ function Content(props: PartProps<'div'>): Renderable {
   );
 }
 
-function Item(props: PartProps<'div'> & { value: string; disabled?: boolean | undefined }): Renderable {
+type ComboboxItemProps = PartProps<'div'> & {
+  value: string;
+  disabled?: boolean | undefined;
+  /** What the input says once it is chosen, when the item shows more than that. */
+  textValue?: string | undefined;
+};
+
+function Item(props: ComboboxItemProps): Renderable {
   const combobox = useCombobox();
-  const [own, rest] = splitProps(props, ['value', 'disabled', 'onClick', 'onPointerMove', 'onPointerDown', 'ref']);
+  const [own, rest] = splitProps(props, [
+    'value',
+    'textValue',
+    'disabled',
+    'onClick',
+    'onPointerMove',
+    'onPointerDown',
+    'ref',
+  ]);
   const ids = createIds('option');
   let element: HTMLElement | undefined;
   return (
@@ -265,7 +280,7 @@ function Item(props: PartProps<'div'> & { value: string; disabled?: boolean | un
         if (!own.disabled) combobox.highlight(ids.option);
       })}
       onClick={composeHandlers(own.onClick as ((event: Event) => void) | undefined, () => {
-        if (!own.disabled) combobox.choose(own.value, (element?.textContent ?? own.value).trim());
+        if (!own.disabled) combobox.choose(own.value, own.textValue ?? (element?.textContent ?? own.value).trim());
       })}
     />
   );
