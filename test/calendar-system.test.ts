@@ -58,3 +58,10 @@ test('a calendar that is not known falls back to Gregorian', () => {
     expect(toISODate(on(name, '2026-12-23').month())).toBe('2026-12-01');
   }
 });
+
+test('a language without short names of days gets letters, so that seven fit in a row', () => {
+  const names = (locale: string) => createCalendar({ locale, firstDayOfWeek: 0 }).weekdays();
+  expect(names('ar-EG')[1]).toEqual({ short: 'ن', long: 'الاثنين' });
+  expect(names('fa-IR').every(({ short }) => short.length <= 2)).toBe(true);
+  expect(names('en-GB')[1]).toEqual({ short: 'Mon', long: 'Monday' });
+});

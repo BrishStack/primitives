@@ -105,7 +105,12 @@ export function createCalendar(options: CalendarOptions = {}) {
       // 2023-01-01 was a Sunday.
       return Array.from({ length: 7 }, (_, i) => {
         const date = { year: 2023, month: 1, day: 1 + ((weekStart() + i) % 7) };
-        return { short: format(date, { weekday: 'short' }), long: format(date, { weekday: 'long' }) };
+        const [short, long] = (['short', 'long'] as const).map((weekday) => format(date, { weekday })) as [
+          string,
+          string,
+        ];
+        // Arabic and Persian have no short names: seven whole words do not fit in a row.
+        return { short: short === long ? format(date, { weekday: 'narrow' }) : short, long };
       });
     },
     /** Where a key moves the focus from the focused day, or undefined if it is not a calendar key. */
