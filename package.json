@@ -249,7 +249,7 @@
     "changeset": "changeset",
     "version-packages": "changeset version && node scripts/sync-version.mjs && npm install --package-lock-only"
   },
-  "peerDependencies": {
+  "dependencies": {
     "@brishstack/js": ">=0.0.0 <1.0.0",
     "@brishstack/signals": ">=0.0.0 <1.0.0",
     "@brishstack/web": ">=0.0.0 <1.0.0"
