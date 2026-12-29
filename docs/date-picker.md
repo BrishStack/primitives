@@ -14,7 +14,7 @@ export default () => (
     <DatePicker.Field
       aria-label="Due"
       name="due"
-      class="input flex w-auto gap-1 [&>input]:text-center"
+      class="input flex w-auto gap-1 [&_input]:text-center"
     />
     <DatePicker.Trigger aria-label="Choose date" class="btn">
       ▾
