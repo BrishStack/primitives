@@ -59,10 +59,10 @@ Public utilities: [`FocusScope`](docs/focus-scope.md) (`/focus-scope`), [`Presen
 ## Install
 
 ```sh
-npm install @brishstack/primitives @brishstack/js @brishstack/web @brishstack/signals
+npm install @brishstack/primitives
 ```
 
-`@brishstack/js`, `@brishstack/web` and `@brishstack/signals` are peer dependencies, so an application holds exactly one copy of the reactive engine. The components use JSX internally and are published compiled; your own JSX needs `@brishstack/compiler`.
+It brings `@brishstack/js`, `@brishstack/signals` and `@brishstack/web` along. pnpm and Yarn want those named that your own code imports. The components use JSX internally and are published compiled; your own JSX needs `@brishstack/compiler`.
 
 ## How the parts work
 
