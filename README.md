@@ -81,6 +81,13 @@ That is all, whatever your framework is. For BrishStack: it brings `@brishstack/
 
 Each component comes as parts you compose (`Dialog.Root`, `Dialog.Trigger`, ...), and each one with state also as a function (`createDialog()`, `createSelect()`, ...) for your own markup. The function gives the state, and the props for each part. Separator, Label, VisuallyHidden, AspectRatio and ScrollArea have no state and no function. Every part accepts `as` (another tag or component) and `render` (a function that receives the props). Your handlers run first; `event.preventDefault()` skips the built-in behaviour. Style with the `data-*` attributes each part sets.
 
+## Help and versions
+
+- [Help and feedback](https://github.com/BrishStack/.github/blob/main/SUPPORT.md): tell us how it went, also when nothing broke
+- [Versions](https://github.com/BrishStack/.github/blob/main/VERSIONING.md), [compatibility](https://github.com/BrishStack/.github/blob/main/COMPATIBILITY.md) and the [roadmap](https://github.com/BrishStack/.github/blob/main/ROADMAP.md)
+- [Security](https://github.com/BrishStack/.github/blob/main/SECURITY.md): report a problem in private
+- [Contributing](https://github.com/BrishStack/.github/blob/main/CONTRIBUTING.md) and [who decides](https://github.com/BrishStack/.github/blob/main/GOVERNANCE.md)
+
 ## Licence
 
 [MIT](LICENSE)
