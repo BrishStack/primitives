@@ -69,6 +69,36 @@ test('a colour picker changes hue and shade from the keyboard, keeping hue throu
   );
 });
 
+test('a disabled colour picker does not change, not even while it is dragged, and is not in the form', () => {
+  const onValueChange = vi.fn();
+  const [off, setOff] = signal(false);
+  mount(() => <Picker defaultValue="#ff0000" onValueChange={onValueChange} name="colour" disabled={off()} />);
+  const [area, hue] = all('[role="slider"]') as [HTMLElement, HTMLElement];
+  hue.getBoundingClientRect = () => new DOMRect(0, 0, 100, 10);
+  const point = (type: string, clientX: number) =>
+    hue.dispatchEvent(new PointerEvent(type, { clientX, button: 0, bubbles: true, cancelable: true }));
+  point('pointerdown', 50);
+  expect(onValueChange).toHaveBeenCalledTimes(1);
+  setOff(true);
+  point('pointermove', 80);
+  point('pointerup', 80);
+  point('pointerdown', 20);
+  for (const el of [area, hue]) {
+    key(el, 'End');
+    expect(el.getAttribute('aria-disabled')).toBe('true');
+    expect(el.tabIndex).toBe(-1);
+  }
+  expect(onValueChange).toHaveBeenCalledTimes(1);
+  expect(($('input[aria-label="Hex"]') as HTMLInputElement).disabled).toBe(true);
+  expect(($('input[type="hidden"]') as HTMLInputElement).disabled).toBe(true);
+  setOff(false);
+  // The drag from before is over.
+  point('pointermove', 80);
+  expect(onValueChange).toHaveBeenCalledTimes(1);
+  key(hue, 'End');
+  expect(onValueChange).toHaveBeenCalledTimes(2);
+});
+
 test('the hex box accepts a colour and restores a bad one', () => {
   const [value, setValue] = signal('#336699');
   mount(() => <Picker value={value()} onValueChange={setValue} />);

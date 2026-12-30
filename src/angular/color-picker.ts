@@ -1,7 +1,17 @@
 // Written by `npm run angular`, from `src/color-picker`.
 import { Component, Directive, input, output } from '@angular/core';
 import { colorPickerParts } from '../color-picker/describe.js';
-import { Filled, INSIDE, type Option, PARTS_OF_INNER, Piece, type Told, provides } from './make.js';
+import {
+  Filled,
+  type Flag,
+  INSIDE,
+  type Option,
+  PARTS_OF_INNER,
+  Piece,
+  type Told,
+  provides,
+  toBoolean,
+} from './make.js';
 
 @Component({
   selector: '[bsColorPicker]',
@@ -13,6 +23,11 @@ export class ColorPickerRoot extends Filled {
   protected readonly $of = [colorPickerParts, 'Root'] as const;
   readonly defaultValue = input<Option<typeof colorPickerParts, 'Root', 'defaultValue'>>();
   readonly valueChange = output<Told<typeof colorPickerParts, 'Root', 'onValueChange'>>();
+  /** Whether it stands still: no key, pointer or typing changes it, and a form does not get it. */
+  readonly disabled = input<
+    Option<typeof colorPickerParts, 'Root', 'disabled'>,
+    Flag<typeof colorPickerParts, 'Root', 'disabled'>
+  >(undefined, { transform: toBoolean });
   /** `#rrggbb`. */
   readonly value = input<Option<typeof colorPickerParts, 'Root', 'value'>>();
   /** Submits the hex value with the form. */

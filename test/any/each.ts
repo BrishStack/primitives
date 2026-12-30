@@ -568,6 +568,12 @@ export function eachWorks(h: H, ui: Record<string, any>, draw: Draw): void {
           h(ColorPicker.Input, { 'aria-label': 'Hex', id: 'hex' }),
         ),
         h(
+          ColorPicker.Root,
+          { defaultValue: '#336699', disabled: true, onValueChange: hear, id: 'still' },
+          h(ColorPicker.Hue, { 'aria-label': 'Hue', id: 'still-hue' }),
+          h(ColorPicker.Input, { 'aria-label': 'Hex', id: 'still-hex' }),
+        ),
+        h(
           Splitter.Root,
           { defaultSize: 30, step: 5, style: { width: '300px', height: '50px' } },
           h(Splitter.Panel, null, 'List'),
@@ -589,6 +595,10 @@ export function eachWorks(h: H, ui: Record<string, any>, draw: Draw): void {
       ),
     );
     await until(() => expect($<HTMLInputElement>('#hex').value.toLowerCase()).toBe('#336699'));
+    expect($('#still').hasAttribute('data-disabled')).toBe(true);
+    expect($('#still-hue').getAttribute('aria-disabled')).toBe('true');
+    expect($('#still-hue').tabIndex).toBe(-1);
+    expect($<HTMLInputElement>('#still-hex').disabled).toBe(true);
     await userEvent.clear($('#hex'));
     await userEvent.type($('#hex'), '#ff0000{Enter}');
     await until(() => expect(getComputedStyle($('#swatch')).backgroundColor).toBe('rgb(255, 0, 0)'));

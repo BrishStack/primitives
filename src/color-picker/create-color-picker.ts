@@ -9,6 +9,8 @@ export interface ColorPickerOptions {
   value?: (() => string | undefined) | undefined;
   defaultValue?: string | undefined;
   onValueChange?: ((value: string) => void) | undefined;
+  /** Whether it stands still: no key, pointer or typing changes it, and a form does not get it. */
+  disabled?: boolean | undefined;
 }
 
 export type ColorPickerApi = ReturnType<typeof createColorPicker>;
@@ -16,6 +18,7 @@ export type ColorPickerApi = ReturnType<typeof createColorPicker>;
 /** A slider that is also dragged: `point` gets the pointer as a share of the width and height, `press` each key. */
 function sliderProps<P extends object>(
   props: P,
+  isOff: () => boolean,
   point: (x: number, y: number) => void,
   press: (event: KeyboardEvent, forth: 1 | -1) => boolean,
 ) {
@@ -30,12 +33,18 @@ function sliderProps<P extends object>(
   return withData(
     {
       role: 'slider' as const,
-      tabindex: 0,
+      get tabindex() {
+        return isOff() ? -1 : 0;
+      },
+      get 'aria-disabled'() {
+        return isOff() ? ('true' as const) : undefined;
+      },
       onKeyDown: (event: KeyboardEvent) => {
+        if (isOff()) return;
         if (press(event, rtlOf(event.currentTarget as HTMLElement) === 'rtl' ? -1 : 1)) event.preventDefault();
       },
       onPointerDown: (event: PointerEvent) => {
-        if (event.button !== 0) return;
+        if (isOff() || event.button !== 0) return;
         dragging = true;
         const el = event.currentTarget as HTMLElement;
         try {
@@ -48,6 +57,8 @@ function sliderProps<P extends object>(
         at(event);
       },
       onPointerMove: (event: PointerEvent) => {
+        // Disabled on the way, it lets go.
+        if (isOff()) dragging = false;
         if (dragging) at(event);
       },
       onPointerUp: () => {
@@ -60,6 +71,7 @@ function sliderProps<P extends object>(
 
 /** A colour as hex for the outside, and as hue, saturation and brightness for the controls. */
 export function createColorPicker(options: ColorPickerOptions = {}) {
+  const isOff = () => Boolean(options.disabled);
   const [value, setValue] = createControllable({
     value: () => {
       const given = options.value?.();
@@ -120,6 +132,7 @@ export function createColorPicker(options: ColorPickerOptions = {}) {
             return `--bs-color-hue:${h};--bs-color-x:${percent(s)};--bs-color-y:${percent(100 - v)};touch-action:none;`;
           },
         },
+        isOff,
         (x, y) => set({ s: x * 100, v: 100 - y * 100 }),
         (event, forth) => {
           const { s, v } = untrack(hsv);
@@ -150,6 +163,7 @@ export function createColorPicker(options: ColorPickerOptions = {}) {
             return `--bs-color-x:${hsv().h / 3.6}%;touch-action:none;`;
           },
         },
+        isOff,
         (x) => set({ h: x * 360 }),
         (event, forth) => {
           const h = Math.round(untrack(hsv).h);
@@ -171,6 +185,9 @@ export function createColorPicker(options: ColorPickerOptions = {}) {
         type: 'text',
         spellcheck: 'false' as const,
         autocomplete: 'off',
+        get disabled() {
+          return isOff() || undefined;
+        },
         get 'data-value'() {
           return value();
         },

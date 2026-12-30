@@ -67,6 +67,7 @@ Left and Right swap in right-to-left.
 | `value` | `string` |  | The colour, such as `#0f766e`, when you keep it. |
 | `defaultValue` | `string` | `'#000000'` | The colour at first. |
 | `onValueChange` | `(value) => void` |  | Runs with the new value, each time it should change. |
+| `disabled` | `boolean` | `false` | It cannot be used. |
 | `name` | `string` |  | Its name in a form. Without one, a form does not get it. |
 
 A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
@@ -79,8 +80,9 @@ The parts set these. You style with the first, and screen readers read the secon
 
 | Part | For your styles | For screen readers |
 | --- | --- | --- |
-| `ColorPicker.Area` | `--bs-color-hue`, `--bs-color-x`, `--bs-color-y` | `role="slider"`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext` |
-| `ColorPicker.Hue` | `--bs-color-x` | `role="slider"`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow` |
+| `ColorPicker.Root` | `data-disabled` |  |
+| `ColorPicker.Area` | `--bs-color-hue`, `--bs-color-x`, `--bs-color-y` | `role="slider"`, `aria-disabled`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext` |
+| `ColorPicker.Hue` | `--bs-color-x` | `role="slider"`, `aria-disabled`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow` |
 | `ColorPicker.Input` | `data-value` |  |
 | `ColorPicker.Swatch` | `data-value` |  |
 

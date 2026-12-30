@@ -185,7 +185,7 @@ export const Work = () => {
 };
 ```
 
-The same goes for DateField, TimeField, PinInput and RadioGroup. To stop a whole part of a form, put it in a `<fieldset disabled>`. Slider and Listbox do not hear of that: give them `disabled` themselves. A ColorPicker cannot be stopped yet, so leave it out and show the colour.
+The same goes for DateField, TimeField, PinInput and RadioGroup. To stop a whole part of a form, put it in a `<fieldset disabled>`. Slider, Listbox and ColorPicker do not hear of that: give them `disabled` themselves.
 
 ## A reset
 

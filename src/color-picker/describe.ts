@@ -17,6 +17,11 @@ export const colorPickerParts = describe<ColorPickerRootOptions>()({
   root: part(
     'div',
     (color: ColorPickerApi, user: ColorPickerRootOptions) => ({
+      props: {
+        get 'data-disabled'() {
+          return user.disabled ? '' : undefined;
+        },
+      },
       inside: [
         childrenOf(user),
         formValue({
@@ -26,10 +31,13 @@ export const colorPickerParts = describe<ColorPickerRootOptions>()({
           get value() {
             return color.value();
           },
+          get disabled() {
+            return user.disabled;
+          },
         }),
       ],
     }),
-    { own: ['value', 'defaultValue', 'onValueChange', 'name'] },
+    { own: ['value', 'defaultValue', 'onValueChange', 'disabled', 'name'] },
   ),
   parts: {
     /**
@@ -41,7 +49,7 @@ export const colorPickerParts = describe<ColorPickerRootOptions>()({
     Hue: part('div', (color: ColorPickerApi) => ({ props: color.getHueProps() })),
     /** The hex value, editable. Name it with `aria-label`. */
     Input: part('input', (color: ColorPickerApi) => ({ props: color.getInputProps() }), {
-      yields: ['type', 'spellcheck', 'autocomplete'],
+      yields: ['type', 'spellcheck', 'autocomplete', 'disabled'],
     }),
     /** A patch of the chosen colour. */
     Swatch: part('span', (color: ColorPickerApi) => ({ props: color.getSwatchProps() })),
