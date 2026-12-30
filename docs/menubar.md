@@ -80,7 +80,7 @@ Inside a menu, Right on an item with no submenu opens the next menu, and Left at
 | `Menubar.Group` | `div` | Items that belong together. |
 | `Menubar.Label` | `div` | A heading for the items after it. It cannot be chosen. |
 | `Menubar.Separator` | `div` | A line between items. |
-| `Menubar.Sub` | nothing | A menu inside the menu: its `SubTrigger` and `SubContent`. |
+| `Menubar.Sub` | nothing | A menu in a menu: its `SubTrigger` and its `SubContent`. |
 | `Menubar.SubTrigger` | `div` | The item that opens the inner menu. |
 | `Menubar.SubContent` | `div` | The inner menu. |
 
@@ -97,8 +97,8 @@ Inside a menu, Right on an item with no submenu opens the next menu, and Left at
 
 | Option | Takes | Default | What it does |
 | --- | --- | --- | --- |
-| `onSelect` | `(event) => void` |  | Runs when it is chosen, by a click or a key. `event.preventDefault()` keeps the menu open. |
 | `disabled` | `boolean` | `false` | This one cannot be chosen. |
+| `onSelect` | `(event) => void` |  | Runs when it is chosen, by a click or a key. `event.preventDefault()` keeps the menu open. |
 
 ### Menubar.CheckboxItem
 
@@ -106,8 +106,8 @@ Inside a menu, Right on an item with no submenu opens the next menu, and Left at
 | --- | --- | --- | --- |
 | `checked` | `boolean` | `false` | Whether it is ticked. You keep this. |
 | `onCheckedChange` | `(checked) => void` |  | Runs with the new state. |
-| `onSelect` | `(event) => void` |  | Runs when it is chosen, by a click or a key. `event.preventDefault()` keeps the menu open. |
 | `disabled` | `boolean` | `false` | It cannot be used. |
+| `onSelect` | `(event) => void` |  | Runs when it is chosen, by a click or a key. `event.preventDefault()` keeps the menu open. |
 
 ### Menubar.RadioGroup
 
@@ -121,8 +121,8 @@ Inside a menu, Right on an item with no submenu opens the next menu, and Left at
 | Option | Takes | Default | What it does |
 | --- | --- | --- | --- |
 | `value` | `string` | needed | Its own name in the group. |
-| `onSelect` | `(event) => void` |  | Runs when it is chosen, by a click or a key. `event.preventDefault()` keeps the menu open. |
 | `disabled` | `boolean` | `false` | It cannot be used. |
+| `onSelect` | `(event) => void` |  | Runs when it is chosen, by a click or a key. `event.preventDefault()` keeps the menu open. |
 
 ### Menubar.SubTrigger
 
@@ -139,7 +139,7 @@ The parts set these. You style with the first, and screen readers read the secon
 | Part | For your styles | For screen readers |
 | --- | --- | --- |
 | `Menubar.Root` |  | `role="menubar"` |
-| `Menubar.Trigger` | `data-state` (`open`, `closed`) | `role="menuitem"`, `aria-haspopup="menu"`, `aria-expanded` |
+| `Menubar.Trigger` | `data-state` (`open`, `closed`) | `aria-haspopup="menu"`, `aria-expanded`, `role="menuitem"` |
 | `Menubar.Content` | `data-state` (`open`, `closed`), `data-placement`, `--anchor-width` | `role="menu"`, `aria-labelledby`, `aria-orientation="vertical"` |
 | `Menubar.Item` | `data-disabled` | `role="menuitem"`, `aria-disabled` |
 | `Menubar.CheckboxItem` | `data-disabled`, `data-state` (`checked`, `unchecked`) | `role="menuitemcheckbox"`, `aria-disabled`, `aria-checked` |

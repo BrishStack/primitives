@@ -90,7 +90,7 @@ The parts set these. You style with the first, and screen readers read the secon
 | Part | For your styles | For screen readers |
 | --- | --- | --- |
 | `Popover.Trigger` | `data-state` (`open`, `closed`) | `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls` |
-| `Popover.Content` | `data-state` (`open`, `closed`), `data-placement`, `--anchor-width` | `role="dialog"`, `aria-modal`, `aria-labelledby`, `aria-describedby`, `aria-label` |
+| `Popover.Content` | `data-state` (`open`, `closed`), `data-placement`, `--anchor-width` | `role="dialog"`, `aria-modal`, `aria-labelledby`, `aria-describedby` |
 | `Popover.Arrow` | `data-placement` | `aria-hidden` |
 | `Popover.Close` |  | `aria-label` |
 

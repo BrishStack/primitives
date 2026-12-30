@@ -53,10 +53,7 @@ These stop the app, because a part has lost its component:
 | Message | What to do |
 | --- | --- |
 | `a Select part must be used inside <Select.Root>`, and the same for every other component | Put the part inside its `Root`. It may be deep inside, also in components of yours |
-| `this Accordion part must be used inside <Accordion.Item>`, `RadioGroup.Indicator must be used inside <RadioGroup.Item>`, `TagsInput.Remove must be used inside <TagsInput.Item>` | It belongs in one item, not beside them |
-| `this NavigationMenu part must be inside an Item` | `Trigger` and `Content` stand together in one `NavigationMenu.Item` |
-| `this menu part must be used inside a menu` | `Item`, `Label` and the others belong in the `Content` of a menu |
-| `a RadioItem must be used inside a menu RadioGroup` | Put the choices in a `RadioGroup` |
+| `an Accordion part must be used inside <Accordion.Item>`, and the same with `Sub`, `RadioGroup` or another part | It belongs in that part, not beside it. `Trigger` and `Content` stand together in one `Item`, a `RadioItem` in a `RadioGroup` |
 | `a Toast part must be used inside <Toast.Viewport>` | Draw the messages in the function that you give the `Viewport` |
 
 Is the part inside, and the message comes all the same? Then two copies of the package are in your app. `npm ls @brishstack/primitives` shows them.

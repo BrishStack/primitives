@@ -37,12 +37,42 @@ export function createPagination(options: PaginationOptions) {
     if (current >= total - siblings - 2) return [1, 'gap', ...range(total - edge + 1, total)];
     return [1, 'gap', ...range(current - siblings, current + siblings), 'gap', total];
   };
+  const setPage = (next: number) => setRaw(untrack(() => clamp(next)));
+  // Not `disabled`, which would drop the focus of the person who just pressed it.
+  const getStepProps = (by: 1 | -1) => {
+    const off = () => (by === 1 ? page() >= count() : page() <= 1);
+    return {
+      get 'aria-disabled'() {
+        return off() ? ('true' as const) : undefined;
+      },
+      get 'data-disabled'() {
+        return off() ? '' : undefined;
+      },
+      onClick: () => {
+        if (!untrack(off)) setPage(untrack(page) + by);
+      },
+    };
+  };
   return {
     page,
     count,
     items,
-    setPage: (next: number) => setRaw(clamp(next)),
-    previous: () => setRaw(clamp(untrack(page) - 1)),
-    next: () => setRaw(clamp(untrack(page) + 1)),
+    setPage,
+    previous: () => setPage(untrack(page) - 1),
+    next: () => setPage(untrack(page) + 1),
+    getItemProps(own: () => number) {
+      const current = () => page() === own();
+      return {
+        get 'aria-current'() {
+          return current() ? ('page' as const) : undefined;
+        },
+        get 'data-state'() {
+          return current() ? 'active' : undefined;
+        },
+        onClick: () => setPage(untrack(own)),
+      };
+    },
+    getPreviousProps: () => getStepProps(-1),
+    getNextProps: () => getStepProps(1),
   };
 }

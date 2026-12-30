@@ -1,4 +1,4 @@
-import { untrack } from '@brishstack/signals';
+import { effect, signal, untrack } from '@brishstack/signals';
 import { createControllable } from '../internal/controllable.js';
 import { createIds } from '../internal/ids.js';
 import { withData } from '../internal/with-data.js';
@@ -28,6 +28,13 @@ export function createCollapsible(options: CollapsibleOptions = {}) {
       return options.disabled ? '' : undefined;
     },
   };
+  // Measured on each change of state, while the content is there at its full height.
+  const [content, setContent] = signal<HTMLElement | undefined>(undefined);
+  effect(() => {
+    open();
+    const node = content();
+    if (node) node.style.setProperty('--bs-collapsible-content-height', `${node.scrollHeight}px`);
+  });
   return {
     open,
     setOpen: (value: boolean) => setOpen(value),
@@ -52,7 +59,7 @@ export function createCollapsible(options: CollapsibleOptions = {}) {
       );
     },
     getContentProps() {
-      return withData({ id: ids.content }, data);
+      return withData({ id: ids.content, ref: (el: HTMLElement | undefined) => setContent(el) }, data);
     },
   };
 }

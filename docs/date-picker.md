@@ -102,11 +102,11 @@ The field has the keys of [DateField](date-field.md); the days have those of [Ca
 | --- | --- | --- | --- |
 | `locale` | `string` | that of a `DirectionProvider`, or the browser’s | The language of names and digits, such as `bn-BD`. |
 | `calendar` | `string` | `'gregory'` | `gregory`, one that `Intl` knows, such as `persian`, or `bangla-bd`. What you get stays Gregorian. |
+| `isInvalid` | `(date) => boolean` |  | Return `true` for a date that may not be typed. |
 | `disabled` | `boolean` | `false` | It cannot be used. |
+| `labels` | `{ day, month, year }` |  | Names for the parts, in place of the locale's. |
 | `name` | `string` |  | Its name in a form. Without one, a form does not get it. |
 | `required` | `boolean` | `false` | A form is not sent while it is empty. |
-| `isInvalid` | `(date) => boolean` |  | Return `true` for a date that may not be typed. |
-| `labels` | `{ day, month, year }` |  | Names for the parts, in place of the locale's. |
 
 ### DatePicker.Calendar
 
@@ -133,8 +133,10 @@ The parts set these. You style with the first, and screen readers read the secon
 | `DatePicker.Field` | `data-disabled`, `data-invalid` | `role="group"` |
 | an `input` in it | `data-segment`, `data-placeholder` | `role="spinbutton"`, `aria-label`, `aria-invalid`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext` |
 | a `span` in it |  | `aria-hidden` |
+| an `input` in it | `data-segment`, `data-placeholder` | `role="spinbutton"`, `aria-label`, `aria-invalid`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext` |
+| a `span` in it |  | `aria-hidden` |
 | `DatePicker.Trigger` | `data-state` (`open`, `closed`) | `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls` |
-| `DatePicker.Content` | `data-state` (`open`, `closed`), `data-placement`, `--anchor-width` | `role="dialog"`, `aria-modal`, `aria-labelledby`, `aria-describedby`, `aria-label` |
+| `DatePicker.Content` | `data-state` (`open`, `closed`), `data-placement`, `--anchor-width` | `role="dialog"`, `aria-modal`, `aria-labelledby`, `aria-describedby` |
 
 - `data-placement`: where it really stands, also when it had to go to the other side.
 - `data-placeholder`: nothing is chosen or typed yet.

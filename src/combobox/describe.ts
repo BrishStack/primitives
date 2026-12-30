@@ -1,4 +1,5 @@
 import { describe, part } from '../internal/describe.js';
+import { formValue } from '../internal/form.js';
 import { type ComboboxApi, type ComboboxItemOptions, type ComboboxOptions, createCombobox } from './create-combobox.js';
 
 export type ComboboxRootOptions = {
@@ -15,17 +16,24 @@ export const comboboxParts = describe<ComboboxRootOptions>()({
   name: 'Combobox',
   create: createCombobox,
   live: ['value', 'inputValue', 'open', 'disabled'],
-  form: (combobox: ComboboxApi, user) => ({
-    get value() {
-      return combobox.value() ?? '';
-    },
-    get required() {
-      return user.required;
-    },
-    get disabled() {
-      return user.disabled;
-    },
-  }),
+  root: part('', (combobox: ComboboxApi, user: ComboboxRootOptions) => ({
+    after: [
+      formValue({
+        get name() {
+          return user.name;
+        },
+        get value() {
+          return combobox.value() ?? '';
+        },
+        get required() {
+          return user.required;
+        },
+        get disabled() {
+          return user.disabled;
+        },
+      }),
+    ],
+  })),
   parts: {
     /** The text field. It keeps focus; the arrows move a highlight through the list. Name it. */
     Input: part('input', (combobox: ComboboxApi) => ({ props: combobox.getInputProps() })),

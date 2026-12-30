@@ -2,6 +2,7 @@ import { createTabStop } from '../internal/tab-stop.js';
 import { signal, untrack } from '@brishstack/signals';
 import { createControllable } from '../internal/controllable.js';
 import { COLLECTION, ITEM, onRovingKey } from '../internal/roving.js';
+import { whileThere } from '../internal/while-there.js';
 
 export interface ToggleGroupOptions {
   /** `'single'` (default) presses at most one item; `'multiple'` any number. */
@@ -52,6 +53,7 @@ export function createToggleGroup(options: ToggleGroupOptions = {}) {
     },
     getItemProps(value: string, disabled?: () => boolean | undefined) {
       const off = () => disabled?.() || options.disabled;
+      const toggle = () => this.toggle(value);
       return {
         [ITEM]: '',
         get 'aria-pressed'() {
@@ -69,7 +71,8 @@ export function createToggleGroup(options: ToggleGroupOptions = {}) {
         get tabindex() {
           return stop() === value ? 0 : -1;
         },
-        onClick: () => this.toggle(value),
+        ref: whileThere((el) => tabs.register(value, () => Boolean(off()), el)),
+        onClick: toggle,
         onFocus: () => setFocused(value),
         onKeyDown: (event: KeyboardEvent) => {
           onRovingKey(event, { orientation: options.orientation ?? 'horizontal', loop: options.loop });

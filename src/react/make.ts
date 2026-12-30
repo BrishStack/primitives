@@ -1,11 +1,12 @@
-import { createRoot, effect, signal, untrack } from '@brishstack/signals';
+import { createRoot, effect, memo, signal, untrack } from '@brishstack/signals';
 import {
   type ComponentPropsWithRef,
   type ComponentType,
+  type Context,
   createContext,
   createElement,
+  Fragment,
   type JSX,
-  type ReactElement,
   type ReactNode,
   type SyntheticEvent,
   useCallback,
@@ -22,10 +23,15 @@ import {
 import { createPortal } from 'react-dom';
 import {
   type AnyPart,
+  belongs,
+  type AnyPiece,
+  type Around,
   type Description,
-  HIDDEN,
+  type Each,
+  type Inner,
+  type Nested,
+  type Node,
   optionsOf,
-  outside,
   type OwnOf,
   type Part,
 } from '../internal/describe.js';
@@ -42,25 +48,76 @@ export interface PartExtras {
   /** Renders the element yourself: it receives the part's props, and spreads them where they belong. */
   render?: ((props: Props) => ReactNode) | undefined;
 }
+type ChildrenOf<Own> = Own extends { children: (...given: infer Given) => unknown }
+  ? { children: (...given: Given) => ReactNode }
+  : { children?: ReactNode };
+/** `before` is the one option, besides the children, that is something to show. */
+type Before<Own> = 'before' extends keyof Own ? { before?: ReactNode } : unknown;
 type PropsOf<P> =
   P extends Part<infer _A, infer Tag, infer _O>
-    ? Omit<ComponentPropsWithRef<Tag & keyof JSX.IntrinsicElements>, keyof OwnOf<P> | keyof PartExtras> &
-        Omit<OwnOf<P>, 'children'> &
-        PartExtras & { children?: ReactNode }
-    : never;
-type RootPropsOf<Root, P> = Root & { children?: ReactNode } & (P extends AnyPart
-    ? Omit<PropsOf<P>, keyof Root>
-    : unknown);
+    ? Omit<OwnOf<P>, 'children' | 'before'> &
+        Before<OwnOf<P>> &
+        ChildrenOf<OwnOf<P>> &
+        (Tag extends ''
+          ? unknown
+          : Omit<
+              ComponentPropsWithRef<Tag & keyof JSX.IntrinsicElements>,
+              keyof OwnOf<P> | keyof PartExtras | 'children'
+            > &
+              PartExtras)
+    : P extends Nested<infer Left, infer RootPart>
+      ? Omit<Left, 'children'> &
+          ChildrenOf<Left> &
+          (RootPart extends AnyPart ? Omit<PropsOf<RootPart>, keyof Left | keyof OwnOf<RootPart>> : unknown)
+      : never;
+type RootPropsOf<Root, P> = Omit<Root, 'children'> &
+  ChildrenOf<Root> &
+  (P extends AnyPart ? Omit<PropsOf<P>, keyof Root> : unknown);
 
 /** The parts of a component as React components. */
-export type ReactParts<Root, Parts, RootPart> = {
-  Root: (props: RootPropsOf<Root, RootPart>) => ReactNode;
-} & { [Name in keyof Parts]: (props: PropsOf<Parts[Name]>) => ReactNode };
+export type ReactParts<Root, Parts, RootPart> = ('Root' extends keyof Parts
+  ? unknown
+  : { Root: (props: RootPropsOf<Root, RootPart>) => ReactNode }) & {
+  [Name in keyof Parts]: (props: PropsOf<Parts[Name]>) => ReactNode;
+};
 
 export const DirectionContext = createContext<Direction | undefined>(undefined);
+export const LocaleContext = createContext<string | undefined>(undefined);
+
+/** One context for each family of components, and for each thing that a part `provides`. */
+const contexts = new Map<string, Context<unknown>>();
+const contextOf = (key: string): Context<unknown> => {
+  if (!contexts.has(key)) contexts.set(key, createContext<unknown>(undefined));
+  return contexts.get(key)!;
+};
+const NOTHING = createContext<unknown>(undefined);
 
 /** Names that React writes another way. The rest are the same. */
-const NAMES: Record<string, string> = { tabindex: 'tabIndex', autocomplete: 'autoComplete' };
+const NAMES: Record<string, string> = {
+  autocomplete: 'autoComplete',
+  for: 'htmlFor',
+  inputmode: 'inputMode',
+  maxlength: 'maxLength',
+  onFocusIn: 'onFocus',
+  onFocusOut: 'onBlur',
+  readonly: 'readOnly',
+  spellcheck: 'spellCheck',
+  tabindex: 'tabIndex',
+};
+
+/** Declarations as React wants them. */
+const styleOf = (text: string): Record<string, string> =>
+  Object.fromEntries(
+    text
+      .split(';')
+      .filter(Boolean)
+      .map((each) => {
+        const at = each.indexOf(':');
+        const name = each.slice(0, at);
+        const key = name.startsWith('--') ? name : name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
+        return [key, each.slice(at + 1)];
+      }),
+  );
 
 const never = () => () => {};
 /** False on a server and while its page is taken over. */
@@ -84,6 +141,11 @@ function useLive(read: () => Props, of: unknown): Props {
   const kept = useRef<Props>(undefined);
   const latest = useRef(read);
   latest.current = read;
+  const last = useRef(of);
+  if (last.current !== of) {
+    last.current = of;
+    kept.current = undefined;
+  }
   const now = () => {
     const next = untrack(() => ({ ...latest.current() }));
     if (!kept.current || !isSame(kept.current, next)) kept.current = next;
@@ -138,7 +200,7 @@ function useMade<T>(make: () => T, ...by: unknown[]): T {
 function useSignalled(props: Props): Props {
   const [box] = useState(() => {
     const [follow, changed] = signal({});
-    const box = {
+    const box: { latest: Props; changed: (to: object) => void; view: Props } = {
       latest: props,
       changed,
       view: new Proxy({} as Props, {
@@ -146,6 +208,7 @@ function useSignalled(props: Props): Props {
           follow();
           return box.latest[key];
         },
+        has: (_, key) => key in box.latest,
       }),
     };
     return box;
@@ -189,35 +252,143 @@ function Portal({ children }: { children: ReactNode }): ReactNode {
   return createPortal(children, place);
 }
 
-function Drawn({ part, api, user }: { part: AnyPart; api: unknown; user: Props }): ReactNode {
+/** Our props over the user's, with the handlers of both. */
+function merge(base: Props, user: Props, { tag, yields, last }: Partial<AnyPart>): Props {
+  const all = { ...user };
+  for (const [name, value] of Object.entries(base)) {
+    if (name === 'ref' || name === 'onChange') continue;
+    const key = NAMES[name] ?? name;
+    if (name.startsWith('on')) all[key] = both(user[key], value as (event: Event) => void);
+    else if (name === 'style') {
+      const ours = styleOf(value as string);
+      const yours = user.style as object | undefined;
+      all.style = last ? { ...yours, ...ours } : { ...ours, ...yours };
+    } else if (!yields?.includes(name) || user[key] === undefined) all[key] = value;
+  }
+  // React wants a handler for a field that shows a value. The browser's own event is ours, see `refOf`.
+  if (tag === 'input' && ('value' in base || 'checked' in base)) all.onChange ??= () => {};
+  return all;
+}
+
+/** A `ref` for React from ours. It also listens for `change`, as React's `onChange` is for each letter. */
+function refOf(props: Props, presence?: { ref: (el: Element | undefined) => void }) {
+  const own = props.ref as ((el: HTMLElement | undefined) => void) | undefined;
+  let last: HTMLElement | null = null;
+  return (el: HTMLElement | null) => {
+    if (props.onChange) {
+      last?.removeEventListener('change', props.onChange as () => void);
+      el?.addEventListener('change', props.onChange as () => void);
+      last = el;
+    }
+    presence?.ref(el ?? undefined);
+    own?.(el ?? undefined);
+  };
+}
+
+const None: Props = {};
+
+/** An element inside or beside a part. */
+function Within({ node }: { node: Node }): ReactNode {
+  const base = useLive(() => (node.props ?? None) as Props, node);
+  const { isOn } = useLive(() => ({ isOn: node.when?.() ?? true }), node);
+  const ref = useMade(() => refOf((node.props ?? None) as Props), node);
+  if (!isOn) return null;
+  if (!node.tag) return innerOf(node.inside);
+  return createElement(node.tag, { ...merge(base, None, node), ref }, ...innerOf(node.inside));
+}
+
+function Text({ read }: { read: () => string | undefined }): ReactNode {
+  return useLive(() => ({ text: read() }), read).text as string | undefined;
+}
+
+function List({ list }: { list: Each }): ReactNode {
+  // Kept, as it is a new list each time it is read.
+  const { items, listen } = useMade(() => {
+    const items = memo(() => [...list.each()]);
+    const listen = (changed: () => void) =>
+      createRoot((stop) => {
+        effect(() => {
+          items();
+          untrack(changed);
+        });
+        return stop;
+      });
+    return { items, listen };
+  }, list);
+  const now = () => untrack(items);
+  return useSyncExternalStore(listen, now, now).map((item: unknown, at) =>
+    createElement(Item, { key: list.key?.(item, at) ?? at, list, item, at }),
+  );
+}
+
+function Item({ list, item, at }: { list: Each; item: unknown; at: number }): ReactNode {
+  const [place, setPlace] = useState(() => signal(at))[0];
+  const what = useMade(() => list.draw(item, place), list, item);
+  useLayoutEffect(() => {
+    setPlace(at);
+  }, [at, setPlace]);
+  return innerOf([what]);
+}
+
+const innerOf = (all: readonly Inner[] = []): ReactNode[] =>
+  all.map((what, key) => {
+    if (typeof what === 'string') return what;
+    if (typeof what === 'function') return createElement(Text, { key, read: what });
+    if ('content' in what) return createElement(Fragment, { key }, what.content() as ReactNode);
+    if ('each' in what) return createElement(List, { key, list: what });
+    return createElement(Within, { key, node: what });
+  });
+
+/** What is around a component, for `create` and for each part. */
+function useAround(near: string | undefined): Around {
+  const [around] = useState(() => {
+    const [follow, changed] = signal({});
+    const latest = { dir: undefined as Direction | undefined, lang: undefined as string | undefined };
+    const now = () => {
+      follow();
+      return latest;
+    };
+    const about: Around = {
+      direction: () => now().dir ?? 'ltr',
+      locale: () => now().lang,
+      near: undefined,
+    };
+    return { latest, changed, about };
+  });
+  const dir = useContext(DirectionContext);
+  const lang = useContext(LocaleContext);
+  around.about.near = useContext(near === undefined ? NOTHING : contextOf(near));
+  Object.assign(around.latest, { dir, lang });
+  useLayoutEffect(() => {
+    around.changed({});
+  }, [around, dir, lang]);
+  return around.about;
+}
+
+function Piece(props: { part: AnyPart; api: unknown; user: Props; around: Around; family: string }): ReactNode {
+  const { part, api, user, around } = props;
   const view = useSignalled(user);
   const inBrowser = useInBrowser();
   // React may use an element again for another item.
-  const item = part.own?.includes('value') ? user.value : undefined;
+  const item = part.own?.includes('value') && !part.own.includes('defaultValue') ? user.value : undefined;
   const made = useMade(
     () => {
-      const drawn = part.draw(api, view);
+      const drawn = part.draw(api, view, around);
       const { when, leaves } = drawn;
       const [isDrawn, setDrawn] = signal(!!when && untrack(when));
       // It looks for an exit animation, and so must hear of the end after React has drawn it.
       const presence = when && leaves ? createPresence(isDrawn) : undefined;
-      const own = (drawn.props as { ref?: (el: HTMLElement | undefined) => void }).ref;
-      const ref = (el: HTMLElement | null) => {
-        presence?.ref(el ?? undefined);
-        own?.(el ?? undefined);
-      };
-      return { drawn, presence, setDrawn, ref };
+      return { drawn, presence, setDrawn, ref: refOf((drawn.props ?? None) as Props, presence) };
     },
     api,
     item,
   );
   const { drawn, presence, setDrawn, ref } = made;
-  const base = useLive(() => drawn.props as Props, made);
-  const { isOn, isShown, text } = useLive(
+  const base = useLive(() => (drawn.props ?? None) as Props, made);
+  const { isOn, isShown } = useLive(
     () => ({
       isOn: drawn.when?.() ?? true,
       isShown: presence ? presence.mounted() : (drawn.when?.() ?? true),
-      text: drawn.text?.(),
     }),
     made,
   );
@@ -231,80 +402,69 @@ function Drawn({ part, api, user }: { part: AnyPart; api: unknown; user: Props }
     (el: HTMLElement | null) => mergeRefs<HTMLElement | null>(userRef.current as never, ref)(el),
     [ref],
   );
-  if (!(isShown || (presence && isOn)) || (part.portal && !inBrowser)) return null;
-
-  const { as, render, ...rest } = user;
-  for (const name of part.own ?? []) delete rest[name];
-  if (part.tag === 'button' && (as === undefined || as === 'button')) rest.type ??= 'button';
-  for (const [name, value] of Object.entries(base)) {
-    if (name === 'ref') continue;
-    const key = NAMES[name] ?? name;
-    if (name.startsWith('on')) rest[key] = both(user[key], value as (event: Event) => void);
-    else if (!part.yields?.includes(name) || user[key] === undefined) rest[key] = value;
-  }
-  if (drawn.text) rest.children = text;
-  rest.ref = refs;
-  const element = render
-    ? (render as (props: Props) => ReactNode)(rest)
-    : createElement((as ?? part.tag) as string, rest);
-  return part.portal ? createElement(Portal, null, element) : element;
+  const draw = (): ReactNode => {
+    if (!(isShown || (presence && isOn)) || (part.portal && !inBrowser)) return null;
+    const { as, render, ...rest } = user;
+    // A list of what is inside, in place of the children.
+    const inside = drawn.inside && innerOf(drawn.inside);
+    if (!part.tag) return inside ?? (rest.children as ReactNode);
+    for (const name of part.own ?? []) delete rest[name];
+    if (part.tag === 'button' && (as === undefined || as === 'button')) rest.type ??= 'button';
+    const all = merge(base, rest, part);
+    if (inside) all.children = createElement(Fragment, null, ...inside);
+    all.ref = refs;
+    const element = render
+      ? (render as (props: Props) => ReactNode)(all)
+      : createElement((as ?? part.tag) as string, all);
+    return part.portal ? createElement(Portal, null, element) : element;
+  };
+  const all = drawn.after ? createElement(Fragment, null, draw(), ...innerOf(drawn.after)) : draw();
+  if (drawn.provide === undefined) return all;
+  return createElement(contextOf(part.provides ?? props.family).Provider, { value: drawn.provide }, all);
 }
 
 /** Makes the parts of a component from its description. */
-export function reactParts<Root extends object, Parts extends Record<string, AnyPart>, RootPart>(
+export function reactParts<Root extends object, Parts extends Record<string, AnyPiece>, RootPart>(
   description: Description<Root, Parts, RootPart>,
 ): ReactParts<Root, Parts, RootPart> {
-  const { name, live, create, form } = description;
+  const { name, live, create, near, family = name } = description;
   const root = description.root as AnyPart | undefined;
-  const Api = createContext<unknown>(undefined);
-
-  function FormValue({ api, user }: { api: unknown; user: Props }): ReactElement {
-    const view = useSignalled(user);
-    const field = useMade(() => form!(api, view as Root), api);
-    const { value, required, disabled } = useLive(() => field as unknown as Props, field) as unknown as typeof field;
-    // A hidden input cannot be `required`, so a required one is only unseen.
-    return createElement('input', {
-      type: required ? 'text' : 'hidden',
-      name: user.name as string,
-      value,
-      required,
-      disabled,
-      readOnly: !required,
-      onChange: required ? () => {} : undefined,
-      autoComplete: 'off',
-      'aria-hidden': true,
-      tabIndex: -1,
-      style: UNSEEN,
-    });
-  }
+  const Api = contextOf(family);
 
   const made: Record<string, (props: Props) => ReactNode> = {
     Root(props) {
       const view = useSignalled(props);
-      const provided = useContext(DirectionContext);
-      const around = useSignalled({ dir: provided });
-      const api = useMade(() => create(optionsOf(live, view, () => around.dir ?? 'ltr')) as unknown);
+      const around = useAround(near);
+      const api = useMade(() => create(optionsOf(live, view, around)) as unknown, around.near);
       return createElement(
         Api.Provider,
         { value: api },
-        root ? createElement(Drawn, { part: root, api, user: props }) : (props.children as ReactNode),
-        form && props.name !== undefined ? createElement(FormValue, { api, user: props }) : null,
+        root ? createElement(Piece, { part: root, api, user: props, around, family }) : (props.children as ReactNode),
       );
     },
   };
-  for (const [key, part] of Object.entries(description.parts))
-    made[key] = (props) => {
-      const api = useContext(Api);
-      if (!api) throw outside(name);
-      return createElement(Drawn, { part, api, user: props });
-    };
+  for (const [key, piece] of Object.entries(description.parts)) {
+    if ('of' in piece) {
+      const { Root } = reactParts(piece.of as Description<object, Record<never, AnyPiece>>);
+      made[key] = (props) => {
+        const api = useContext(Api);
+        belongs(name, piece, api);
+        const view = useSignalled(props);
+        const given = useMade(() => piece.give(api, view), api);
+        return createElement(Root, { ...props, ...useLive(() => given as Props, given) });
+      };
+    } else
+      made[key] = (props) => {
+        const api = useContext(Api);
+        belongs(name, piece, api);
+        return createElement(Piece, { part: piece, api, user: props, around: useAround(near), family });
+      };
+  }
   for (const [key, component] of Object.entries(made)) Object.assign(component, { displayName: `${name}.${key}` });
   return made as unknown as ReactParts<Root, Parts, RootPart>;
 }
 
-const UNSEEN = Object.fromEntries(
-  HIDDEN.split(';')
-    .filter(Boolean)
-    .map((each) => each.split(':'))
-    .map(([name, value]) => [name!.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase()), value]),
-);
+/** A component of one part. */
+export const reactPart = <Root extends object, RootPart>(
+  description: Description<Root, Record<never, AnyPiece>, RootPart>,
+): ReactParts<Root, unknown, RootPart>['Root'] => reactParts(description).Root as never;

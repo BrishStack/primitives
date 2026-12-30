@@ -70,7 +70,7 @@ The parts set these. You style with the first, and screen readers read the secon
 | Part | For your styles | For screen readers |
 | --- | --- | --- |
 | `HoverCard.Trigger` | `data-state` (`open`, `closed`) |  |
-| `HoverCard.Content` | `data-hover-card`, `data-state` (`open`, `closed`), `data-placement`, `--anchor-width` |  |
+| `HoverCard.Content` | `data-state` (`open`, `closed`), `data-placement`, `data-hover-card`, `--anchor-width` |  |
 
 - `data-placement`: where it really stands, also when it had to go to the other side.
 - `--anchor-width`: the width of what it stands next to.

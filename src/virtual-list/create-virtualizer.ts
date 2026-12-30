@@ -40,17 +40,58 @@ export function createVirtualizer(options: VirtualizerOptions) {
     }
     return low;
   };
+  const totalSize = () => start(options.count());
+  const size = (index: number) => start(index + 1) - start(index);
+  /** The first index to render, and the one after the last. */
+  const range = (): [number, number] => {
+    const overscan = options.overscan ?? 3;
+    // The item that covers the top edge is the one before the first that begins below it.
+    const first = Math.max(from(offset() + 1) - 1, 0);
+    return [Math.max(first - overscan, 0), Math.min(from(offset() + options.height()) + overscan, options.count())];
+  };
+  // As text, so that a scroll within the same items changes nothing.
+  const seen = memo(() => range().join(':'));
   return {
     setOffset,
     start,
-    totalSize: () => start(options.count()),
-    size: (index: number) => start(index + 1) - start(index),
-    /** The first index to render, and the one after the last. */
-    range(): [number, number] {
-      const overscan = options.overscan ?? 3;
-      // The item that covers the top edge is the one before the first that begins below it.
-      const first = Math.max(from(offset() + 1) - 1, 0);
-      return [Math.max(first - overscan, 0), Math.min(from(offset() + options.height()) + overscan, options.count())];
+    totalSize,
+    size,
+    range,
+    /** The index of each item to render. */
+    indexes(): number[] {
+      const [first, last] = seen().split(':').map(Number) as [number, number];
+      return Array.from({ length: last - first }, (_, i) => first + i);
+    },
+    /** The box that scrolls. */
+    getRootProps() {
+      return {
+        tabindex: 0,
+        get style() {
+          return `height:${options.height()}px;overflow:auto;`;
+        },
+        onScroll: (event: Event) => setOffset((event.currentTarget as Element).scrollTop),
+      };
+    },
+    /** The box inside it, as high as all items. Name it. */
+    getListProps() {
+      return {
+        role: 'list' as const,
+        get style() {
+          return `position:relative;height:${totalSize()}px;`;
+        },
+      };
+    },
+    getItemProps(index: number) {
+      return {
+        role: 'listitem' as const,
+        'aria-posinset': index + 1,
+        get 'aria-setsize'() {
+          return options.count();
+        },
+        get style() {
+          return `position:absolute;inset-inline:0;top:${start(index)}px;height:${size(index)}px;`;
+        },
+      };
     },
   };
 }

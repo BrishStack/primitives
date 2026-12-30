@@ -64,6 +64,19 @@ Left and Right swap in right-to-left.
 | `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | Which way it runs. The arrow keys follow. |
 | `loop` | `boolean` | `true` | After the last one, an arrow key goes to the first. |
 
+### Toolbar.Link
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `disabled` | `boolean` | `false` | It cannot be used. |
+
+### Toolbar.Separator
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | Which way it runs. The arrow keys follow. |
+| `decorative` | `boolean` | `false` | It is there only for the eye, and screen readers skip it. |
+
 A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
 
 ## Attributes

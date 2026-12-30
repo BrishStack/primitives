@@ -70,11 +70,11 @@ With `name` the value submits with a form, and `required` blocks submitting whil
 | `open` | `boolean` |  | Whether it is open, when you keep that. |
 | `defaultOpen` | `boolean` | `false` | Whether it is open at first. |
 | `onOpenChange` | `(open) => void` |  | Runs each time it should open or close. |
+| `placement` | `top`, `right`, `bottom`, `left`, each also with `-start` or `-end` | `'bottom-start'` | Where it stands, seen from the button. |
+| `offset` | `number` | `0` | The gap to the button, in pixels. |
 | `disabled` | `boolean` | `false` | It cannot be used. |
 | `required` | `boolean` | `false` | A form is not sent while it is empty. |
 | `name` | `string` |  | Its name in a form. Without one, a form does not get it. |
-| `placement` | `top`, `right`, `bottom`, `left`, each also with `-start` or `-end` | `'bottom-start'` | Where it stands, seen from the button. |
-| `offset` | `number` | `0` | The gap to the button, in pixels. |
 
 ### Select.Value
 

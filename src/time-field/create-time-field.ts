@@ -1,7 +1,7 @@
 import { effect, memo, signal, untrack } from '@brishstack/signals';
 import { createControllable } from '../internal/controllable.js';
 import { defaultLocale } from '../internal/date.js';
-import type { Segment } from '../internal/segments.js';
+import { createSegments, type Segment } from '../internal/segments.js';
 
 /** A time of day, with no date and no time zone. `hour` is 0 to 23. */
 export interface TimeValue {
@@ -18,6 +18,9 @@ export interface TimeFieldOptions {
   /** 12 or 24. By default the locale's. */
   hourCycle?: 12 | 24 | undefined;
   showSeconds?: boolean | undefined;
+  disabled?: boolean | undefined;
+  /** Names for the parts, in place of the locale's. */
+  labels?: Partial<Record<'hour' | 'minute' | 'second' | 'dayPeriod', string>> | undefined;
 }
 
 export type TimeFieldApi = ReturnType<typeof createTimeField>;
@@ -100,6 +103,22 @@ export function createTimeField(options: TimeFieldOptions = {}) {
     setValue(next);
     sync();
   };
+  const segments = memo(() => {
+    const [all, lang] = [shape().items, locale()];
+    return untrack(() =>
+      createSegments({
+        locale: lang,
+        items: all,
+        get labels() {
+          return options.labels;
+        },
+        get disabled() {
+          return options.disabled;
+        },
+        commit,
+      }),
+    );
+  });
   return {
     get locale() {
       return locale();
@@ -109,5 +128,16 @@ export function createTimeField(options: TimeFieldOptions = {}) {
       return shape().items;
     },
     commit,
+    /** The parts in the groups to draw them in, and the props of the `input` of each. New ones for another locale. */
+    segments,
+    /** The element around the parts. Name it with `aria-label`. */
+    getRootProps() {
+      return {
+        role: 'group' as const,
+        get 'data-disabled'() {
+          return options.disabled ? '' : undefined;
+        },
+      };
+    },
   };
 }

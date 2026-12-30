@@ -1,5 +1,6 @@
 import { effect, signal, untrack } from '@brishstack/signals';
 import { createDialog, type DialogOptions } from '../dialog/create-dialog.js';
+import { whileThere } from '../internal/while-there.js';
 import { warn } from '../internal/warn.js';
 
 /** A dialog's options, without the ones an alert dialog fixes: it is always modal and never closes on an outside press. */
@@ -34,18 +35,25 @@ export function createAlertDialog(options: AlertDialogOptions = {}) {
     });
   });
 
+  const registerCancel = () => {
+    setCancels((n) => n + 1);
+    return () => setCancels((n) => n - 1);
+  };
+
   return {
     ...dialog,
-    registerCancel() {
-      setCancels((n) => n + 1);
-      return () => setCancels((n) => n - 1);
-    },
+    registerCancel,
     getCancelProps() {
       return {
         onClick: dialog.close,
-        ref: (el: HTMLElement) => {
+        ref: whileThere((el) => {
           cancelEl = el;
-        },
+          const gone = registerCancel();
+          return () => {
+            cancelEl = undefined;
+            gone();
+          };
+        }),
       };
     },
     getActionProps() {

@@ -1,5 +1,6 @@
-import { signal } from '@brishstack/signals';
+import { effect, signal } from '@brishstack/signals';
 import { createDialog, type DialogOptions } from '../dialog/create-dialog.js';
+import { withData } from '../internal/with-data.js';
 import { createPosition, type Placement, type VirtualElement } from '../positioning/index.js';
 
 export type PopoverOptions = Omit<DialogOptions, 'role' | 'initialFocus' | 'requireTitle'> & {
@@ -54,14 +55,50 @@ export function createPopover(options: PopoverOptions = {}) {
     arrow: { size: options.arrowSize ?? 10, padding: 4 },
   });
 
+  effect(() => {
+    const node = dialog.content();
+    if (node) Object.assign(node.style, position.styles());
+  });
+  const [arrow, setArrow] = signal<HTMLElement | undefined>(undefined);
+  effect(() => {
+    const node = arrow();
+    if (!node) return;
+    const [x, y] = [position.arrowX(), position.arrowY()];
+    node.style.position = 'absolute';
+    node.style.left = x === undefined ? '' : `${x}px`;
+    node.style.top = y === undefined ? '' : `${y}px`;
+  });
+
   return {
     ...dialog,
     position,
+    getContentProps() {
+      return withData(dialog.getContentProps(), {
+        get 'aria-labelledby'() {
+          return dialog.trigger()?.id || undefined;
+        },
+        get 'data-placement'() {
+          return position.placement();
+        },
+        get dir() {
+          return dialog.dir();
+        },
+      });
+    },
+    getArrowProps() {
+      return {
+        'aria-hidden': 'true' as const,
+        get 'data-placement'() {
+          return position.placement();
+        },
+        ref: (el: HTMLElement | undefined) => setArrow(el),
+      };
+    },
     registerAnchor(el: Element | VirtualElement | undefined) {
       setAnchorEl(() => el);
     },
     getAnchorProps() {
-      return { ref: (el: HTMLElement) => setAnchorEl(() => el) };
+      return { ref: (el: HTMLElement | undefined) => setAnchorEl(() => el) };
     },
   };
 }

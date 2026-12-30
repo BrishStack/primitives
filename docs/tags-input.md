@@ -60,12 +60,12 @@ With `name` and `required`, the form is not sent while there is no tag.
 | `value` | `string[]` |  | The list of tags, when you keep it. |
 | `defaultValue` | `string[]` | `[]` | The tags at first. |
 | `onValueChange` | `(value) => void` |  | Runs with the new value, each time it should change. |
-| `max` | `number` | no limit | How many tags there can be. |
 | `delimiter` | `string` | `','` | Typing or pasting this ends a tag. |
 | `disabled` | `boolean` | `false` | It cannot be used. |
+| `labels` | `{ remove }` |  | `remove(value)` gives the name of the button that takes a tag away. |
+| `max` | `number` | no limit | How many tags there can be. |
 | `name` | `string` |  | Its name in a form. Without one, a form does not get it. |
 | `required` | `boolean` | `false` | A form is not sent while it is empty. |
-| `labels` | `{ remove }` |  | `remove(value)` gives the name of the button that takes a tag away. |
 
 ### TagsInput.List
 

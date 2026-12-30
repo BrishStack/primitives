@@ -1,7 +1,8 @@
 import { signal, untrack } from '@brishstack/signals';
 import { createControllable } from '../internal/controllable.js';
 import { addDays, type CalendarDate, compareDates } from '../internal/date.js';
-import { type CalendarOptions, createCalendar } from './create-calendar.js';
+import { calendarProps } from './calendar-props.js';
+import { type CalendarOptions, createDays } from './create-calendar.js';
 
 /** Two days, the first one first. They may be the same day. */
 export interface DateRange {
@@ -28,7 +29,7 @@ export function createRangeCalendar(options: RangeCalendarOptions = {}) {
     defaultValue: options.defaultValue ?? null,
     onChange: (next) => next && options.onValueChange?.(next),
   });
-  const calendar = createCalendar({
+  const calendar = createDays({
     defaultValue: untrack(range)?.start,
     isDateUnavailable: (date) => Boolean(options.isDateUnavailable?.(date)),
     get locale() {
@@ -63,7 +64,7 @@ export function createRangeCalendar(options: RangeCalendarOptions = {}) {
     }
     return false;
   };
-  return {
+  const days = {
     ...calendar,
     range,
     /** Shows the range up to this day while the second one is awaited; `undefined` goes back to the focused day. */
@@ -91,4 +92,5 @@ export function createRangeCalendar(options: RangeCalendarOptions = {}) {
       return true;
     },
   };
+  return { ...days, ...calendarProps({ ...days, chosen: (date) => days.place(date) !== undefined }) };
 }

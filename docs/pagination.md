@@ -118,6 +118,6 @@ The parts set these. You style with the first, and screen readers read the secon
 | Part | For your styles | For screen readers |
 | --- | --- | --- |
 | `Pagination.Items` |  | `aria-hidden` |
-| `Pagination.Item` | `data-disabled`, `data-state="active"` | `aria-disabled`, `aria-current="page"` |
-| `Pagination.Previous` | `data-disabled`, `data-state="active"` | `aria-disabled`, `aria-current="page"` |
-| `Pagination.Next` | `data-disabled`, `data-state="active"` | `aria-disabled`, `aria-current="page"` |
+| `Pagination.Item` | `data-state="active"` | `aria-current="page"` |
+| `Pagination.Previous` | `data-disabled` | `aria-disabled` |
+| `Pagination.Next` | `data-disabled` | `aria-disabled` |

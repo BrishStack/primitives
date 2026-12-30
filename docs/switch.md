@@ -50,9 +50,9 @@ The classes are only an example: the parts have no styles of their own.
 | `checked` | `boolean` |  | Whether it is on, when you keep that. |
 | `defaultChecked` | `boolean` | `false` | Whether it is on at first. |
 | `onCheckedChange` | `(checked) => void` |  | Runs with the new state. |
-| `name` | `string` |  | Its name in a form. Without one, a form does not get it. |
 | `disabled` | `boolean` | `false` | It cannot be used. |
 | `required` | `boolean` | `false` | A form is not sent while it is off. |
+| `name` | `string` |  | Its name in a form. Without one, a form does not get it. |
 
 A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
 

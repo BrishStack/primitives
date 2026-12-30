@@ -66,7 +66,7 @@ Render the viewport early, so that screen readers hear the first toast. Toasts a
 
 | Option | Takes | Default | What it does |
 | --- | --- | --- | --- |
-| `toaster` | `{ toasts }` | needed | What `createToaster()` gave you. |
+| `toaster` | `Toaster` | needed | What `createToaster()` gave you. |
 | `label` | `string` | needed | The name of the list for screen readers. |
 | `children` | `(toast) => elements` | needed | Draws one message. |
 

@@ -66,11 +66,11 @@ With `name` and `required`, the form is not sent while it is empty.
 | `value` | `string` |  | The text of all boxes, when you keep it. |
 | `defaultValue` | `string` | `''` | The text of all boxes at first. |
 | `onValueChange` | `(value) => void` |  | Runs with the new value, each time it should change. |
-| `length` | `number` | needed | How many boxes. |
 | `onComplete` | `(value) => void` |  | Runs with the text when every box is full. |
-| `type` | `'alphanumeric'`, `'numeric'` | `'numeric'` | Only digits, or letters too. |
 | `mask` | `boolean` | `false` | Dots in place of the characters. |
 | `disabled` | `boolean` | `false` | It cannot be used. |
+| `length` | `number` | needed | How many boxes. |
+| `type` | `'alphanumeric'`, `'numeric'` | `'numeric'` | Only digits, or letters too. |
 | `name` | `string` |  | Its name in a form. Without one, a form does not get it. |
 | `required` | `boolean` | `false` | A form is not sent while it is empty. |
 

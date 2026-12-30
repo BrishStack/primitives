@@ -127,13 +127,13 @@ A previous or next button with nowhere to go is marked `aria-disabled` and `data
 | `value` | `CalendarDate` |  | The chosen day, when you keep it. |
 | `defaultValue` | `CalendarDate` | nothing | What is chosen at first, when the component keeps it. |
 | `onValueChange` | `(value) => void` |  | Runs with the chosen day. |
-| `autoFocus` | `boolean` | `false` | Puts the focus on the chosen day when the calendar appears. |
 | `locale` | `string` | that of a `DirectionProvider`, or the browser’s | The language of names and digits, such as `bn-BD`. |
 | `calendar` | `string` | `'gregory'` | `gregory`, one that `Intl` knows, such as `persian`, or `bangla-bd`. What you get stays Gregorian. |
 | `firstDayOfWeek` | `number` | as the locale has it | `0` is Sunday, `1` is Monday. |
 | `min` | `CalendarDate` | no limit | The smallest one that can be chosen. |
 | `max` | `CalendarDate` | no limit | The largest one that can be chosen. |
 | `isDateUnavailable` | `(date) => boolean` |  | Return `true` for a day that nobody can choose. |
+| `autoFocus` | `boolean` | `false` | Puts the focus on the chosen day when the calendar appears. |
 
 ### Calendar.Range
 
@@ -142,13 +142,13 @@ A previous or next button with nowhere to go is marked `aria-disabled` and `data
 | `value` | `DateRange` |  | The first and the last day, when you keep them. |
 | `defaultValue` | `DateRange` | nothing | The days that are chosen at first. |
 | `onValueChange` | `(value) => void` |  | Runs with the new value, each time it should change. |
-| `autoFocus` | `boolean` | `false` | Puts the focus on the chosen day when the calendar appears. |
 | `locale` | `string` | that of a `DirectionProvider`, or the browser’s | The language of names and digits, such as `bn-BD`. |
 | `calendar` | `string` | `'gregory'` | `gregory`, one that `Intl` knows, such as `persian`, or `bangla-bd`. What you get stays Gregorian. |
 | `firstDayOfWeek` | `number` | as the locale has it | `0` is Sunday, `1` is Monday. |
 | `min` | `CalendarDate` | no limit | The smallest one that can be chosen. |
 | `max` | `CalendarDate` | no limit | The largest one that can be chosen. |
 | `isDateUnavailable` | `(date) => boolean` |  | Return `true` for a day that nobody can choose. |
+| `autoFocus` | `boolean` | `false` | Puts the focus on the chosen day when the calendar appears. |
 
 A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
 

@@ -1,4 +1,5 @@
 import { createTabStop } from '../internal/tab-stop.js';
+import { whileThere } from '../internal/while-there.js';
 import { signal } from '@brishstack/signals';
 import { COLLECTION, ITEM, onRovingKey } from '../internal/roving.js';
 
@@ -17,6 +18,7 @@ export function createToolbar(options: ToolbarOptions = {}) {
   let next = 0;
   const orientation = () => options.orientation ?? 'horizontal';
   return {
+    orientation,
     getRootProps() {
       return {
         role: 'toolbar' as const,
@@ -26,12 +28,14 @@ export function createToolbar(options: ToolbarOptions = {}) {
         },
       };
     },
-    /** Call once for each control, in order. `register` it while it is mounted. */
+    /** Call once for each control. The `ref` in its props tells the toolbar while it is there; without one, `register` it. */
     createItem(disabled?: () => boolean) {
       const id = String(next++);
+      const register = (element?: Element) => tabs.register(id, disabled, element);
       return {
-        register: (element?: Element) => tabs.register(id, disabled, element),
+        register,
         props: {
+          ref: whileThere(register),
           [ITEM]: '',
           get tabindex() {
             return tabs.stop(focused()) === id ? 0 : -1;

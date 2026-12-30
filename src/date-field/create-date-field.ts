@@ -2,7 +2,7 @@ import { effect, memo, signal, untrack } from '@brishstack/signals';
 import { calendarSystem, monthLength, monthsOfYear } from '../internal/calendar-system.js';
 import { createControllable } from '../internal/controllable.js';
 import { addDays, type CalendarDate, defaultLocale, toDate, today, toISODate } from '../internal/date.js';
-import type { Segment } from '../internal/segments.js';
+import { createSegments, type Segment } from '../internal/segments.js';
 
 export interface DateFieldOptions {
   value?: (() => CalendarDate | null | undefined) | undefined;
@@ -14,6 +14,9 @@ export interface DateFieldOptions {
   calendar?: string | undefined;
   /** A whole date that may not be chosen: it is marked, and the value stays `null`. */
   isInvalid?: ((date: CalendarDate) => boolean) | undefined;
+  disabled?: boolean | undefined;
+  /** Names for the parts, in place of the locale's. */
+  labels?: Partial<Record<'year' | 'month' | 'day', string>> | undefined;
 }
 
 export type DateFieldApi = ReturnType<typeof createDateField>;
@@ -99,7 +102,7 @@ export function createDateField(options: DateFieldOptions = {}) {
     setDraft(next);
     if (!partial) commit();
   };
-  const segments: Record<string, Segment> = {
+  const kinds: Record<string, Segment> = {
     year: {
       type: 'year',
       min: 1,
@@ -147,7 +150,7 @@ export function createDateField(options: DateFieldOptions = {}) {
       .formatToParts(toDate({ year: 2000, month: 1, day: 2 }))
       .map(
         (part) =>
-          segments[(part.type as string) === 'relatedYear' ? 'year' : part.type] ??
+          kinds[(part.type as string) === 'relatedYear' ? 'year' : part.type] ??
           (part.type === 'era' ? '' : part.value),
       )
       // The era's own space goes with it.
@@ -157,6 +160,23 @@ export function createDateField(options: DateFieldOptions = {}) {
     const date = toValue(draft());
     return date !== null && Boolean(options.isInvalid?.(date));
   };
+  const segments = memo(() => {
+    const [all, lang] = [items(), locale()];
+    return untrack(() =>
+      createSegments({
+        locale: lang,
+        items: all,
+        get labels() {
+          return options.labels;
+        },
+        get disabled() {
+          return options.disabled;
+        },
+        invalid,
+        commit,
+      }),
+    );
+  });
   return {
     get locale() {
       return locale();
@@ -167,5 +187,19 @@ export function createDateField(options: DateFieldOptions = {}) {
     },
     commit,
     invalid,
+    /** The parts in the groups to draw them in, and the props of the `input` of each. New ones for another locale. */
+    segments,
+    /** The element around the parts. Name it with `aria-label`. */
+    getRootProps() {
+      return {
+        role: 'group' as const,
+        get 'data-disabled'() {
+          return options.disabled ? '' : undefined;
+        },
+        get 'data-invalid'() {
+          return invalid() ? '' : undefined;
+        },
+      };
+    },
   };
 }

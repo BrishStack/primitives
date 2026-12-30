@@ -115,6 +115,9 @@ export function createSlider(options: SliderOptions = {}) {
         onLostPointerCapture: release,
       };
     },
+    getTrackProps() {
+      return { 'data-bs-track': '' };
+    },
     getRangeProps() {
       const bounds = () => {
         const current = values();
@@ -125,8 +128,8 @@ export function createSlider(options: SliderOptions = {}) {
         get style() {
           const [start, size] = bounds();
           return vertical()
-            ? `position:absolute;bottom:${start}%;height:${size}%`
-            : `position:absolute;inset-inline-start:${start}%;width:${size}%`;
+            ? `position:absolute;bottom:${start}%;height:${size}%;`
+            : `position:absolute;inset-inline-start:${start}%;width:${size}%;`;
         },
       };
     },
@@ -154,8 +157,8 @@ export function createSlider(options: SliderOptions = {}) {
         },
         get style() {
           return vertical()
-            ? `position:absolute;bottom:${percent(value())}%`
-            : `position:absolute;inset-inline-start:${percent(value())}%`;
+            ? `position:absolute;bottom:${percent(value())}%;`
+            : `position:absolute;inset-inline-start:${percent(value())}%;`;
         },
         onKeyDown(event: KeyboardEvent) {
           if (options.disabled) return;
@@ -176,7 +179,9 @@ export function createSlider(options: SliderOptions = {}) {
           else if (event.key in moves) next = at + moves[event.key]!;
           else return;
           event.preventDefault();
-          options.onValueCommit?.(setAt(index, next));
+          // Apart, as `?.` would leave out the step too.
+          const set = setAt(index, next);
+          options.onValueCommit?.(set);
         },
       };
     },

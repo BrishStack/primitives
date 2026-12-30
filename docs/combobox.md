@@ -86,11 +86,11 @@ With `name` the value submits with a form, and `required` blocks submitting whil
 | `inputValue` | `string` |  | The text in the field, when you keep it. |
 | `defaultInputValue` | `string` | `''` | The text in the field at first. |
 | `onInputValueChange` | `(text) => void` |  | The text as it is typed: filter your items with it. |
+| `placement` | `top`, `right`, `bottom`, `left`, each also with `-start` or `-end` | `'bottom-start'` | Where it stands, seen from the button. |
+| `offset` | `number` | `0` | The gap to the button, in pixels. |
 | `disabled` | `boolean` | `false` | It cannot be used. |
 | `required` | `boolean` | `false` | A form is not sent while it is empty. |
 | `name` | `string` |  | Its name in a form. Without one, a form does not get it. |
-| `placement` | `top`, `right`, `bottom`, `left`, each also with `-start` or `-end` | `'bottom-start'` | Where it stands, seen from the button. |
-| `offset` | `number` | `0` | The gap to the button, in pixels. |
 
 ### Combobox.Item
 

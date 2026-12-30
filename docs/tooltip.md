@@ -44,20 +44,12 @@ The classes are only an example: the parts have no styles of their own.
 
 | Part | Draws | What it is |
 | --- | --- | --- |
-| `Tooltip.Provider` | nothing | You can leave it out. Its tooltips share their delays: after one closes, the next opens at once. |
 | `Tooltip.Root` | nothing | Opens and closes it, after a moment. |
+| `Tooltip.Provider` | nothing | You can leave it out. Its tooltips share their delays: after one closes, the next opens at once. |
 | `Tooltip.Trigger` | `button` | What the text is about. |
 | `Tooltip.Content` | `div` | The text, at the end of the page. |
 
 ## Options
-
-### Tooltip.Provider
-
-| Option | Takes | Default | What it does |
-| --- | --- | --- | --- |
-| `openDelay` | `number` | `700` | As on `Root`, for all inside. |
-| `closeDelay` | `number` | `300` | As on `Root`, for all inside. |
-| `skipDelay` | `number` | `300` | After one closes, the next opens at once within this time, in milliseconds. |
 
 ### Tooltip.Root
 
@@ -72,6 +64,14 @@ The classes are only an example: the parts have no styles of their own.
 | `offset` | `number` | `0` | The gap to the trigger, in pixels. |
 | `disabled` | `boolean` | `false` | It never opens. |
 | `dir` | `'ltr'`, `'rtl'` | that of the page around it | The direction of the text: `start` and `end` follow it. |
+
+### Tooltip.Provider
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `openDelay` | `number` | `700` | As on `Root`, for all inside. |
+| `closeDelay` | `number` | `300` | As on `Root`, for all inside. |
+| `skipDelay` | `number` | `300` | After one closes, the next opens at once within this time, in milliseconds. |
 
 A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
 

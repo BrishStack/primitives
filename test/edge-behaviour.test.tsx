@@ -60,13 +60,13 @@ test('every part of these components says where it belongs when used alone', () 
     [() => <NumberInput.Input />, /NumberInput\.Root/],
     [() => <PinInput.Input index={0} />, /PinInput\.Root/],
     [() => <TagsInput.Input />, /TagsInput\.Root/],
-    [() => <TagsInput.Remove />, /TagsInput\.Root/],
+    [() => <TagsInput.Remove />, /TagsInput\.Item/],
     [() => <Listbox.Item value="a" />, /Listbox\.Root/],
     [() => <Select.Trigger />, /Select\.Root/],
     [() => <Combobox.Input />, /Combobox\.Root/],
-    [() => <DropdownMenu.Item />, /inside a menu/],
+    [() => <DropdownMenu.Item />, /DropdownMenu\.Root/],
     [() => <DropdownMenu.RadioItem value="a" />, /RadioGroup/],
-    [() => <Menubar.Trigger />, /Menubar\.Root/],
+    [() => <Menubar.Trigger />, /Menubar\.Menu/],
   ];
   for (const [view, message] of cases) {
     expect(() => mount(view), String(message)).toThrow(message);

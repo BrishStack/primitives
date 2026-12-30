@@ -1,5 +1,6 @@
 import { effect, onCleanup, signal, untrack } from '@brishstack/signals';
 import { createControllable } from '../internal/controllable.js';
+import { type Direction, portalDir } from '../internal/direction.js';
 import { createIds } from '../internal/ids.js';
 import { registerLayer } from '../internal/layers.js';
 import { createPosition, type Placement } from '../positioning/index.js';
@@ -29,7 +30,26 @@ export interface TooltipOptions {
   /** Default: the trigger's computed direction. */
   dir?: 'ltr' | 'rtl' | undefined;
   group?: TooltipGroup | undefined;
+  /** The direction of the content when it has no trigger to take it from. */
+  direction?: (() => Direction) | undefined;
 }
+
+export interface TooltipGroupOptions {
+  /** Default 700. */
+  openDelay?: number | undefined;
+  /** Default 300. */
+  closeDelay?: number | undefined;
+  /** After a tooltip closes, the next one opens at once within this time. Default 300. */
+  skipDelay?: number | undefined;
+}
+
+/** What tooltips share, for the `group` of each. */
+export const createTooltipGroup = (options: TooltipGroupOptions = {}): TooltipGroup => ({
+  openDelay: () => options.openDelay ?? 700,
+  closeDelay: () => options.closeDelay ?? 300,
+  skipDelay: () => options.skipDelay ?? 300,
+  closedAt: Number.NEGATIVE_INFINITY,
+});
 
 export type TooltipApi = ReturnType<typeof createTooltip>;
 
@@ -102,6 +122,11 @@ export function createTooltip(options: TooltipOptions = {}) {
     },
   });
 
+  effect(() => {
+    const node = contentEl();
+    if (node) Object.assign(node.style, position.styles());
+  });
+
   return {
     open,
     ids,
@@ -113,6 +138,7 @@ export function createTooltip(options: TooltipOptions = {}) {
     registerContent: (el: HTMLElement | undefined) => setContentEl(el),
     getTriggerProps() {
       return {
+        id: ids.trigger,
         get 'aria-describedby'() {
           return open() ? ids.content : undefined;
         },
@@ -134,21 +160,27 @@ export function createTooltip(options: TooltipOptions = {}) {
           if ((event.target as Element).matches(':focus-visible')) show();
         },
         onBlur: () => hide(),
-        ref: (el: HTMLElement) => setTriggerEl(el),
+        ref: (el: HTMLElement | undefined) => setTriggerEl(el),
       };
     },
     getContentProps() {
       return {
         id: ids.content,
         role: 'tooltip' as const,
+        get dir() {
+          return portalDir(triggerEl(), options.direction);
+        },
         get 'data-state'() {
           return open() ? 'open' : 'closed';
+        },
+        get 'data-placement'() {
+          return position.placement();
         },
         onPointerEnter: stop,
         onPointerLeave: (event: PointerEvent) => {
           if (event.pointerType !== 'touch') scheduleHide();
         },
-        ref: (el: HTMLElement) => setContentEl(el),
+        ref: (el: HTMLElement | undefined) => setContentEl(el),
       };
     },
   };

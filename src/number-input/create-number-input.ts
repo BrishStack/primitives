@@ -124,7 +124,7 @@ export function createNumberInput(options: NumberInputOptions = {}) {
         get 'aria-valuenow'() {
           return value() ?? undefined;
         },
-        get 'prop:value'() {
+        get value() {
           const current = value();
           return draft() ?? (current === null ? '' : format(current));
         },

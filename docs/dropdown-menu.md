@@ -81,7 +81,7 @@ Left and Right swap in right-to-left.
 | `DropdownMenu.Group` | `div` | Items that belong together. |
 | `DropdownMenu.Label` | `div` | A heading for the items after it. It cannot be chosen. |
 | `DropdownMenu.Separator` | `div` | A line between items. |
-| `DropdownMenu.Sub` | nothing | A menu inside the menu: its `SubTrigger` and `SubContent`. |
+| `DropdownMenu.Sub` | nothing | A menu in a menu: its `SubTrigger` and its `SubContent`. |
 | `DropdownMenu.SubTrigger` | `div` | The item that opens the inner menu. |
 | `DropdownMenu.SubContent` | `div` | The inner menu. |
 
@@ -101,8 +101,8 @@ Left and Right swap in right-to-left.
 
 | Option | Takes | Default | What it does |
 | --- | --- | --- | --- |
-| `onSelect` | `(event) => void` |  | Runs when it is chosen, by a click or a key. `event.preventDefault()` keeps the menu open. |
 | `disabled` | `boolean` | `false` | This one cannot be chosen. |
+| `onSelect` | `(event) => void` |  | Runs when it is chosen, by a click or a key. `event.preventDefault()` keeps the menu open. |
 
 ### DropdownMenu.CheckboxItem
 
@@ -110,8 +110,8 @@ Left and Right swap in right-to-left.
 | --- | --- | --- | --- |
 | `checked` | `boolean` | `false` | Whether it is ticked. You keep this. |
 | `onCheckedChange` | `(checked) => void` |  | Runs with the new state. |
-| `onSelect` | `(event) => void` |  | Runs when it is chosen, by a click or a key. `event.preventDefault()` keeps the menu open. |
 | `disabled` | `boolean` | `false` | It cannot be used. |
+| `onSelect` | `(event) => void` |  | Runs when it is chosen, by a click or a key. `event.preventDefault()` keeps the menu open. |
 
 ### DropdownMenu.RadioGroup
 
@@ -125,8 +125,8 @@ Left and Right swap in right-to-left.
 | Option | Takes | Default | What it does |
 | --- | --- | --- | --- |
 | `value` | `string` | needed | Its own name in the group. |
-| `onSelect` | `(event) => void` |  | Runs when it is chosen, by a click or a key. `event.preventDefault()` keeps the menu open. |
 | `disabled` | `boolean` | `false` | It cannot be used. |
+| `onSelect` | `(event) => void` |  | Runs when it is chosen, by a click or a key. `event.preventDefault()` keeps the menu open. |
 
 ### DropdownMenu.SubTrigger
 

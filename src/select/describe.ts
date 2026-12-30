@@ -1,4 +1,5 @@
 import { describe, part } from '../internal/describe.js';
+import { formValue } from '../internal/form.js';
 import { createSelect, type SelectApi, type SelectItemOptions, type SelectOptions } from './create-select.js';
 
 export type SelectRootOptions = {
@@ -13,25 +14,31 @@ export const selectParts = describe<SelectRootOptions>()({
   name: 'Select',
   create: createSelect,
   live: ['value', 'open', 'disabled', 'required'],
-  form: (select: SelectApi, user) => ({
-    get value() {
-      return select.value() ?? '';
-    },
-    get required() {
-      return user.required;
-    },
-    get disabled() {
-      return user.disabled;
-    },
-  }),
+  root: part('', (select: SelectApi, user: SelectRootOptions) => ({
+    after: [
+      formValue({
+        get name() {
+          return user.name;
+        },
+        get value() {
+          return select.value() ?? '';
+        },
+        get required() {
+          return user.required;
+        },
+        get disabled() {
+          return user.disabled;
+        },
+      }),
+    ],
+  })),
   parts: {
     Trigger: part('button', (select: SelectApi) => ({ props: select.getTriggerProps() }), { yields: ['id'] }),
     /** The chosen option's text, or `placeholder`. */
     Value: part(
       'span',
       (select: SelectApi, user: { placeholder?: string | undefined }) => ({
-        props: {},
-        text: () => select.label() ?? user.placeholder,
+        inside: [() => select.label() ?? user.placeholder],
       }),
       { own: ['placeholder'] },
     ),

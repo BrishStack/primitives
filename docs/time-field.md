@@ -65,9 +65,9 @@ With `name` and `required`, the form is not sent while there is no whole time.
 | `hourCycle` | `12`, `24` | as the locale has it | A clock of 12 or of 24 hours. |
 | `showSeconds` | `boolean` | `false` | Seconds too. |
 | `disabled` | `boolean` | `false` | It cannot be used. |
+| `labels` | `{ dayPeriod, hour, minute, second }` |  | Names for the parts, in place of those of the locale. |
 | `name` | `string` |  | Its name in a form. Without one, a form does not get it. |
 | `required` | `boolean` | `false` | A form is not sent while it is empty. |
-| `labels` | `{ dayPeriod, hour, minute, second }` |  | Names for the parts, in place of those of the locale. |
 
 It draws `div`, and takes all that this element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
 
@@ -80,6 +80,8 @@ The parts set these. You style with the first, and screen readers read the secon
 | Part | For your styles | For screen readers |
 | --- | --- | --- |
 | `TimeField.Root` | `data-disabled` | `role="group"` |
+| an `input` in it | `data-segment`, `data-placeholder` | `role="spinbutton"`, `aria-label`, `aria-invalid`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext` |
+| a `span` in it |  | `aria-hidden` |
 | an `input` in it | `data-segment`, `data-placeholder` | `role="spinbutton"`, `aria-label`, `aria-invalid`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext` |
 | a `span` in it |  | `aria-hidden` |
 

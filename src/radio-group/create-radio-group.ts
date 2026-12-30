@@ -2,6 +2,7 @@ import { createTabStop } from '../internal/tab-stop.js';
 import { untrack } from '@brishstack/signals';
 import { createControllable } from '../internal/controllable.js';
 import { COLLECTION, ITEM, onRovingKey } from '../internal/roving.js';
+import { whileThere } from '../internal/while-there.js';
 import { withData } from '../internal/with-data.js';
 
 export interface RadioGroupOptions {
@@ -69,6 +70,7 @@ export function createRadioGroup(options: RadioGroupOptions = {}) {
           get tabindex() {
             return stop() === item ? 0 : -1;
           },
+          ref: whileThere((el) => tabs.register(item, off, el)),
           onClick: () => setValue(item),
           onKeyDown: (event: KeyboardEvent) => {
             // Enter does nothing, as in a native radio group; arrows move and choose.

@@ -1,5 +1,6 @@
 // The editor behind DateField and TimeField: one small spinbutton for each part of the value.
-import { For, type Renderable } from '@brishstack/js';
+import { untrack } from '@brishstack/signals';
+import { each } from './describe.js';
 import { rtlOf } from './direction.js';
 
 export interface Segment {
@@ -21,19 +22,19 @@ export interface Segment {
   words?: string[] | undefined;
 }
 
-export interface SegmentsProps {
+export interface SegmentsOptions {
   locale: string;
   /** The parts in order, with the separators between them as strings. */
-  items: Item[];
-  labels?: Partial<Record<string, string>> | undefined;
-  disabled?: boolean | undefined;
-  invalid?: boolean | undefined;
+  items: readonly Item[];
+  readonly labels?: Partial<Record<string, string>> | undefined;
+  readonly disabled?: boolean | undefined;
+  invalid?: (() => boolean) | undefined;
   /** Focus left a segment: what was half typed is final. */
   commit: () => void;
 }
 
-type Item = Segment | string;
-const isPart = (item: Item): item is Segment => typeof item !== 'string';
+export type Item = Segment | string;
+export const isPart = (item: Item): item is Segment => typeof item !== 'string';
 // Hebrew and Arabic letters, and the marks that `Intl` puts where a date is to go from right to left.
 const rightToLeft = /[\u0590-\u08ff\u200f]/;
 const letters = /\p{L}/u;
@@ -43,7 +44,7 @@ const letters = /\p{L}/u;
  * and the separators between those groups. As browsers place plain text: 09:35 is one group, the words
  * for AM and PM are often another, and a date with marks has one for each part.
  */
-function groupsOf(items: Item[], arabicDigits: boolean): (Item[] | string)[] {
+function groupsOf(items: readonly Item[], arabicDigits: boolean): (Item[] | string)[] {
   const groups: (Item[] | string)[] = [];
   let group: Item[] | undefined;
   let gap = '';
@@ -70,7 +71,8 @@ function groupsOf(items: Item[], arabicDigits: boolean): (Item[] | string)[] {
   return [...groups, gap].filter((entry) => entry !== '');
 }
 
-export function Segments(props: SegmentsProps): Renderable {
+/** The parts in the groups to draw them in, and the props of the `input` of each. */
+export function createSegments(props: SegmentsOptions) {
   const names = new Intl.DisplayNames(props.locale, { type: 'dateTimeField' });
   const plain = new Intl.NumberFormat(props.locale, { useGrouping: false });
   const digit = new Map<string, number>();
@@ -85,7 +87,7 @@ export function Segments(props: SegmentsProps): Renderable {
   const step = (from: Segment, by: 1 | -1, order = parts) =>
     inputs.get(order[order.indexOf(from) + by] as Segment)?.focus();
 
-  const segment = (part: Segment) => {
+  const getSegmentProps = (part: Segment) => {
     let typed = '';
     const show = (value: number | undefined) => {
       if (value === undefined) return '';
@@ -140,54 +142,75 @@ export function Segments(props: SegmentsProps): Renderable {
       typed = '';
       event.preventDefault();
     };
-    return (
-      <input
-        ref={(el: HTMLInputElement) => inputs.set(part, el)}
-        type="text"
-        inputmode={part.words ? 'text' : 'numeric'}
-        role="spinbutton"
-        data-segment={part.type}
-        data-placeholder={part.value() === undefined ? '' : undefined}
-        aria-label={props.labels?.[part.type] ?? names.of(part.type)}
-        aria-invalid={props.invalid ? 'true' : undefined}
-        aria-valuemin={part.min}
-        aria-valuemax={part.max()}
-        aria-valuenow={part.value()}
-        aria-valuetext={
-          part.value() === undefined ? undefined : (part.text?.(part.value() as number) ?? show(part.value()))
-        }
-        size={part.digits}
-        autocomplete="off"
-        disabled={props.disabled}
-        prop:value={show(part.value())}
-        onKeyDown={onKeyDown}
-        // Typing arrives here, also from on-screen keyboards, which send no usable key events.
-        onInput={(event: Event) => {
-          const el = event.currentTarget as HTMLInputElement;
-          const data = (event as InputEvent).data;
-          if (data) for (const character of data) type(character);
-          el.value = show(part.value());
-        }}
-        onBlur={() => {
-          typed = '';
-          props.commit();
-        }}
-      />
-    );
+    return {
+      type: 'text',
+      inputmode: part.words ? ('text' as const) : ('numeric' as const),
+      role: 'spinbutton' as const,
+      'data-segment': part.type,
+      get 'data-placeholder'() {
+        return part.value() === undefined ? '' : undefined;
+      },
+      get 'aria-label'() {
+        return props.labels?.[part.type] ?? names.of(part.type);
+      },
+      get 'aria-invalid'() {
+        return props.invalid?.() ? ('true' as const) : undefined;
+      },
+      'aria-valuemin': part.min,
+      get 'aria-valuemax'() {
+        return part.max();
+      },
+      get 'aria-valuenow'() {
+        return part.value();
+      },
+      get 'aria-valuetext'() {
+        const value = part.value();
+        return value === undefined ? undefined : (part.text?.(value) ?? show(value));
+      },
+      size: part.digits,
+      autocomplete: 'off',
+      get disabled() {
+        return props.disabled;
+      },
+      get value() {
+        return show(part.value());
+      },
+      ref: (el: HTMLElement | undefined) => {
+        if (el) inputs.set(part, el as HTMLInputElement);
+        else inputs.delete(part);
+      },
+      onKeyDown,
+      // Typing arrives here, also from on-screen keyboards, which send no usable key events.
+      onInput: (event: Event) => {
+        const el = event.currentTarget as HTMLInputElement;
+        const data = (event as InputEvent).data;
+        if (data) for (const character of data) type(character);
+        el.value = untrack(() => show(part.value()));
+      },
+      onBlur: () => {
+        typed = '';
+        props.commit();
+      },
+    };
   };
-
-  const show = (item: Item) => (isPart(item) ? segment(item) : <span aria-hidden="true">{item}</span>);
-  return (
-    <For each={groups}>
-      {(entry) =>
-        typeof entry === 'string' ? (
-          show(entry)
-        ) : (
-          <span dir={entry.length > 1 ? 'ltr' : undefined}>
-            <For each={entry}>{show}</For>
-          </span>
-        )
-      }
-    </For>
-  );
+  return { groups, getSegmentProps };
 }
+
+/** What a field of segments has inside, for its description. */
+export const segmentsInside = (made: () => ReturnType<typeof createSegments>) =>
+  each(
+    () => made().groups,
+    (group) => {
+      const { getSegmentProps } = untrack(made);
+      const draw = (item: Item) =>
+        isPart(item)
+          ? { tag: 'input' as const, props: getSegmentProps(item) }
+          : { tag: 'span' as const, props: { 'aria-hidden': 'true' as const }, inside: [item] };
+      if (typeof group === 'string') return draw(group);
+      return {
+        tag: 'span' as const,
+        props: { dir: group.length > 1 ? ('ltr' as const) : undefined },
+        inside: group.map(draw),
+      };
+    },
+  );

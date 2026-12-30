@@ -39,11 +39,11 @@ The classes are only an example: the list has no border or width of its own.
 
 | Option | Takes | Default | What it does |
 | --- | --- | --- | --- |
+| `children` | `(index) => elements` | needed | Draws one item. It gets the index. |
 | `itemSize` | `number` or `(index) => number` | needed | The height of an item, in pixels: one number, or a function that gives it for each index. |
 | `overscan` | `number` | `3` | How many more items are kept above and below. |
 | `count` | `number` | needed | How many items there are. |
 | `height` | `number` | needed | The height of the box, in pixels. |
-| `children` | `(index) => elements` | needed | Draws one item. It gets the index. |
 
 It draws `div`, and takes all that this element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
 

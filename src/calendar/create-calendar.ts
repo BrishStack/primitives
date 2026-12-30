@@ -1,4 +1,5 @@
 import { effect, memo, signal, untrack } from '@brishstack/signals';
+import { calendarProps } from './calendar-props.js';
 import { createControllable } from '../internal/controllable.js';
 import {
   calendarSystem,
@@ -37,10 +38,11 @@ export interface CalendarOptions {
   isDateUnavailable?: ((date: CalendarDate) => boolean) | undefined;
 }
 
+export type Days = ReturnType<typeof createDays>;
 export type CalendarApi = ReturnType<typeof createCalendar>;
 
-/** A month of days: which one is chosen, which has the focus, and so which month shows. */
-export function createCalendar(options: CalendarOptions = {}) {
+/** The state of a calendar, without the props of its parts. */
+export function createDays(options: CalendarOptions = {}) {
   const locale = () => options.locale ?? defaultLocale();
   const [value, setValue] = createControllable<CalendarDate | null>({
     value: () => options.value?.(),
@@ -130,4 +132,14 @@ export function createCalendar(options: CalendarOptions = {}) {
       return;
     },
   };
+}
+
+/** A month of days: which one is chosen, which has the focus, and so which month shows. */
+export function createCalendar(options: CalendarOptions = {}) {
+  const days = createDays(options);
+  const chosen = (date: CalendarDate) => {
+    const value = days.value();
+    return value !== null && compareDates(value, date) === 0;
+  };
+  return { ...days, ...calendarProps({ ...days, chosen }) };
 }
