@@ -155,6 +155,38 @@ export const Size = () => (
 );
 ```
 
+### Several controls with one name
+
+A label belongs to one control. A date has three boxes, and a group has several buttons, so `Field` does not fit them. Give the words an `id`, and name the group with it:
+
+```tsx
+import { signal } from '@brishstack/js';
+import { DatePicker } from '@brishstack/primitives/date-picker';
+import { ToggleGroup } from '@brishstack/primitives/toggle-group';
+
+export const Work = () => {
+  const [error, setError] = signal('Choose the first day.');
+
+  return (
+    <>
+      <span id="from">First day</span>
+      <DatePicker.Root onValueChange={(day) => setError(day ? '' : 'Choose the first day.')}>
+        <DatePicker.Field name="from" aria-labelledby="from" aria-describedby="from-error" />
+      </DatePicker.Root>
+      <span id="from-error" aria-live="polite">{error()}</span>
+
+      <span id="days">Working days</span>
+      <ToggleGroup.Root type="multiple" aria-labelledby="days">
+        <ToggleGroup.Item value="mon">Mon</ToggleGroup.Item>
+        <ToggleGroup.Item value="tue">Tue</ToggleGroup.Item>
+      </ToggleGroup.Root>
+    </>
+  );
+};
+```
+
+The same goes for DateField, TimeField, PinInput and RadioGroup. To stop a whole part of a form, put it in a `<fieldset disabled>`. Slider and Listbox do not hear of that: give them `disabled` themselves. A ColorPicker cannot be stopped yet, so leave it out and show the colour.
+
 ## A reset
 
 `<button type="reset">` puts ordinary fields, Checkbox, Switch and RadioGroup back to how they started. The others keep what they have. Keep their value yourself, and put it back:
