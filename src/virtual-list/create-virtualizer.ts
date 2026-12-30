@@ -1,4 +1,4 @@
-import { memo, signal } from '@brishstack/js';
+import { memo, signal } from '@brishstack/signals';
 
 export interface VirtualizerOptions {
   count: () => number;

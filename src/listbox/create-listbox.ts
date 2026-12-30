@@ -1,5 +1,5 @@
 import { createTabStop } from '../internal/tab-stop.js';
-import { signal, untrack } from '@brishstack/js';
+import { signal, untrack } from '@brishstack/signals';
 import { createControllable } from '../internal/controllable.js';
 
 export interface ListboxOptions {

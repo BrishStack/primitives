@@ -1,4 +1,4 @@
-import { signal, untrack } from '@brishstack/js';
+import { signal, untrack } from '@brishstack/signals';
 import { rtlOf } from '../internal/direction.js';
 import { createIds } from '../internal/ids.js';
 import type { Placement, VirtualElement } from '../positioning/index.js';

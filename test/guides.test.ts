@@ -28,6 +28,6 @@ it('the help page explains every message', () => {
   expect(messages.length).toBeGreaterThan(40);
   // All parts of one component say the same, so the page has that once.
   const isUsual = (text: string) =>
-    /^(?:an? \w+ part|\w+\.\w+) must be used inside <\w+\.(?:Root|Viewport)>\.$/.test(text);
+    /^(?:an? \w+ part|… part|\w+\.\w+) must be used inside <[\w…]+\.(?:Root|Viewport)>\.$/.test(text);
   expect(messages.filter((text) => !isUsual(text) && !page.includes(text.replace(/\.$/, '')))).toEqual([]);
 });

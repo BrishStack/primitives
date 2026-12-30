@@ -1,4 +1,4 @@
-import { effect, memo, signal, untrack } from '@brishstack/js';
+import { effect, memo, signal, untrack } from '@brishstack/signals';
 import { calendarSystem, monthLength, monthsOfYear } from '../internal/calendar-system.js';
 import { createControllable } from '../internal/controllable.js';
 import { addDays, type CalendarDate, defaultLocale, toDate, today, toISODate } from '../internal/date.js';

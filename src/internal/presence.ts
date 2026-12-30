@@ -1,4 +1,4 @@
-import { effect, onCleanup, signal } from '@brishstack/js';
+import { effect, onCleanup, signal } from '@brishstack/signals';
 
 export interface PresenceApi {
   /** Whether the element should be in the page: true until its exit animation has ended. */

@@ -1,4 +1,4 @@
-import { effect, onCleanup, signal, untrack } from '@brishstack/js';
+import { effect, onCleanup, signal, untrack } from '@brishstack/signals';
 import { createControllable } from '../internal/controllable.js';
 import { createIds } from '../internal/ids.js';
 import { registerLayer } from '../internal/layers.js';

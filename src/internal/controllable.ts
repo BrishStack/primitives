@@ -1,4 +1,4 @@
-import { signal, untrack } from '@brishstack/js';
+import { signal, untrack } from '@brishstack/signals';
 
 export interface ControllableOptions<T> {
   /** The value when the parent owns it. A value that is `undefined` means the component owns it. */

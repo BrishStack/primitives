@@ -1,4 +1,4 @@
-import { onCleanup, signal, untrack } from '@brishstack/js';
+import { onCleanup, signal, untrack } from '@brishstack/signals';
 import { createControllable } from '../internal/controllable.js';
 
 export interface NumberInputOptions {

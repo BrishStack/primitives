@@ -1,4 +1,4 @@
-import { effect, onCleanup, signal, untrack } from '@brishstack/js';
+import { effect, onCleanup, signal, untrack } from '@brishstack/signals';
 import { autoUpdate, type VirtualElement } from './auto-update.js';
 import { computePosition, type Placement } from './compute.js';
 

@@ -1,4 +1,4 @@
-import { effect, signal, untrack } from '@brishstack/js';
+import { effect, signal, untrack } from '@brishstack/signals';
 import { createDialog, type DialogOptions } from '../dialog/create-dialog.js';
 import { warn } from '../internal/warn.js';
 
@@ -24,9 +24,9 @@ export function createAlertDialog(options: AlertDialogOptions = {}) {
     }) as DialogOptions,
   );
 
-  // The parts register after the content renders, so look a moment later.
+  // The parts register as the content is drawn, so look a moment after that.
   effect(() => {
-    if (!dialog.open()) return;
+    if (!dialog.open() || !dialog.content()) return;
     queueMicrotask(() => {
       if (!untrack(dialog.open)) return;
       warn(!untrack(dialog.hasDescription), 'AlertDialog needs a Description, so the user knows what they decide.');

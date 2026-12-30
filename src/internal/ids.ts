@@ -1,4 +1,4 @@
-import { createUniqueId } from '@brishstack/js';
+import { createUniqueId } from '@brishstack/signals';
 
 /**
  * Ids for the parts of one component, sharing one base: `createIds('trigger', 'content')` gives

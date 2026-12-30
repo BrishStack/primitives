@@ -1,6 +1,6 @@
 // What the source says about each component: its parts, the element each draws, their options with the comment above
 // each, and the attributes they set. `guides.mjs` writes it into the guides, so that these are never wrong.
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SyntaxKind } from 'typescript/ast';
 import { API } from 'typescript/sync';
@@ -18,7 +18,7 @@ const SEEN = /^(?:data-(?!bs-)|aria-|role$)/;
 const FORM = new Set(['FormInput', 'FormValue']);
 
 export const folders = readdirSync(`${root}src`, { withFileTypes: true })
-  .filter((each) => each.isDirectory() && !['internal', 'menu', 'positioning'].includes(each.name))
+  .filter((each) => each.isDirectory() && !['core', 'internal', 'menu', 'positioning', 'react'].includes(each.name))
   .map(({ name }) => name);
 
 export function readFacts() {
@@ -119,7 +119,36 @@ export function readFacts() {
     return found;
   };
 
-  const part = (name, symbol) => {
+  /** The element of a part that is made from the description in `describe.ts`. */
+  const described = (folder, name) => {
+    const path = `${root}src/${folder}/describe.ts`;
+    if (!existsSync(path)) return [];
+    const typeOf = (type, key) => {
+      const found = checker.getPropertiesOfType(type).find((each) => each.name === key);
+      return found && checker.getNonNullableType(checker.getTypeOfSymbol(found));
+    };
+    const [all] = checker
+      .getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(path)))
+      .filter((each) => each.name.endsWith('Parts'));
+    const one = typeOf(checker.getTypeOfSymbol(all), name === 'Root' ? 'root' : 'parts');
+    const made = name === 'Root' ? one : one && typeOf(one, name);
+    const tag = made && typeOf(made, 'tag');
+    if (!tag) return [];
+    const [draw] = checker.getSignaturesOfType(typeOf(made, 'draw'), CALL);
+    const attributes = checker
+      .getPropertiesOfType(typeOf(checker.getReturnTypeOfSignature(draw), 'props'))
+      .filter((each) => SEEN.test(each.name))
+      .map((each) => ({ name: each.name, values: typeText(checker.getTypeOfSymbol(each)).split(' | ') }));
+    return [{ tag: typeText(tag).slice(1, -1), attributes }];
+  };
+
+  /** An alert dialog and a popover have some parts of a dialog. */
+  const shared = (folder, name) => {
+    const own = described(folder, name);
+    return own.length || name === 'Root' ? own : described('dialog', name);
+  };
+
+  const part = (name, symbol, folder) => {
     const type = checker.getTypeOfSymbol(symbol);
     const [signature] = checker.getSignaturesOfType(type, CALL);
     const [first] = signature?.getParameters() ?? [];
@@ -127,7 +156,9 @@ export function readFacts() {
     const itself = declared(type.getSymbol?.() ?? symbol) ?? declared(symbol);
     return {
       name,
-      about: line((type.getSymbol?.() ?? symbol).getDocumentationComment(checker)),
+      about: line(
+        type.getSymbol?.()?.getDocumentationComment(checker) || symbol.getDocumentationComment(checker) || '',
+      ),
       options: first
         ? checker
             .getPropertiesOfType(checker.getTypeOfSymbol(first))
@@ -139,7 +170,7 @@ export function readFacts() {
               isOptional: !!(each.flags & OPTIONAL),
             }))
         : [],
-      elements: drawn(itself),
+      elements: itself ? drawn(itself) : shared(folder, name.split('.')[1]),
     };
   };
 
@@ -154,8 +185,10 @@ export function readFacts() {
       const type = checker.getTypeOfSymbol(own);
       if (!/^[A-Z]/.test(symbol.name))
         others.push({ name: symbol.name, about: line(own.getDocumentationComment(checker)) });
-      else if (checker.getSignaturesOfType(type, CALL).length) parts.push(part(symbol.name, own));
-      else for (const each of checker.getPropertiesOfType(type)) parts.push(part(`${symbol.name}.${each.name}`, each));
+      else if (checker.getSignaturesOfType(type, CALL).length) parts.push(part(symbol.name, own, name));
+      else
+        for (const each of checker.getPropertiesOfType(type))
+          parts.push(part(`${symbol.name}.${each.name}`, each, name));
     }
     return { name, parts, others };
   });

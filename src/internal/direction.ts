@@ -1,9 +1,4 @@
-import { createContext } from '@brishstack/js';
-
 export type Direction = 'ltr' | 'rtl';
-
-/** What `DirectionProvider` says, for content that has no element to copy it from. */
-export const DirectionContext = createContext<(() => Direction) | undefined>(undefined);
 
 /**
  * `'rtl'` when `el` is laid out right to left, for content that a portal moves to the body, out of

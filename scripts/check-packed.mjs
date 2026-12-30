@@ -27,10 +27,14 @@ try {
   const tarball = readdirSync(temp).find((file) => file.endsWith('.tgz'));
   writeFileSync(join(app, 'package.json'), JSON.stringify({ name: 'app', private: true, type: 'module' }));
   const peers = ['signals', 'core', 'web'].map((folder) => join(js, folder));
-  execFileSync('npm', ['install', '--no-audit', '--no-fund', join(temp, tarball), ...peers], {
-    cwd: app,
-    stdio: 'pipe',
-  });
+  execFileSync(
+    'npm',
+    ['install', '--no-audit', '--no-fund', join(temp, tarball), ...peers, 'react@19', 'react-dom@19'],
+    {
+      cwd: app,
+      stdio: 'pipe',
+    },
+  );
 
   for (const key of Object.keys(exports)) {
     if (key === './package.json') continue;

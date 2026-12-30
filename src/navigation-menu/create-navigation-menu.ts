@@ -1,4 +1,4 @@
-import { onCleanup, untrack } from '@brishstack/js';
+import { onCleanup, untrack } from '@brishstack/signals';
 import { createControllable } from '../internal/controllable.js';
 
 export interface NavigationMenuOptions {

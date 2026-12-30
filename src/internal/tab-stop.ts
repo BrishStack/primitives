@@ -1,4 +1,4 @@
-import { signal, untrack } from '@brishstack/js';
+import { signal, untrack } from '@brishstack/signals';
 
 interface Entry {
   value: string;

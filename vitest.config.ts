@@ -20,6 +20,14 @@ const alias = Object.entries({
   '@brishstack/web/html': 'web/src/html/index.ts',
 }).map(([name, path]) => ({ find: new RegExp(`^${name}$`), replacement: source(path) }));
 
+// Tests of another library have it in their name, and its own JSX.
+const compile = brishstack();
+const ours = {
+  ...compile,
+  transform: ((code, id, options) =>
+    /\.react\.tsx$/.test(id) ? null : compile.transform(code, id, options)) as typeof compile.transform,
+};
+
 // Three projects:
 //   node     logic with no DOM (test/**/*.test.ts);
 //   dom      components under happy-dom (test/**/*.test.tsx, and *.dom.test.ts);
@@ -28,7 +36,7 @@ const alias = Object.entries({
 // (once: `npx playwright install chromium firefox webkit`).
 export default defineConfig({
   // Compiles the JSX of the test files with the compiler's own plugin.
-  plugins: [brishstack()],
+  plugins: [ours],
   resolve: { alias },
   test: {
     coverage: {

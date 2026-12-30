@@ -1,5 +1,5 @@
 import { createTabStop } from '../internal/tab-stop.js';
-import { untrack } from '@brishstack/js';
+import { untrack } from '@brishstack/signals';
 import { createControllable } from '../internal/controllable.js';
 import { COLLECTION, ITEM, onRovingKey } from '../internal/roving.js';
 import { withData } from '../internal/with-data.js';

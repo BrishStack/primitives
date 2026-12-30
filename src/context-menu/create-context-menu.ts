@@ -1,4 +1,4 @@
-import { signal, untrack } from '@brishstack/js';
+import { signal, untrack } from '@brishstack/signals';
 import { createControllable } from '../internal/controllable.js';
 import { createMenu } from '../menu/create-menu.js';
 import type { VirtualElement } from '../positioning/index.js';

@@ -1,4 +1,4 @@
-import { signal } from '@brishstack/js';
+import { signal } from '@brishstack/signals';
 
 export type AvatarStatus = 'loading' | 'loaded' | 'error';
 export type AvatarApi = ReturnType<typeof createAvatar>;

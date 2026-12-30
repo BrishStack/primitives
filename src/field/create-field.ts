@@ -1,4 +1,4 @@
-import { signal } from '@brishstack/js';
+import { signal } from '@brishstack/signals';
 import { createIds } from '../internal/ids.js';
 
 export interface FieldOptions {

@@ -1,4 +1,4 @@
-import { signal } from '@brishstack/js';
+import { signal } from '@brishstack/signals';
 import { createDialog, type DialogOptions } from '../dialog/create-dialog.js';
 import { createPosition, type Placement, type VirtualElement } from '../positioning/index.js';
 

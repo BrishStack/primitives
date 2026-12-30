@@ -1,4 +1,4 @@
-import { signal, untrack } from '@brishstack/js';
+import { signal, untrack } from '@brishstack/signals';
 import { createMenu, type Menu } from '../menu/create-menu.js';
 
 export type MenubarApi = ReturnType<typeof createMenubar>;

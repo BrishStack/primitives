@@ -1,7 +1,8 @@
-import { createTabStop } from '../internal/tab-stop.js';
-import { createUniqueId, untrack } from '@brishstack/js';
+import { createUniqueId, untrack } from '@brishstack/signals';
 import { createControllable } from '../internal/controllable.js';
 import { COLLECTION, ITEM, onRovingKey } from '../internal/roving.js';
+import { createTabStop } from '../internal/tab-stop.js';
+import { whileThere } from '../internal/while-there.js';
 
 export interface TabsOptions {
   /** The selected tab when the parent owns it. */
@@ -34,6 +35,13 @@ export function createTabs(options: TabsOptions = {}) {
     /** Call while a tab is in the page, so that one is always reachable by Tab. */
     register: tabs.register,
     selected,
+    getRootProps() {
+      return {
+        get 'data-orientation'() {
+          return orientation();
+        },
+      };
+    },
     getListProps() {
       return {
         role: 'tablist' as const,
@@ -46,11 +54,17 @@ export function createTabs(options: TabsOptions = {}) {
         [COLLECTION]: '',
       };
     },
-    getTriggerProps(tab: string) {
+    getTriggerProps(tab: string, disabled?: () => boolean) {
       return {
         id: part('tab', tab),
         role: 'tab' as const,
         [ITEM]: '',
+        get disabled() {
+          return disabled?.() || undefined;
+        },
+        get 'data-disabled'() {
+          return disabled?.() ? '' : undefined;
+        },
         get 'aria-selected'() {
           return selected(tab) ? ('true' as const) : ('false' as const);
         },
@@ -65,6 +79,7 @@ export function createTabs(options: TabsOptions = {}) {
         get 'data-state'() {
           return selected(tab) ? 'active' : 'inactive';
         },
+        ref: whileThere((el) => tabs.register(tab, disabled, el)),
         onClick: () => setValue(tab),
         onFocus: () => {
           if (options.activationMode !== 'manual') untrack(() => setValue(tab));

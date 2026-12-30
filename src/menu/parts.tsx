@@ -11,7 +11,8 @@ import {
   useContext,
 } from '@brishstack/js';
 import { Portal } from '@brishstack/web';
-import { DirectionContext, portalDir } from '../internal/direction.js';
+import { DirectionContext } from '../internal/direction-context.js';
+import { portalDir } from '../internal/direction.js';
 import { composeHandlers, mergeRefs } from '../internal/events.js';
 import { registerLayer } from '../internal/layers.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';

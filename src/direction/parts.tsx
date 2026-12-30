@@ -1,6 +1,7 @@
 import { LocaleContext, useLocale } from '../internal/locale.js';
 import { type Renderable, splitProps, useContext } from '@brishstack/js';
-import { type Direction, DirectionContext } from '../internal/direction.js';
+import { DirectionContext } from '../internal/direction-context.js';
+import type { Direction } from '../internal/direction.js';
 import { type PartProps, Polymorphic } from '../internal/polymorphic.js';
 
 /** The direction set by the nearest `DirectionProvider`. */

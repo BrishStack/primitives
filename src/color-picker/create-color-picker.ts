@@ -1,4 +1,4 @@
-import { effect, signal, untrack } from '@brishstack/js';
+import { effect, signal, untrack } from '@brishstack/signals';
 import { createControllable } from '../internal/controllable.js';
 import { type Hsv, hexToHsv, hsvToHex, normalizeHex } from './color.js';
 

@@ -1,4 +1,4 @@
-import { signal, untrack } from '@brishstack/js';
+import { signal, untrack } from '@brishstack/signals';
 import { createControllable } from '../internal/controllable.js';
 import { addDays, type CalendarDate, compareDates } from '../internal/date.js';
 import { type CalendarOptions, createCalendar } from './create-calendar.js';

@@ -1,4 +1,4 @@
-import { effect, memo, signal, untrack } from '@brishstack/js';
+import { effect, memo, signal, untrack } from '@brishstack/signals';
 import { createControllable } from '../internal/controllable.js';
 import {
   calendarSystem,

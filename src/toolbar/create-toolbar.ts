@@ -1,5 +1,5 @@
 import { createTabStop } from '../internal/tab-stop.js';
-import { signal } from '@brishstack/js';
+import { signal } from '@brishstack/signals';
 import { COLLECTION, ITEM, onRovingKey } from '../internal/roving.js';
 
 export interface ToolbarOptions {

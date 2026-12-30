@@ -1,10 +1,12 @@
-import { effect, memo, onCleanup, signal, untrack } from '@brishstack/js';
+import { effect, memo, onCleanup, signal, untrack } from '@brishstack/signals';
 import { createControllable } from '../internal/controllable.js';
+import { type Direction, portalDir } from '../internal/direction.js';
 import { createFocusScope, tabbables } from '../internal/focus.js';
 import { hideOthers } from '../internal/hide-others.js';
 import { createIds } from '../internal/ids.js';
 import { registerLayer } from '../internal/layers.js';
 import { lockScroll } from '../internal/scroll-lock.js';
+import { whileThere } from '../internal/while-there.js';
 import { warn } from '../internal/warn.js';
 
 export interface DialogOptions {
@@ -34,6 +36,8 @@ export interface DialogOptions {
   role?: 'dialog' | 'alertdialog' | undefined;
   /** Warn in development when there is no Title. Default: yes. A popover does not need one. */
   requireTitle?: boolean | undefined;
+  /** The direction of the content when it has no trigger to take it from. */
+  direction?: (() => Direction) | undefined;
 }
 
 export type DialogApi = ReturnType<typeof createDialog>;
@@ -60,7 +64,18 @@ export function createDialog(options: DialogOptions = {}) {
   const [contentEl, setContentEl] = signal<HTMLElement | undefined>(undefined);
   const [titles, setTitles] = signal(0);
   const [descriptions, setDescriptions] = signal(0);
-  let triggerEl: HTMLElement | undefined;
+  const [triggerEl, setTriggerEl] = signal<HTMLElement | undefined>(undefined);
+  const trigger = () => untrack(triggerEl);
+
+  /** Counts a title while it is there, and gives the function that uncounts it. */
+  const registerTitle = () => {
+    setTitles((n) => n + 1);
+    return () => setTitles((n) => n - 1);
+  };
+  const registerDescription = () => {
+    setDescriptions((n) => n + 1);
+    return () => setDescriptions((n) => n - 1);
+  };
 
   const dismiss = (event: Event) => {
     if (!event.defaultPrevented) close();
@@ -96,16 +111,16 @@ export function createDialog(options: DialogOptions = {}) {
             }
             // A click does not focus a button in every browser, so the trigger is focused by name.
             // With no trigger, focus goes back to where it was.
-            if (!triggerEl?.isConnected) return;
+            if (!trigger()?.isConnected) return;
             event.preventDefault();
-            triggerEl.focus();
+            trigger()?.focus();
           },
         }),
       );
       undo.push(
         registerLayer({
           node: () => node,
-          trigger: () => triggerEl,
+          trigger,
           dismissOnFocusOutside: !isModal,
           onEscape: (event) => {
             if (!(options.closeOnEscape ?? true)) return;
@@ -126,11 +141,11 @@ export function createDialog(options: DialogOptions = {}) {
       }
       if (!isModal) {
         const onKeyDown = (event: KeyboardEvent) => {
-          if (event.key !== 'Tab' || !triggerEl?.isConnected) return;
+          if (event.key !== 'Tab' || !trigger()?.isConnected) return;
           const items = tabbables(node);
           const edge = event.shiftKey ? items[0] : items[items.length - 1];
           if (event.target !== edge && !(event.shiftKey && event.target === node)) return;
-          triggerEl.focus();
+          trigger()?.focus();
           if (event.shiftKey) {
             event.preventDefault();
             return;
@@ -148,9 +163,9 @@ export function createDialog(options: DialogOptions = {}) {
     });
   });
 
-  // The title registers itself after the content renders, so look a moment later.
+  // The title registers itself as the content is drawn, so look a moment after that.
   effect(() => {
-    if (!open() || options.requireTitle === false) return;
+    if (!open() || !contentEl() || options.requireTitle === false) return;
     queueMicrotask(() => {
       if (untrack(open) && untrack(titles) === 0)
         warn(true, 'Dialog needs a Title, so that it has an accessible name.');
@@ -165,25 +180,20 @@ export function createDialog(options: DialogOptions = {}) {
     ids,
     labels: options.labels,
     registerTrigger(el: HTMLElement | undefined) {
-      triggerEl = el;
+      setTriggerEl(el);
     },
     registerContent(el: HTMLElement | undefined) {
       setContentEl(el);
     },
     /** The element that opens it, and the content, once they exist. */
-    trigger: () => triggerEl,
+    trigger: triggerEl,
     content: contentEl,
     hasTitle: () => titles() > 0,
     hasDescription: () => descriptions() > 0,
-    /** For a `Title` part: counts it while it is mounted, and returns the function that uncounts it. */
-    registerTitle() {
-      setTitles((n) => n + 1);
-      return () => setTitles((n) => n - 1);
-    },
-    registerDescription() {
-      setDescriptions((n) => n + 1);
-      return () => setDescriptions((n) => n - 1);
-    },
+    /** The direction of the content: its trigger's, as it may be elsewhere on the page. */
+    dir: () => portalDir(triggerEl(), options.direction),
+    registerTitle,
+    registerDescription,
     getTriggerProps() {
       return {
         id: ids.trigger,
@@ -196,9 +206,7 @@ export function createDialog(options: DialogOptions = {}) {
           return state();
         },
         onClick: () => setOpen(!untrack(open)),
-        ref: (el: HTMLElement) => {
-          triggerEl = el;
-        },
+        ref: (el: HTMLElement | undefined) => setTriggerEl(el),
       };
     },
     getOverlayProps() {
@@ -225,14 +233,14 @@ export function createDialog(options: DialogOptions = {}) {
         get 'data-state'() {
           return state();
         },
-        ref: (el: HTMLElement) => setContentEl(el),
+        ref: (el: HTMLElement | undefined) => setContentEl(el),
       };
     },
     getTitleProps() {
-      return { id: ids.title };
+      return { id: ids.title, ref: whileThere(registerTitle) };
     },
     getDescriptionProps() {
-      return { id: ids.description };
+      return { id: ids.description, ref: whileThere(registerDescription) };
     },
     getCloseProps() {
       return { onClick: close };
