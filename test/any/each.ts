@@ -199,7 +199,7 @@ export function eachWorks(h: H, ui: Record<string, any>, draw: Draw): void {
       h(
         'main',
         null,
-        h(Toggle.Root ?? Toggle, { id: 'bold', onPressedChange: hear }, 'B'),
+        h(Toggle, { id: 'bold', onPressedChange: hear }, 'B'),
         h(
           ToggleGroup.Root,
           { type: 'multiple', 'aria-label': 'Marks', onValueChange: hear },
@@ -277,7 +277,7 @@ export function eachWorks(h: H, ui: Record<string, any>, draw: Draw): void {
           h(Field.Description, null, 'Never shared'),
           h(Field.Error, null, 'Needs an @'),
         ),
-        h(Label.Root ?? Label, { for: 'tag' }, 'Tags'),
+        h(Label, { for: 'tag' }, 'Tags'),
         h(
           PinInput.Root,
           { length: 3, name: 'code', 'aria-label': 'Code', onComplete: hear },
@@ -651,11 +651,11 @@ export function eachWorks(h: H, ui: Record<string, any>, draw: Draw): void {
         'main',
         null,
         h(
-          VirtualList.Root ?? VirtualList,
+          VirtualList,
           { count: 10_000, itemSize: 20, height: 100, 'aria-label': 'Rows', id: 'rows' },
           (index: number) => `Row ${index + 1}`,
         ),
-        h(ScrollArea.Root ?? ScrollArea, { 'aria-label': 'Text', id: 'area' }, 'long'),
+        h(ScrollArea, { 'aria-label': 'Text', id: 'area' }, 'long'),
         h(Separator, { orientation: 'vertical' }),
         h(VisuallyHidden, { id: 'unseen' }, 'for readers'),
         h('div', { style: { width: '160px' } }, h(AspectRatio, { ratio: 2, id: 'ratio' }, 'x')),

@@ -14,7 +14,9 @@ const FLAGS = 1 | (2 ** 28);
 const SEEN = /^(?:data-(?!bs-)|aria-|role$)/;
 
 export const folders = readdirSync(`${root}src`, { withFileTypes: true })
-  .filter((each) => each.isDirectory() && !['core', 'internal', 'menu', 'positioning', 'react'].includes(each.name))
+  .filter(
+    (each) => each.isDirectory() && !['core', 'internal', 'menu', 'positioning', 'react', 'vue'].includes(each.name),
+  )
   .map(({ name }) => name);
 
 export function readFacts() {

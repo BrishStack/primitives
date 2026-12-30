@@ -38,6 +38,7 @@ import {
 import type { Direction } from '../internal/direction.js';
 import { mergeRefs } from '../internal/events.js';
 import { createPresence } from '../internal/presence.js';
+import { isSame } from '../internal/same.js';
 
 type Props = Record<string, unknown>;
 
@@ -127,14 +128,6 @@ const useInBrowser = () =>
     () => true,
     () => false,
   );
-
-const isSame = (a: Props, b: Props) => {
-  const keys = Object.keys(b);
-  return (
-    keys.length === Object.keys(a).length &&
-    keys.every((key) => key === 'children' || typeof b[key] === 'function' || Object.is(a[key], b[key]))
-  );
-};
 
 /** Draws the component again when something in `of` that `read` looks at changes. Handlers count as the same. */
 function useLive(read: () => Props, of: unknown): Props {

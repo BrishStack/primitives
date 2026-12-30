@@ -19,6 +19,8 @@ const alias = Object.entries({
   '@brishstack/web': 'web/src/index.ts',
   '@brishstack/web/html': 'web/src/html/index.ts',
 }).map(([name, path]) => ({ find: new RegExp(`^${name}$`), replacement: source(path) }));
+// With its compiler, for the templates in the tests.
+alias.push({ find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' });
 
 // Tests of another library have it in their name, and its own JSX.
 const compile = brishstack();
@@ -38,6 +40,12 @@ export default defineConfig({
   // Compiles the JSX of the test files with the compiler's own plugin.
   plugins: [ours],
   resolve: { alias },
+  // Vue asks for these.
+  define: {
+    __VUE_OPTIONS_API__: 'true',
+    __VUE_PROD_DEVTOOLS__: 'false',
+    __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
+  },
   test: {
     coverage: {
       provider: 'v8',

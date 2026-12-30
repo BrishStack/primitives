@@ -129,7 +129,7 @@ export const TimeField = /* @__PURE__ */ reactParts(timeFieldParts);
 /** Short messages that leave on their own. */
 export const Toast = /* @__PURE__ */ reactParts(toastParts);
 /** A button that stays pressed until pressed again. Name an icon-only one with `aria-label`. */
-export const Toggle = /* @__PURE__ */ reactParts(toggleParts);
+export const Toggle = /* @__PURE__ */ reactPart(toggleParts);
 /** Related toggle buttons. Name the group with `aria-label`. */
 export const ToggleGroup = /* @__PURE__ */ reactParts(toggleGroupParts);
 /** Controls grouped in one tab stop. Name it with `aria-label`. */
@@ -139,6 +139,6 @@ export const Tooltip = /* @__PURE__ */ reactParts(tooltipParts);
 /** A list that nests. Name `Root` with `aria-label`. */
 export const TreeView = /* @__PURE__ */ reactParts(treeViewParts);
 /** A long list that keeps only what shows in the page. Name it with `aria-label`. */
-export const VirtualList = /* @__PURE__ */ reactParts(virtualListParts);
+export const VirtualList = /* @__PURE__ */ reactPart(virtualListParts);
 /** Out of sight, but read by screen readers: the text of an icon button, say. */
 export const VisuallyHidden = /* @__PURE__ */ reactPart(visuallyHiddenParts);

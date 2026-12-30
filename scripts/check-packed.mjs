@@ -29,7 +29,7 @@ try {
   const peers = ['signals', 'core', 'web'].map((folder) => join(js, folder));
   execFileSync(
     'npm',
-    ['install', '--no-audit', '--no-fund', join(temp, tarball), ...peers, 'react@19', 'react-dom@19'],
+    ['install', '--no-audit', '--no-fund', join(temp, tarball), ...peers, 'react@19', 'react-dom@19', 'vue@3'],
     {
       cwd: app,
       stdio: 'pipe',

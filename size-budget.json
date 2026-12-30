@@ -46,5 +46,6 @@
   "carousel": 3800,
   "direction": 500,
   "core": 29200,
-  "react": 38700
+  "react": 38700,
+  "vue": 38700
 }

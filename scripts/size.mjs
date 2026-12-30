@@ -20,7 +20,7 @@ for (const [name, file] of Object.entries(entries)) {
     minify: true,
     format: 'esm',
     platform: 'neutral',
-    external: ['@brishstack/*', 'react', 'react-dom'],
+    external: ['@brishstack/*', 'react', 'react-dom', 'vue'],
     write: false,
     outfile: 'out.js',
   });
