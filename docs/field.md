@@ -61,6 +61,7 @@ Those of the control inside it.
 | `invalid` | `boolean` | `false` | The value failed your check: the error shows, and the control says so. |
 | `disabled` | `boolean` | `false` | The control cannot be used. |
 | `required` | `boolean` | `false` | The control must be filled in. |
+| `controlId` | `string` | made for you | An `id` of your own for the control, to find it by. The label follows. |
 
 A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
 

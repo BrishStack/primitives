@@ -1,4 +1,4 @@
-import { createRoot } from '@brishstack/signals';
+import { createRoot, signal } from '@brishstack/signals';
 import { expect, test, vi } from 'vitest';
 import { createAvatar } from '../src/avatar/index.js';
 import { createCombobox } from '../src/combobox/index.js';
@@ -30,6 +30,12 @@ test('avatar and field state', () => {
     expect(field.describedBy()).toBe(field.ids.error);
     out();
     expect(field.describedBy()).toBeUndefined();
+    expect([field.getLabelProps().for, field.getControlProps().id]).toEqual([field.ids.control, field.ids.control]);
+    const [id, setId] = signal<string | undefined>('phone');
+    const own = createField({ controlId: id });
+    expect([own.getLabelProps().for, own.getControlProps().id]).toEqual(['phone', 'phone']);
+    setId(undefined);
+    expect([own.getLabelProps().for, own.getControlProps().id]).toEqual([own.ids.control, own.ids.control]);
   });
 });
 

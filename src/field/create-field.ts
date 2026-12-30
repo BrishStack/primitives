@@ -6,6 +6,8 @@ export interface FieldOptions {
   invalid?: (() => boolean | undefined) | undefined;
   disabled?: (() => boolean | undefined) | undefined;
   required?: (() => boolean | undefined) | undefined;
+  /** The id of the control, when you need to know it. Made for you otherwise. */
+  controlId?: (() => string | undefined) | undefined;
 }
 
 export interface FieldControlOptions {
@@ -23,6 +25,7 @@ export function createField(options: FieldOptions = {}) {
   const invalid = () => Boolean(options.invalid?.());
   const disabled = () => Boolean(options.disabled?.());
   const required = () => Boolean(options.required?.());
+  const controlId = () => options.controlId?.() ?? ids.control;
   const describedBy = () =>
     [present().description ? ids.description : '', present().error ? ids.error : ''].filter(Boolean).join(' ') ||
     undefined;
@@ -49,12 +52,18 @@ export function createField(options: FieldOptions = {}) {
       };
     },
     getLabelProps() {
-      return { for: ids.control };
+      return {
+        get for() {
+          return controlId();
+        },
+      };
     },
     /** `own` are the states and the description of the control itself, beside those of the field. */
     getControlProps(own: FieldControlOptions = {}) {
       return {
-        id: ids.control,
+        get id() {
+          return controlId();
+        },
         get 'aria-describedby'() {
           return [own['aria-describedby'], describedBy()].filter(Boolean).join(' ') || undefined;
         },

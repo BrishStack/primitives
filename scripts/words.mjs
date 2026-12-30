@@ -145,6 +145,7 @@ export const options = {
 
   invalid: ['The value failed your check: the error shows, and the control says so.', 'false'],
   'Field.Root.disabled': ['The control cannot be used.', 'false'],
+  'Field.Root.controlId': ['An `id` of your own for the control, to find it by. The label follows.', 'made for you'],
   'Field.Root.required': ['The control must be filled in.', 'false'],
 
   trapped: ['Tab and the focus stay inside. Only the newest one that traps does so.', 'false'],

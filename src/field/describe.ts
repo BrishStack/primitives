@@ -6,15 +6,17 @@ export interface FieldRootOptions {
   invalid?: boolean | undefined;
   disabled?: boolean | undefined;
   required?: boolean | undefined;
+  /** The id of the control, when you need to know it. The label follows. */
+  controlId?: string | undefined;
 }
 
 /** A labelled control with its description and error. It wires them up; it does not validate. */
 export const fieldParts = describe<FieldRootOptions>()({
   name: 'Field',
   create: createField,
-  live: ['invalid', 'disabled', 'required'],
+  live: ['invalid', 'disabled', 'required', 'controlId'],
   root: part('div', (field: FieldApi, _: FieldRootOptions) => ({ props: field.getRootProps() }), {
-    own: ['invalid', 'disabled', 'required'],
+    own: ['invalid', 'disabled', 'required', 'controlId'],
   }),
   parts: {
     Label: part('label', (field: FieldApi) => ({ props: field.getLabelProps() })),
