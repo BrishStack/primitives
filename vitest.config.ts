@@ -1,3 +1,4 @@
+import vue from '@vitejs/plugin-vue';
 import { playwright } from '@vitest/browser-playwright';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
@@ -20,14 +21,20 @@ const alias = Object.entries({
   '@brishstack/web/html': 'web/src/html/index.ts',
 }).map(([name, path]) => ({ find: new RegExp(`^${name}$`), replacement: source(path) }));
 // With its compiler, for the templates in the tests.
-alias.push({ find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' });
+alias.push(
+  {
+    find: /^@brishstack\/primitives\/(core|react|vue)$/,
+    replacement: fileURLToPath(new URL('src/$1/index.ts', import.meta.url)),
+  },
+  { find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' },
+);
 
 // Tests of another library have it in their name, and its own JSX.
 const compile = brishstack();
 const ours = {
   ...compile,
   transform: ((code, id, options) =>
-    /\.react\.tsx$/.test(id) ? null : compile.transform(code, id, options)) as typeof compile.transform,
+    /[./]react\.tsx$/.test(id) ? null : compile.transform(code, id, options)) as typeof compile.transform,
 };
 
 // Three projects:
@@ -38,7 +45,7 @@ const ours = {
 // (once: `npx playwright install chromium firefox webkit`).
 export default defineConfig({
   // Compiles the JSX of the test files with the compiler's own plugin.
-  plugins: [ours],
+  plugins: [ours, vue()],
   resolve: { alias },
   // Vue asks for these.
   define: {

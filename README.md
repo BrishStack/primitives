@@ -1,10 +1,19 @@
 # @brishstack/primitives
 
-Unstyled, accessible component behaviour for the BrishStack stack: focus, keyboard, ARIA, positioning and dismissal. No styles, no runtime dependencies.
+Unstyled, accessible component behaviour for BrishStack, React and Vue, or any page: focus, keyboard, ARIA, positioning and dismissal. No styles.
 
 ## Status
 
-Under construction, and **not released**. All five milestones are done: the shared internals and the components below. Screen readers and real touch devices have not been tried yet. 
+**Not released** yet. All components below are done. Screen readers and real touch devices have not been tried yet.
+
+| For | Import from | Guide |
+| --- | --- | --- |
+| BrishStack | the entry of each component, below | [docs](docs) |
+| React 19 | `@brishstack/primitives/react` | [docs/react.md](docs/react.md) |
+| Vue 3.5 | `@brishstack/primitives/vue` | [docs/vue.md](docs/vue.md) |
+| anything else | `@brishstack/primitives/core` | [docs/any-library.md](docs/any-library.md) |
+
+All of them have every component:
 
 | Component | Entry | Guide |
 | --- | --- | --- |
@@ -62,11 +71,11 @@ Public utilities: [`FocusScope`](docs/focus-scope.md) (`/focus-scope`), [`Presen
 npm install @brishstack/primitives
 ```
 
-It brings `@brishstack/js`, `@brishstack/signals` and `@brishstack/web` along. pnpm and Yarn want those named that your own code imports. The components use JSX internally and are published compiled; your own JSX needs `@brishstack/compiler`.
+That is all for React and Vue. For BrishStack: it brings `@brishstack/js`, `@brishstack/signals` and `@brishstack/web` along. pnpm and Yarn want those named that your own code imports. The components use JSX internally and are published compiled; your own JSX needs `@brishstack/compiler`.
 
 ## How the parts work
 
-Each component comes as parts you compose (`Dialog.Root`, `Dialog.Trigger`, ...), and each one with state also as a function (`createDialog()`, `createSelect()`, ...) for your own markup. Some functions return the props for each part; others return state and actions only, so check the types. Separator, Label, VisuallyHidden, AspectRatio and ScrollArea have no state and no function. Every part accepts `as` (another tag or component) and `render` (a function that receives the props). Your handlers run first; `event.preventDefault()` skips the built-in behaviour. Style with the `data-*` attributes each part sets.
+Each component comes as parts you compose (`Dialog.Root`, `Dialog.Trigger`, ...), and each one with state also as a function (`createDialog()`, `createSelect()`, ...) for your own markup. The function gives the state, and the props for each part. Separator, Label, VisuallyHidden, AspectRatio and ScrollArea have no state and no function. Every part accepts `as` (another tag or component) and `render` (a function that receives the props). Your handlers run first; `event.preventDefault()` skips the built-in behaviour. Style with the `data-*` attributes each part sets.
 
 ## Licence
 

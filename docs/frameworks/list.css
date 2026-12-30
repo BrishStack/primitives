@@ -1,0 +1,17 @@
+.list {
+  z-index: 1;
+  padding: 0.25rem;
+  border: 1px solid #ccc;
+  border-radius: 0.5rem;
+  background: white;
+}
+
+.list :focus {
+  background: #eee;
+  outline: none;
+}
+
+.switch[data-state="checked"] {
+  background: green;
+  color: white;
+}

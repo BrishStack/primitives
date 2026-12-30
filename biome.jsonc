@@ -38,6 +38,15 @@
       }
     }
   },
+  "overrides": [
+    {
+      // Biome does not see what the template of a Vue file uses.
+      "includes": ["**/*.vue"],
+      "linter": {
+        "rules": { "correctness": { "noUnusedVariables": "off", "noUnusedImports": "off" } }
+      }
+    }
+  ],
   "assist": {
     "enabled": false
   }
