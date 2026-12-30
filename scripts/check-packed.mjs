@@ -85,7 +85,7 @@ console.log((await render(App)).body);`,
     `import { svelte } from '@sveltejs/vite-plugin-svelte';
 export default { plugins: [svelte()], logLevel: 'warn', build: { ssr: 'app.js', outDir: 'out' } };`,
   );
-  const built = spawnSync('npx', ['vite', 'build'], { cwd: app, encoding: 'utf8' });
+  const built = spawnSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build'], { cwd: app, encoding: 'utf8' });
   report('/svelte builds, without a warning', built.status === 0 && !built.stderr, built.stderr + built.stdout);
   run('/svelte', `await import('./out/app.js')`);
 
