@@ -19,6 +19,8 @@ const alias = Object.entries({
   '@brishstack/js/jsx-dev-runtime': 'core/src/jsx-dev-runtime.ts',
   '@brishstack/web': 'web/src/index.ts',
   '@brishstack/web/html': 'web/src/html/index.ts',
+  '@brishstack/web/server': 'web/src/server/index.ts',
+  '@brishstack/web/hydrate': 'web/src/hydrate.ts',
 }).map(([name, path]) => ({ find: new RegExp(`^${name}$`), replacement: source(path) }));
 // With its compiler, for the templates in the tests.
 alias.push(

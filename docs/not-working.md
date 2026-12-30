@@ -46,6 +46,10 @@ The component needs a [`name`](forms.md#what-a-form-gets). In a DatePicker it be
 
 They follow the browser until you say otherwise. [Give a `locale`](languages.md#dates-and-numbers).
 
+## `document is not defined`, on a server
+
+Code of yours uses the page while it is drawn. Do that in `onMount`, which runs in the browser only. [On a server](server.md) shows the rest.
+
 ## Every message
 
 These stop the app, because a part has lost its component:

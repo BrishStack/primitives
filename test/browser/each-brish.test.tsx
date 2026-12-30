@@ -1,5 +1,8 @@
 import type { Renderable } from '@brishstack/js';
 import { render } from '@brishstack/web';
+import { hydrate } from '@brishstack/web/hydrate';
+import { renderToString } from '@brishstack/web/server';
+import { describe, expect } from 'vitest';
 import * as ui from '../../src/index.js';
 import { Polymorphic } from '../../src/internal/polymorphic.js';
 import { eachWorks, type H } from '../any/each.js';
@@ -30,4 +33,17 @@ const h: H = (type, given, ...children) => {
   });
 };
 
-eachWorks(h, ui, (host, make) => render(() => now(make()), host));
+describe('drawn in the browser', () => {
+  eachWorks(h, ui, (host, make) => render(() => now(make()), host));
+});
+
+describe('taken over from a server', () => {
+  eachWorks(h, ui, (host, make) => {
+    host.innerHTML = renderToString(() => now(make()));
+    const before = [...host.querySelectorAll('*')].filter((el) => !el.matches('script'));
+    const stop = hydrate(() => now(make()), host);
+    // The elements of the server stay: made again, they would lose the focus and what was typed.
+    expect(before.filter((el) => !el.isConnected).map((el) => el.outerHTML)).toEqual([]);
+    return stop;
+  });
+});
