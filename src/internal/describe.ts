@@ -178,6 +178,12 @@ export const optionsOf = (live: readonly string[], user: Record<string, unknown>
     },
   );
 
+/** A part for one of many, by its `value`. A library may use its element again for another, and it is then made anew. */
+export const isItem = (piece: AnyPiece | undefined): boolean => {
+  const own = (piece as Partial<AnyPart> | undefined)?.own ?? [];
+  return own.includes('value') && !own.includes('defaultValue');
+};
+
 /** Throws for a part that is not where it belongs. */
 export function belongs(name: string, piece: AnyPiece, api: unknown): void {
   const { within, provides } = piece as Partial<AnyPart>;

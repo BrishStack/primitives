@@ -50,5 +50,6 @@
   "preact": 38700,
   "vue": 38700,
   "solid": 39500,
-  "svelte": 39500
+  "svelte": 39500,
+  "angular": 67000
 }

@@ -33,6 +33,7 @@ import {
   optionsOf,
   type OwnOf,
   type Part,
+  isItem,
 } from '../internal/describe.js';
 import type { Direction } from '../internal/direction.js';
 import { createPresence } from '../internal/presence.js';
@@ -441,8 +442,7 @@ export function vueParts<Root extends object, Parts extends Record<string, AnyPi
       belongs(name, piece, api);
       return usePiece(piece, api, useOptions(context), useAround(near), context, family);
     };
-    // Vue may use a component again for another item.
-    if (piece.own?.includes('value') && !piece.own.includes('defaultValue')) {
+    if (isItem(piece)) {
       const One = { name: `${name}.${key}`, inheritAttrs: false, setup: (_: unknown, all: SetupContext) => setup(all) };
       add(
         key,

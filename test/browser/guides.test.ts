@@ -1,4 +1,6 @@
 // The apps in the guide of each framework, and that of `any-library.md`, as a reader would start them.
+import '@angular/compiler';
+import { bootstrapApplication } from '@angular/platform-browser';
 import { createElement as createPreact, render } from 'preact';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -11,6 +13,8 @@ import { createComponent } from 'solid-js';
 import '../../docs/frameworks/app.css';
 import '../../docs/frameworks/list.css';
 import makeCore from '../../docs/frameworks/core.js';
+import { App as AngularApp } from '../../docs/frameworks/angular.js';
+import { App as AngularFirst } from '../../docs/frameworks/first/angular.js';
 import { App as PreactFirst } from '../../docs/frameworks/first/preact.js';
 import { App as ReactFirst } from '../../docs/frameworks/first/react.js';
 import { App as PreactApp } from '../../docs/frameworks/preact.js';
@@ -53,6 +57,13 @@ const svelte =
     const made = mount(app, { target: host });
     return () => void unmount(made);
   };
+const angular =
+  (app: typeof AngularApp | typeof AngularFirst): Start =>
+  (host) => {
+    host.append(document.createElement('app-root'));
+    const made = bootstrapApplication(app);
+    return () => void made.then((app) => app.destroy());
+  };
 
 let stop = () => {};
 const said: unknown[] = [];
@@ -79,6 +90,7 @@ test.each<[string, Start]>([
   ['Vue', vue(VueFirst)],
   ['Solid', solid(SolidFirst)],
   ['Svelte', svelte(SvelteFirst)],
+  ['Angular', angular(AngularFirst)],
 ])('the first app for %s', async (_, start) => {
   open(start);
   await expect.poll(() => button('Send the order')).toBeTruthy();
@@ -97,6 +109,7 @@ test.each<[string, Start]>([
   ['Vue', vue(VueApp)],
   ['Solid', solid(SolidApp)],
   ['Svelte', svelte(SvelteApp)],
+  ['Angular', angular(AngularApp)],
 ])('the app with a form for %s', async (_, start) => {
   open(start);
   await expect.poll(() => button('Order tea')).toBeTruthy();

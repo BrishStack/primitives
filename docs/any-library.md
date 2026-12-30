@@ -9,6 +9,7 @@ One package, with a part for each framework. Take the guide for your app:
 | Vue | `@brishstack/primitives/vue` | [Vue](vue.md) |
 | Solid | `@brishstack/primitives/solid` | [Solid](solid.md) |
 | Svelte | `@brishstack/primitives/svelte` | [Svelte](svelte.md) |
+| Angular | `@brishstack/primitives/angular` | [Angular](angular.md) |
 | BrishStack | `@brishstack/primitives/dialog`, and so on | [Start](https://primitives.brishstack.com/docs/start) |
 | something else, or no framework | `@brishstack/primitives/core` | this page |
 

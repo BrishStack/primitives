@@ -1,5 +1,5 @@
 <script lang="ts">
-import { type AnyPart, belongs } from '../internal/describe.js';
+import { type AnyPart, belongs, isItem } from '../internal/describe.js';
 import { type Props, take, useAround, useOptions } from './live.js';
 import Piece from './Piece.svelte';
 
@@ -13,4 +13,4 @@ $effect.pre(() => tell()());
 const around = useAround(near);
 </script>
 
-<Piece part={piece} {api} {user} {view} {around} {family} />
+{#key isItem(piece) ? user.value : undefined}<Piece part={piece} {api} {user} {view} {around} {family} />{/key}

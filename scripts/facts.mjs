@@ -75,7 +75,7 @@ export function readFacts() {
   /** `dialogParts` for `Dialog`: a part of it, or its `Root`. */
   const described = (folder, component, name) => {
     const path = `${root}src/${folder}/describe.ts`;
-    if (!existsSync(path)) return [];
+    if (!existsSync(path)) return { elements: [], draws: [] };
     const all = checker
       .getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(path)))
       .find((each) => each.name.toLowerCase() === `${component}parts`.toLowerCase());
@@ -84,8 +84,12 @@ export function readFacts() {
     // A part that is the `Root` of another component.
     const other = own && typeOf(own, 'of');
     const made = other ? typeOf(other, 'root') : (own ?? typeOf(type, 'root'));
-    if (!made || !typeOf(made, 'tag')) return [];
-    return elementsOf(typeText(typeOf(made, 'tag')).slice(1, -1), returned(typeOf(made, 'draw')));
+    if (!made || !typeOf(made, 'tag')) return { elements: [], draws: [] };
+    const drawn = returned(typeOf(made, 'draw'));
+    return {
+      elements: elementsOf(typeText(typeOf(made, 'tag')).slice(1, -1), drawn),
+      draws: ['when', 'inside', 'after', 'provide'].filter((key) => each(drawn).some((one) => typeOf(one, key))),
+    };
   };
 
   const part = (name, symbol, folder) => {
@@ -108,7 +112,9 @@ export function readFacts() {
               isOptional: !!(each.flags & OPTIONAL),
             }))
         : [],
-      elements: folder === 'direction' ? [{ tag: 'div', attributes: [] }] : described(folder, ...name.split('.')),
+      ...(folder === 'direction'
+        ? { elements: [{ tag: 'div', attributes: [] }], draws: [] }
+        : described(folder, ...name.split('.'))),
     };
   };
 

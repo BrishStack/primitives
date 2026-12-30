@@ -4,3 +4,4 @@ dist/
 /coverage/
 /.vitest/
 .superpowers/
+tools/angular/out/

@@ -34,6 +34,7 @@ import {
   optionsOf,
   type OwnOf,
   type Part,
+  isItem,
 } from '../internal/describe.js';
 import type { Direction } from '../internal/direction.js';
 import { mergeRefs } from '../internal/events.js';
@@ -363,8 +364,7 @@ function Piece(props: { part: AnyPart; api: unknown; user: Props; around: Around
   const { part, api, user, around } = props;
   const view = useSignalled(user);
   const inBrowser = useInBrowser();
-  // Preact may use an element again for another item.
-  const item = part.own?.includes('value') && !part.own.includes('defaultValue') ? user.value : undefined;
+  const item = isItem(part) ? user.value : undefined;
   const made = useMade(
     () => {
       const drawn = part.draw(api, view, around);

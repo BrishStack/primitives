@@ -59,6 +59,7 @@ These stop the app, because a part has lost its component:
 | `a Select part must be used inside <Select.Root>`, and the same for every other component | Put the part inside its `Root`. It may be deep inside, also in components of yours |
 | `an Accordion part must be used inside <Accordion.Item>`, and the same with `Sub`, `RadioGroup` or another part | It belongs in that part, not beside it. `Trigger` and `Content` stand together in one `Item`, a `RadioItem` in a `RadioGroup` |
 | `a Toast part must be used inside <Toast.Viewport>` | Draw the messages in the function that you give the `Viewport` |
+| `write a star: ….`, such as `*bsDialogContent`, only in Angular | Put a `*` before the name: the part is not always on the page. [Angular](angular.md) |
 
 Is the part inside, and the message comes all the same? Then two copies of the package are in your app. `npm ls @brishstack/primitives` shows them.
 

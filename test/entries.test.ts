@@ -1,3 +1,5 @@
+// The entry for Angular is ready only with this, which an app has from its own build.
+import '@angular/compiler';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
@@ -19,7 +21,7 @@ test('every exports entry has a source file that exports something', async () =>
     const module = (await import(/* @vite-ignore */ fileURLToPath(file))) as object;
     expect(Object.keys(module).length, key).toBeGreaterThan(0);
   }
-});
+}, 60_000);
 
 test('the root entry exports exactly the public names', async () => {
   const module = (await import('../src/index.js')) as object;

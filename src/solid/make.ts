@@ -34,6 +34,7 @@ import {
   optionsOf,
   type OwnOf,
   type Part,
+  isItem,
 } from '../internal/describe.js';
 import type { Direction } from '../internal/direction.js';
 import { createPresence } from '../internal/presence.js';
@@ -410,7 +411,16 @@ export function solidParts<Root extends object, Parts extends Record<string, Any
           ) as Props,
         );
       };
-    } else made[key] = (props) => drawPiece(piece, use(), props, useOptions(props), useAround(near), family);
+    } else {
+      const drawOne = (props: Props) => drawPiece(piece, use(), props, useOptions(props), useAround(near), family);
+      made[key] = !isItem(piece)
+        ? drawOne
+        : (props) =>
+            createMemo(() => {
+              void props.value;
+              return untrackSolid(() => drawOne(props));
+            });
+    }
   }
   return made as unknown as SolidParts<Root, Parts, RootPart>;
 }

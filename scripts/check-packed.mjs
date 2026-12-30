@@ -28,7 +28,8 @@ try {
   writeFileSync(join(app, 'package.json'), JSON.stringify({ name: 'app', private: true, type: 'module' }));
   const peers = ['signals', 'core', 'web'].map((folder) => join(js, folder));
   const theirs = 'react react-dom preact preact-render-to-string solid-js @solidjs/web svelte vue vite'.split(' ');
-  theirs.push('@sveltejs/vite-plugin-svelte');
+  const ofAngular = ['core', 'common', 'compiler', 'platform-browser', 'platform-server'];
+  theirs.push('@sveltejs/vite-plugin-svelte', 'rxjs', ...ofAngular.map((each) => `@angular/${each}`));
   execFileSync(
     'npm',
     [
@@ -39,8 +40,8 @@ try {
   );
 
   for (const key of Object.keys(exports)) {
-    // Svelte's files are compiled by the app, below.
-    if (key === './package.json' || key === './svelte') continue;
+    // The app compiles those of Svelte and Angular, below.
+    if (['./package.json', './svelte', './angular'].includes(key)) continue;
     const entry = `${name}${key.slice(1)}`;
     const { status, stderr } = spawnSync(process.execPath, ['--input-type=module', '-e', `await import('${entry}');`], {
       cwd: app,
@@ -87,6 +88,37 @@ export default { plugins: [svelte()], logLevel: 'warn', build: { ssr: 'app.js', 
   const built = spawnSync('npx', ['vite', 'build'], { cwd: app, encoding: 'utf8' });
   report('/svelte builds, without a warning', built.status === 0 && !built.stderr, built.stderr + built.stdout);
   run('/svelte', `await import('./out/app.js')`);
+
+  writeFileSync(
+    join(app, 'page.ts'),
+    `import { Component, signal } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { provideServerRendering, renderApplication } from '@angular/platform-server';
+import { Dialog, Separator } from '${name}/angular';
+@Component({
+  selector: 'app-root',
+  imports: [Dialog, Separator],
+  template: '<ng-container bsDialog [(open)]="open"><p *bsDialogContent></p></ng-container><div bsSeparator></div>',
+})
+class App { open = signal(false); }
+console.log(await renderApplication(
+  (context) => bootstrapApplication(App, { providers: [provideServerRendering()] }, context),
+  { document: '<app-root></app-root>', url: '/' },
+));`,
+  );
+  writeFileSync(
+    join(app, 'tsconfig.json'),
+    JSON.stringify({
+      compilerOptions: { target: 'es2024', module: 'esnext', moduleResolution: 'bundler', strict: true, types: [] },
+      angularCompilerOptions: { strictTemplates: true },
+      files: ['page.ts'],
+    }),
+  );
+  const ngc = join(root, 'tools/angular/node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js');
+  const { status, stdout, stderr } = spawnSync(process.execPath, [ngc, '-p', '.'], { cwd: app, encoding: 'utf8' });
+  report('/angular has right types for a template', status === 0, stderr + stdout);
+  // The app's own build links what is in our package. Here its compiler does that as it runs.
+  run('/angular', `import '@angular/compiler';\nawait import('./page.js');`);
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }

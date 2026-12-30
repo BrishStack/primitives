@@ -1,6 +1,6 @@
 # @brishstack/primitives
 
-Unstyled, accessible component behaviour for BrishStack, React, Preact, Vue, Solid and Svelte, or any page: focus, keyboard, ARIA, positioning and dismissal. No styles.
+Unstyled, accessible component behaviour for BrishStack, React, Preact, Vue, Solid, Svelte and Angular, or any page: focus, keyboard, ARIA, positioning and dismissal. No styles.
 
 ## Status
 
@@ -14,6 +14,7 @@ Unstyled, accessible component behaviour for BrishStack, React, Preact, Vue, Sol
 | Vue 3.5 | `@brishstack/primitives/vue` | [docs/vue.md](docs/vue.md) |
 | Solid 2 | `@brishstack/primitives/solid` | [docs/solid.md](docs/solid.md) |
 | Svelte 5.29 | `@brishstack/primitives/svelte` | [docs/svelte.md](docs/svelte.md) |
+| Angular 22 | `@brishstack/primitives/angular` | [docs/angular.md](docs/angular.md) |
 | anything else | `@brishstack/primitives/core` | [docs/any-library.md](docs/any-library.md) |
 
 All of them have every component:

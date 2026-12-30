@@ -3,8 +3,10 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import vue from '@vitejs/plugin-vue';
 import { playwright } from '@vitest/browser-playwright';
 import { build, type Plugin as EsbuildPlugin } from 'esbuild';
+import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import type { Plugin } from 'vite';
 import { compile as compileSvelte } from 'svelte/compiler';
 import { defineConfig } from 'vitest/config';
@@ -31,7 +33,7 @@ const alias = Object.entries({
 // With its compiler, for the templates in the tests.
 alias.push(
   {
-    find: /^@brishstack\/primitives\/(core|react|preact|vue|solid|svelte)$/,
+    find: /^@brishstack\/primitives\/(core|react|preact|vue|solid|svelte|angular)$/,
     replacement: fileURLToPath(new URL('src/$1/index.ts', import.meta.url)),
   },
   { find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' },
@@ -48,9 +50,32 @@ const ours = {
       : compile.transform(code, id, options)) as typeof compile.transform,
 };
 
+const OF_ANGULAR = /\/primitives\/((?:src\/angular\/[\w-]+|docs\/frameworks\/(?:first\/)?angular)\.ts)$/;
+let made: Promise<unknown> | undefined;
+/** The adapter for Angular as its own compiler makes it: nothing else knows its `input()`. */
+const readAngular = async (path: string) => {
+  made ??= promisify(execFile)('node', ['scripts/ngc.mjs'], { cwd: fileURLToPath(new URL('.', import.meta.url)) });
+  await made;
+  const [, own = ''] = OF_ANGULAR.exec(path) ?? [];
+  const out = new URL(`tools/angular/out/${own.replace(/ts$/, 'js')}`, import.meta.url);
+  return Promise.all([readFile(out, 'utf8'), readFile(`${fileURLToPath(out)}.map`, 'utf8')]);
+};
+const angular: Plugin = {
+  name: 'angular',
+  enforce: 'pre',
+  async load(id) {
+    if (!OF_ANGULAR.test(id)) return;
+    const [code, map] = await readAngular(id);
+    return { code: code.replace(/\n\/\/# sourceMappingURL.*/, ''), map: { ...JSON.parse(map), sources: [id] } };
+  },
+};
+
 const compiled: EsbuildPlugin = {
-  name: 'svelte',
+  name: 'svelte, angular',
   setup(build) {
+    // Only for requests of a server, and only Node can read it.
+    build.onLoad({ filter: /\/xhr2\// }, () => ({ contents: '' }));
+    build.onLoad({ filter: OF_ANGULAR }, async ({ path }) => ({ contents: (await readAngular(path))[0] }));
     build.onLoad({ filter: /\.svelte$/ }, async ({ path: filename }) => {
       const { js } = compileSvelte(await readFile(filename, 'utf8'), { filename, generate: 'server' });
       return { contents: js.code };
@@ -93,6 +118,7 @@ export default defineConfig({
   // Compiles the JSX of the test files with the compiler's own plugin.
   plugins: [
     server,
+    angular,
     ours,
     solid({ include: SOLID, ssr: true, solid: { hydratable: true } }),
     svelte({ configFile: false }),
@@ -101,7 +127,17 @@ export default defineConfig({
   resolve: { alias },
   // Found one after the other while tests run, there would be two copies of Preact.
   optimizeDeps: {
-    include: ['preact', 'preact/compat', 'preact/compat/client', 'preact/jsx-dev-runtime', 'preact-render-to-string'],
+    include: [
+      'preact',
+      'preact/compat',
+      'preact/compat/client',
+      'preact/jsx-dev-runtime',
+      'preact-render-to-string',
+      '@angular/compiler',
+      '@angular/core',
+      '@angular/common',
+      '@angular/platform-browser',
+    ],
   },
   // Vue asks for these.
   define: {
