@@ -37,6 +37,9 @@ export function createRadioGroup(options: RadioGroupOptions = {}) {
         get 'aria-orientation'() {
           return options.orientation;
         },
+        get 'data-orientation'() {
+          return options.orientation;
+        },
         get 'aria-required'() {
           return options.required ? ('true' as const) : undefined;
         },

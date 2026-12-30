@@ -77,6 +77,7 @@ test('every part of these components says where it belongs when used alone', () 
 test('the headless pieces work and default sensibly', () => {
   const radio = createRadioGroup({ disabled: true, required: true, orientation: 'vertical' });
   expect(radio.getRootProps()['aria-orientation']).toBe('vertical');
+  expect(radio.getRootProps()['data-orientation']).toBe('vertical');
   expect(radio.getRootProps()['aria-required']).toBe('true');
   expect(radio.getItemProps('a').disabled).toBe(true);
   radio.select('b');
