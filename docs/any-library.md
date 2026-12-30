@@ -5,11 +5,12 @@ One package, with a part for each framework. Take the guide for your app:
 | Your app is made with | Import from | Guide |
 | --- | --- | --- |
 | React | `@brishstack/primitives/react` | [React](react.md) |
+| Preact | `@brishstack/primitives/preact` | [Preact](preact.md) |
 | Vue | `@brishstack/primitives/vue` | [Vue](vue.md) |
+| Solid | `@brishstack/primitives/solid` | [Solid](solid.md) |
+| Svelte | `@brishstack/primitives/svelte` | [Svelte](svelte.md) |
 | BrishStack | `@brishstack/primitives/dialog`, and so on | [Start](https://primitives.brishstack.com/docs/start) |
 | something else, or no framework | `@brishstack/primitives/core` | this page |
-
-Solid and Svelte are planned. Until then they can use `/core`.
 
 The components are the same in all of them: the same parts, options, keys and attributes. Your app gets only what you import.
 
@@ -93,4 +94,4 @@ Two things make it fit:
 - `createRoot((stop) => …)` from `@brishstack/signals` holds all that a component starts. Call `stop` when your component goes.
 - An `effect` that reads `getTriggerProps()` tells you when to draw again.
 
-[`src/react/make.ts`](https://github.com/BrishStack/primitives/blob/main/src/react/make.ts) and [`src/vue/make.ts`](https://github.com/BrishStack/primitives/blob/main/src/vue/make.ts) are one file each, and good to read first.
+[`src/solid/make.ts`](https://github.com/BrishStack/primitives/blob/main/src/solid/make.ts), [`src/react/make.ts`](https://github.com/BrishStack/primitives/blob/main/src/react/make.ts) and [`src/vue/make.ts`](https://github.com/BrishStack/primitives/blob/main/src/vue/make.ts) are one file each, and good to read first.

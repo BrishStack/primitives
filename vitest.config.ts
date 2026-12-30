@@ -1,6 +1,12 @@
+import solid from '@solidjs/vite-plugin';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
 import vue from '@vitejs/plugin-vue';
 import { playwright } from '@vitest/browser-playwright';
+import { build, type Plugin as EsbuildPlugin } from 'esbuild';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import type { Plugin } from 'vite';
+import { compile as compileSvelte } from 'svelte/compiler';
 import { defineConfig } from 'vitest/config';
 import brishstack from '../js/packages/compiler/src/vite.ts';
 
@@ -25,18 +31,56 @@ const alias = Object.entries({
 // With its compiler, for the templates in the tests.
 alias.push(
   {
-    find: /^@brishstack\/primitives\/(core|react|vue)$/,
+    find: /^@brishstack\/primitives\/(core|react|preact|vue|solid|svelte)$/,
     replacement: fileURLToPath(new URL('src/$1/index.ts', import.meta.url)),
   },
   { find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' },
 );
 
+const SOLID = /[./]solid\.tsx$/;
 // Tests of another library have it in their name, and its own JSX.
 const compile = brishstack();
 const ours = {
   ...compile,
   transform: ((code, id, options) =>
-    /[./]react\.tsx$/.test(id) ? null : compile.transform(code, id, options)) as typeof compile.transform,
+    /[./]p?react\.tsx$/.test(id) || SOLID.test(id)
+      ? null
+      : compile.transform(code, id, options)) as typeof compile.transform,
+};
+
+const compiled: EsbuildPlugin = {
+  name: 'svelte',
+  setup(build) {
+    build.onLoad({ filter: /\.svelte$/ }, async ({ path: filename }) => {
+      const { js } = compileSvelte(await readFile(filename, 'utf8'), { filename, generate: 'server' });
+      return { contents: js.code };
+    });
+  },
+};
+
+/** `server:solid`: the test's `server.solid.ts` as one file, made as for a server. A browser gets the other half. */
+const server: Plugin = {
+  name: 'server',
+  enforce: 'pre',
+  resolveId: (id) => (id.startsWith('server:') ? `\0${id}` : undefined),
+  async load(id) {
+    if (!id.startsWith('\0server:')) return;
+    const { outputFiles } = await build({
+      entryPoints: [fileURLToPath(new URL(`test/any/server.${id.slice(8)}.ts`, import.meta.url))],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'neutral',
+      plugins: [compiled],
+      conditions: ['worker'],
+      mainFields: ['module', 'main'],
+      alias: {
+        '@brishstack/signals/internal': source('signals/src/internal.dev.ts'),
+        '@brishstack/signals': source('signals/src/index.ts'),
+      },
+    });
+    return outputFiles[0]!.text;
+  },
 };
 
 // Three projects:
@@ -47,8 +91,18 @@ const ours = {
 // (once: `npx playwright install chromium firefox webkit`).
 export default defineConfig({
   // Compiles the JSX of the test files with the compiler's own plugin.
-  plugins: [ours, vue()],
+  plugins: [
+    server,
+    ours,
+    solid({ include: SOLID, ssr: true, solid: { hydratable: true } }),
+    svelte({ configFile: false }),
+    vue(),
+  ],
   resolve: { alias },
+  // Found one after the other while tests run, there would be two copies of Preact.
+  optimizeDeps: {
+    include: ['preact', 'preact/compat', 'preact/compat/client', 'preact/jsx-dev-runtime', 'preact-render-to-string'],
+  },
   // Vue asks for these.
   define: {
     __VUE_OPTIONS_API__: 'true',

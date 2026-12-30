@@ -1,6 +1,6 @@
 # @brishstack/primitives
 
-Unstyled, accessible component behaviour for BrishStack, React and Vue, or any page: focus, keyboard, ARIA, positioning and dismissal. No styles.
+Unstyled, accessible component behaviour for BrishStack, React, Preact, Vue, Solid and Svelte, or any page: focus, keyboard, ARIA, positioning and dismissal. No styles.
 
 ## Status
 
@@ -10,7 +10,10 @@ Unstyled, accessible component behaviour for BrishStack, React and Vue, or any p
 | --- | --- | --- |
 | BrishStack | the entry of each component, below | [docs](docs) |
 | React 19 | `@brishstack/primitives/react` | [docs/react.md](docs/react.md) |
+| Preact 11 | `@brishstack/primitives/preact` | [docs/preact.md](docs/preact.md) |
 | Vue 3.5 | `@brishstack/primitives/vue` | [docs/vue.md](docs/vue.md) |
+| Solid 2 | `@brishstack/primitives/solid` | [docs/solid.md](docs/solid.md) |
+| Svelte 5.29 | `@brishstack/primitives/svelte` | [docs/svelte.md](docs/svelte.md) |
 | anything else | `@brishstack/primitives/core` | [docs/any-library.md](docs/any-library.md) |
 
 All of them have every component:
@@ -71,7 +74,7 @@ Public utilities: [`FocusScope`](docs/focus-scope.md) (`/focus-scope`), [`Presen
 npm install @brishstack/primitives
 ```
 
-That is all for React and Vue. For BrishStack: it brings `@brishstack/js`, `@brishstack/signals` and `@brishstack/web` along. pnpm and Yarn want those named that your own code imports. The components use JSX internally and are published compiled; your own JSX needs `@brishstack/compiler`.
+That is all, whatever your framework is. For BrishStack: it brings `@brishstack/js`, `@brishstack/signals` and `@brishstack/web` along. pnpm and Yarn want those named that your own code imports. The components use JSX internally and are published compiled; your own JSX needs `@brishstack/compiler`.
 
 ## How the parts work
 

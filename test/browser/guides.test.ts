@@ -1,14 +1,24 @@
-// The apps of the guides `react.md`, `vue.md` and `any-library.md`, as a reader would start them.
+// The apps in the guide of each framework, and that of `any-library.md`, as a reader would start them.
+import { createElement as createPreact, render } from 'preact';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
+import { mount, unmount } from 'svelte';
 import { createApp } from 'vue';
+import { render as renderSolid } from '@solidjs/web';
+import { createComponent } from 'solid-js';
 import '../../docs/frameworks/app.css';
 import '../../docs/frameworks/list.css';
 import makeCore from '../../docs/frameworks/core.js';
+import { App as PreactFirst } from '../../docs/frameworks/first/preact.js';
 import { App as ReactFirst } from '../../docs/frameworks/first/react.js';
+import { App as PreactApp } from '../../docs/frameworks/preact.js';
 import { App as ReactApp } from '../../docs/frameworks/react.js';
+import { App as SolidFirst } from '../../docs/frameworks/first/solid.js';
+import { App as SolidApp } from '../../docs/frameworks/solid.js';
+import SvelteApp from '../../docs/frameworks/svelte/App.svelte';
+import SvelteFirst from '../../docs/frameworks/svelte/first/App.svelte';
 import VueApp from '../../docs/frameworks/vue/App.vue';
 import VueFirst from '../../docs/frameworks/vue/first/App.vue';
 
@@ -20,12 +30,28 @@ const react =
     root.render(createElement(app));
     return () => root.unmount();
   };
+const preact =
+  (app: typeof PreactApp): Start =>
+  (host) => {
+    render(createPreact(app, null), host);
+    return () => render(null, host);
+  };
 const vue =
   (app: typeof VueApp): Start =>
   (host) => {
     const made = createApp(app);
     made.mount(host);
     return () => made.unmount();
+  };
+const solid =
+  (app: typeof SolidApp): Start =>
+  (host) =>
+    renderSolid(() => createComponent(app, {}), host);
+const svelte =
+  (app: typeof SvelteApp): Start =>
+  (host) => {
+    const made = mount(app, { target: host });
+    return () => void unmount(made);
   };
 
 let stop = () => {};
@@ -49,7 +75,10 @@ const window = () => document.querySelector<HTMLElement>('[role="dialog"]');
 
 test.each<[string, Start]>([
   ['React', react(ReactFirst)],
+  ['Preact', preact(PreactFirst)],
   ['Vue', vue(VueFirst)],
+  ['Solid', solid(SolidFirst)],
+  ['Svelte', svelte(SvelteFirst)],
 ])('the first app for %s', async (_, start) => {
   open(start);
   await expect.poll(() => button('Send the order')).toBeTruthy();
@@ -64,7 +93,10 @@ test.each<[string, Start]>([
 
 test.each<[string, Start]>([
   ['React', react(ReactApp)],
+  ['Preact', preact(PreactApp)],
   ['Vue', vue(VueApp)],
+  ['Solid', solid(SolidApp)],
+  ['Svelte', svelte(SvelteApp)],
 ])('the app with a form for %s', async (_, start) => {
   open(start);
   await expect.poll(() => button('Order tea')).toBeTruthy();

@@ -27,7 +27,7 @@ import { App } from './App';
 hydrate(() => <App />, document.getElementById('app')!);
 ```
 
-`hydrate` keeps the elements of the server, with the focus and what someone has typed by then, and makes them work. [Server rendering](https://js.brishstack.com/docs/server) shows how to build and send such a page. For React and Vue, use what they have for it.
+`hydrate` keeps the elements of the server, with the focus and what someone has typed by then, and makes them work. [Server rendering](https://js.brishstack.com/docs/server) shows how to build and send such a page. With another framework, use what it has for it.
 
 ## Before the script runs
 

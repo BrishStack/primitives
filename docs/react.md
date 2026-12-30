@@ -190,4 +190,4 @@ All [the components](https://primitives.brishstack.com/docs/components) are here
 - Your app gets only the components that you use. A dialog alone weighs about 10 kB, all included.
 - In a framework with server components, such as Next.js, begin the file with `'use client'`.
 - `Portal` and `Presence` are not here: React has `createPortal`, and each part already waits for its exit animation.
-- We test with React 19 in Chromium, Firefox and WebKit. Preact and React 18 are not tested.
+- We test with React 19 in Chromium, Firefox and WebKit. React 18 is not tested.

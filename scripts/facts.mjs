@@ -13,10 +13,10 @@ const FLAGS = 1 | (2 ** 28);
 /** What a style or a screen reader sees. `data-bs-` is between the parts. */
 const SEEN = /^(?:data-(?!bs-)|aria-|role$)/;
 
+/** Shared code, and an adapter for each other library. */
+const OTHER = new Set('core internal menu positioning angular preact react solid svelte vue'.split(' '));
 export const folders = readdirSync(`${root}src`, { withFileTypes: true })
-  .filter(
-    (each) => each.isDirectory() && !['core', 'internal', 'menu', 'positioning', 'react', 'vue'].includes(each.name),
-  )
+  .filter((each) => each.isDirectory() && !OTHER.has(each.name))
   .map(({ name }) => name);
 
 export function readFacts() {

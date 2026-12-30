@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
+import { compile } from 'svelte/compiler';
 
 const budgets = JSON.parse(readFileSync(new URL('../size-budget.json', import.meta.url), 'utf8'));
 const entries = {
@@ -12,6 +13,14 @@ const entries = {
   ...Object.fromEntries(Object.keys(budgets).map((name) => [name, `dist/${name}/index.js`])),
 };
 let failed = false;
+/** As an app compiles them. */
+const svelte = {
+  name: 'svelte',
+  setup: (build) =>
+    build.onLoad({ filter: /\.svelte$/ }, ({ path: filename }) => ({
+      contents: compile(readFileSync(filename, 'utf8'), { filename }).js.code,
+    })),
+};
 
 for (const [name, file] of Object.entries(entries)) {
   const { outputFiles } = await build({
@@ -20,7 +29,8 @@ for (const [name, file] of Object.entries(entries)) {
     minify: true,
     format: 'esm',
     platform: 'neutral',
-    external: ['@brishstack/*', 'react', 'react-dom', 'vue'],
+    external: ['@brishstack/*', 'react', 'react-dom', 'preact', 'vue', 'solid-js', '@solidjs/web', 'svelte'],
+    plugins: [svelte],
     write: false,
     outfile: 'out.js',
   });

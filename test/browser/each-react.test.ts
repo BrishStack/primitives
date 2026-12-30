@@ -13,7 +13,7 @@ const page = (make: () => unknown) =>
   createElement(
     StrictMode,
     null,
-    createElement(() => make() as never),
+    createElement(() => make() as never, null),
   );
 
 describe('drawn in the browser', () => {

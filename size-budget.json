@@ -47,5 +47,8 @@
   "direction": 500,
   "core": 29200,
   "react": 38700,
-  "vue": 38700
+  "preact": 38700,
+  "vue": 38700,
+  "solid": 39500,
+  "svelte": 39500
 }

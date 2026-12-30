@@ -1,5 +1,10 @@
 {
   "extends": "./tsconfig.base.json",
-  "compilerOptions": { "rootDir": ".", "noEmit": true, "types": ["node"] },
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "types": ["node"],
+    "paths": { "server:*": ["./test/any/server.*.ts"], "@brishstack/primitives/*": ["./src/*/index.ts"] }
+  },
   "include": ["src", "test", "docs/frameworks"]
 }
