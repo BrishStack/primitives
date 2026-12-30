@@ -19,3 +19,9 @@ Renders a `span` (`as`, `render`). Your `style` is kept and added after the hidi
 ## Keys
 
 None: it takes no focus.
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Options
+
+It draws `span`, and takes all that this element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).

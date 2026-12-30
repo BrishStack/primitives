@@ -37,3 +37,12 @@ Animate the exit with `[data-state="closed"]`. With no CSS animation or transiti
 ## Keys
 
 None: it takes no focus.
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Options
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `present` | `boolean` | needed | Whether it should be on the page. |
+| `children` | `(api) => elements` | needed | Draws it. `ref` goes on the element that moves, and `state()` in its `data-state`. |

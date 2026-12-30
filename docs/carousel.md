@@ -44,3 +44,46 @@ It scrolls with the browser's own swiping and snapping, and respects reduced mot
 | arrows on the focused viewport | scrolls, as the browser does |
 
 A previous or next button with nowhere to go is marked `aria-disabled` and `data-disabled` rather than `disabled`, so it keeps the focus. Style it with `[data-disabled]`.
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `Carousel.Root` | `div` | Knows which slide shows. Give it a name with `aria-label`. |
+| `Carousel.Viewport` | `div` | The strip of slides that people swipe. |
+| `Carousel.Slide` | `div` | One slide. Its name is its number, such as “2 / 5”. |
+| `Carousel.Dots` | `div` | One dot for each slide, only for the eye. |
+| `Carousel.Previous` | `button` | To the slide before. Give it a name with `aria-label`. |
+| `Carousel.Next` | `button` | To the slide after. Give it a name with `aria-label`. |
+
+## Options
+
+### Carousel.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `index` | `number` |  | Which slide shows, from `0`, when you keep it. |
+| `defaultIndex` | `number` | `0` | Which slide shows at first. |
+| `onIndexChange` | `(index) => void` |  | Runs with the number of the slide that shows. |
+| `loop` | `boolean` | `false` | After the last slide comes the first. |
+| `locale` | `string` | that of a `DirectionProvider`, or the browser’s | The language of the digits in the name of a slide. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+Either the component keeps its state, or you do: [who keeps the state](state.md).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `Carousel.Root` |  | `role="region"` |
+| `Carousel.Viewport` |  | `role="group"` |
+| `Carousel.Slide` | `data-state` (`active`, `inactive`) | `role="group"`, `aria-label` |
+| `Carousel.Dots` |  | `aria-hidden` |
+| a `span` in it | `data-state` (`active`, `inactive`) |  |
+| `Carousel.Previous` | `data-disabled` | `aria-disabled` |
+| `Carousel.Next` | `data-disabled` | `aria-disabled` |

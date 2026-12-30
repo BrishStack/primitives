@@ -64,3 +64,96 @@ While the pointer heads for an open submenu, the items it crosses are left alone
 | Escape, Tab | closes |
 
 Left and Right swap in right-to-left.
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `DropdownMenu.Root` | nothing | Holds the state. |
+| `DropdownMenu.Trigger` | `button` | Opens and closes it. |
+| `DropdownMenu.Content` | `div` | The menu, at the end of the page while it is open. |
+| `DropdownMenu.Item` | `div` | Something to choose. |
+| `DropdownMenu.CheckboxItem` | `div` | An item that is ticked or not. |
+| `DropdownMenu.RadioGroup` | `div` | Items of which one is chosen. |
+| `DropdownMenu.RadioItem` | `div` | One of a `RadioGroup`. |
+| `DropdownMenu.Group` | `div` | Items that belong together. |
+| `DropdownMenu.Label` | `div` | A heading for the items after it. It cannot be chosen. |
+| `DropdownMenu.Separator` | `div` | A line between items. |
+| `DropdownMenu.Sub` | nothing | A menu inside the menu: its `SubTrigger` and `SubContent`. |
+| `DropdownMenu.SubTrigger` | `div` | The item that opens the inner menu. |
+| `DropdownMenu.SubContent` | `div` | The inner menu. |
+
+## Options
+
+### DropdownMenu.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `open` | `boolean` |  | Whether it is open, when you keep that. |
+| `defaultOpen` | `boolean` | `false` | Whether it is open at first. |
+| `onOpenChange` | `(open) => void` |  | Runs each time it should open or close. |
+| `placement` | `top`, `right`, `bottom`, `left`, each also with `-start` or `-end` | `'bottom-start'` | Where it stands, seen from the button. |
+| `offset` | `number` | `0` | The gap to the button, in pixels. |
+
+### DropdownMenu.Item
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `onSelect` | `(event) => void` |  | Runs when it is chosen, by a click or a key. `event.preventDefault()` keeps the menu open. |
+| `disabled` | `boolean` | `false` | This one cannot be chosen. |
+
+### DropdownMenu.CheckboxItem
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `checked` | `boolean` | `false` | Whether it is ticked. You keep this. |
+| `onCheckedChange` | `(checked) => void` |  | Runs with the new state. |
+| `onSelect` | `(event) => void` |  | Runs when it is chosen, by a click or a key. `event.preventDefault()` keeps the menu open. |
+| `disabled` | `boolean` | `false` | It cannot be used. |
+
+### DropdownMenu.RadioGroup
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `string` |  | The `value` of the chosen `RadioItem`. You keep this. |
+| `onValueChange` | `(value) => void` |  | Runs with the `value` that was chosen. |
+
+### DropdownMenu.RadioItem
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `string` | needed | Its own name in the group. |
+| `onSelect` | `(event) => void` |  | Runs when it is chosen, by a click or a key. `event.preventDefault()` keeps the menu open. |
+| `disabled` | `boolean` | `false` | It cannot be used. |
+
+### DropdownMenu.SubTrigger
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `disabled` | `boolean` | `false` | It cannot be used. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+Either the component keeps its state, or you do: [who keeps the state](state.md).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `DropdownMenu.Trigger` | `data-state` (`open`, `closed`) | `aria-haspopup="menu"`, `aria-expanded`, `aria-controls` |
+| `DropdownMenu.Content` | `data-state` (`open`, `closed`), `data-placement`, `--anchor-width` | `role="menu"`, `aria-labelledby`, `aria-orientation="vertical"` |
+| `DropdownMenu.Item` | `data-disabled` | `role="menuitem"`, `aria-disabled` |
+| `DropdownMenu.CheckboxItem` | `data-disabled`, `data-state` (`checked`, `unchecked`) | `role="menuitemcheckbox"`, `aria-disabled`, `aria-checked` |
+| `DropdownMenu.RadioGroup` |  | `role="group"` |
+| `DropdownMenu.RadioItem` | `data-disabled`, `data-state` (`checked`, `unchecked`) | `role="menuitemradio"`, `aria-disabled`, `aria-checked` |
+| `DropdownMenu.Group` |  | `role="group"` |
+| `DropdownMenu.Separator` |  | `role="separator"` |
+| `DropdownMenu.SubTrigger` | `data-state` (`open`, `closed`) | `role="menuitem"`, `aria-haspopup="menu"`, `aria-expanded`, `aria-disabled` |
+| `DropdownMenu.SubContent` | `data-state` (`open`, `closed`), `data-placement` | `role="menu"`, `aria-labelledby`, `aria-orientation="vertical"` |
+
+- `data-placement`: where it really stands, also when it had to go to the other side.
+- `--anchor-width`: the width of what it stands next to.

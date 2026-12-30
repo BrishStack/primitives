@@ -47,3 +47,44 @@ Render the viewport early, so that screen readers hear the first toast. Toasts a
 | --- | --- |
 | Tab | reaches a toast and its buttons |
 | Escape | dismisses the focused toast |
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `Toast.Viewport` | `div` | Where toasts show: a named region whose list is announced politely. Render one, early. |
+| `Toast.Root` | `li` | One message. |
+| `Toast.Title` | `div` | What happened. |
+| `Toast.Description` | `div` | More about it. |
+| `Toast.Close` | `button` | Takes the message away. Give it a name with `aria-label`. |
+
+## Options
+
+### Toast.Viewport
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `toaster` | `{ toasts }` | needed | What `createToaster()` gave you. |
+| `label` | `string` | needed | The name of the list for screen readers. |
+| `children` | `(toast) => elements` | needed | Draws one message. |
+
+### Toast.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `toast` | `ToastData` | needed | The message that `children` got. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `Toast.Viewport` |  | `role="region"`, `aria-label` |
+| an `ol` in it |  | `aria-live="polite"` |
+| `Toast.Root` |  | `aria-live="off"` |
+| a `div` in it |  | `role="alert"` |

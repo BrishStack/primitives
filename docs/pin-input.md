@@ -47,3 +47,47 @@ Typing moves on, pasting fills from the start, Backspace walks back, and the fir
 Left and Right swap in right-to-left.
 
 With `name` and `required`, the form is not sent while it is empty.
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `PinInput.Root` | `div` | Holds the state. |
+| `PinInput.Input` | `input` | One box. Name each with `aria-label`. |
+
+## Options
+
+### PinInput.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `string` |  | The text of all boxes, when you keep it. |
+| `defaultValue` | `string` | `''` | The text of all boxes at first. |
+| `onValueChange` | `(value) => void` |  | Runs with the new value, each time it should change. |
+| `length` | `number` | needed | How many boxes. |
+| `onComplete` | `(value) => void` |  | Runs with the text when every box is full. |
+| `type` | `'alphanumeric'`, `'numeric'` | `'numeric'` | Only digits, or letters too. |
+| `mask` | `boolean` | `false` | Dots in place of the characters. |
+| `disabled` | `boolean` | `false` | It cannot be used. |
+| `name` | `string` |  | Its name in a form. Without one, a form does not get it. |
+| `required` | `boolean` | `false` | A form is not sent while it is empty. |
+
+### PinInput.Input
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `index` | `number` | needed | Which box, from `0`. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+Either the component keeps its state, or you do: [who keeps the state](state.md).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `PinInput.Root` |  | `role="group"` |

@@ -51,3 +51,53 @@ One tab stop. Up and Down move, Right opens a branch or enters it, Left closes i
 | Tab | moves on; the set is one stop |
 
 Left and Right swap in right-to-left.
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `TreeView.Root` | `ul` | The tree. Give it a name with `aria-label`. |
+| `TreeView.Item` | `li` | A node; put nodes inside it to give it children. `label` is its text, `before` an icon beside it. |
+
+## Options
+
+### TreeView.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `string` |  | What is chosen, when you keep it. |
+| `defaultValue` | `string` | nothing | What is chosen at first, when the component keeps it. |
+| `onValueChange` | `(value) => void` |  | Runs with the new value, each time it should change. |
+| `expanded` | `string[]` |  | The `value` of each open branch, when you keep them. |
+| `defaultExpanded` | `string[]` | `[]` | The branches that are open at first. |
+| `onExpandedChange` | `(expanded) => void` |  | Runs with the open branches. |
+
+### TreeView.Item
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `string` | needed | Its own name in the set. |
+| `label` | `string` | needed | Its text. |
+| `before` | text or elements | nothing | Something in front of the text, such as an icon. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+Either the component keeps its state, or you do: [who keeps the state](state.md).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `TreeView.Root` |  | `role="tree"` |
+| `TreeView.Item` | `data-value` | `role="treeitem"`, `aria-label`, `aria-level`, `aria-expanded`, `aria-selected` |
+| a `span` in it | `data-tree-row` |  |
+| a `span` in it | `data-tree-label` |  |
+| a `ul` in it |  | `role="group"` |
+
+- `data-value`: its value.
+- `data-tree-row`: the line of an item, without what is nested in it.
+- `data-tree-label`: the text in that line.

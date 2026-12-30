@@ -20,3 +20,9 @@ It also labels a `Switch` or `Checkbox` given the matching `id`, and clicking it
 ## Keys
 
 None: it takes no focus.
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Options
+
+It draws `label`, and takes all that this element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).

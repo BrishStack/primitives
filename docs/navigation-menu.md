@@ -40,3 +40,52 @@ These are disclosure buttons and links, not an application menu: Tab moves betwe
 | Tab | moves between buttons and links |
 | Enter, Space | opens or closes a panel |
 | Escape | closes the panel |
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `NavigationMenu.Root` | `nav` | Knows which panel is open. Give it a name with `aria-label`. |
+| `NavigationMenu.List` | `ul` | The row of links and buttons. |
+| `NavigationMenu.Item` | `li` | One place in the row: a link, or a button with its panel. |
+| `NavigationMenu.Trigger` | `button` | A button that shows a panel of links. |
+| `NavigationMenu.Content` | `div` | The panel. |
+| `NavigationMenu.Link` | `a` | A link, in the row or in a panel. |
+
+## Options
+
+### NavigationMenu.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `string` |  | Which panel is open, `''` for none, when you keep it. |
+| `defaultValue` | `string` | none | Which panel is open at first. |
+| `onValueChange` | `(value) => void` |  | Runs with the open panel, `''` when all are closed. |
+
+### NavigationMenu.Item
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `string` | made for you | Its own name in the menu. You need one only when you keep what is open. |
+
+### NavigationMenu.Link
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `active` | `boolean` | `false` | This is the page you are on. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+Either the component keeps its state, or you do: [who keeps the state](state.md).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `NavigationMenu.Trigger` | `data-state` (`open`, `closed`) | `aria-expanded`, `aria-controls` |
+| `NavigationMenu.Content` |  | `aria-labelledby` |
+| `NavigationMenu.Link` |  | `aria-current="page"` |

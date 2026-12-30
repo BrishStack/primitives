@@ -32,3 +32,26 @@ The classes are only an example: the list has no border or width of its own.
 | Key | Does |
 | --- | --- |
 | arrows, PageUp, PageDown, Home, End | scrolls, as the browser does |
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Options
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `itemSize` | `number` or `(index) => number` | needed | The height of an item, in pixels: one number, or a function that gives it for each index. |
+| `overscan` | `number` | `3` | How many more items are kept above and below. |
+| `count` | `number` | needed | How many items there are. |
+| `height` | `number` | needed | The height of the box, in pixels. |
+| `children` | `(index) => elements` | needed | Draws one item. It gets the index. |
+
+It draws `div`, and takes all that this element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| a `div` in it |  | `role="list"`, `aria-label`, `aria-labelledby` |
+| a `div` in it |  | `role="listitem"`, `aria-posinset`, `aria-setsize` |

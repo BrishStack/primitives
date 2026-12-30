@@ -44,3 +44,14 @@ If the whole page is right to left, `<html dir="rtl">` is enough and you do not 
 ## Keys
 
 None: it takes no focus.
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Options
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `dir` | `'ltr'`, `'rtl'` | needed | The direction of the text inside. |
+| `locale` | `string` | the browser’s | The language of the dates and numbers inside. |
+
+It draws `div`, and takes all that this element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).

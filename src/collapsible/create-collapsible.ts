@@ -1,6 +1,7 @@
 import { untrack } from '@brishstack/js';
 import { createControllable } from '../internal/controllable.js';
 import { createIds } from '../internal/ids.js';
+import { withData } from '../internal/with-data.js';
 
 export interface CollapsibleOptions {
   open?: (() => boolean | undefined) | undefined;
@@ -35,7 +36,7 @@ export function createCollapsible(options: CollapsibleOptions = {}) {
       return data;
     },
     getTriggerProps() {
-      return Object.defineProperties(
+      return withData(
         {
           id: ids.trigger,
           get 'aria-expanded'() {
@@ -47,11 +48,11 @@ export function createCollapsible(options: CollapsibleOptions = {}) {
           },
           onClick: () => setOpen(!untrack(open)),
         },
-        Object.getOwnPropertyDescriptors(data),
+        data,
       );
     },
     getContentProps() {
-      return Object.defineProperties({ id: ids.content }, Object.getOwnPropertyDescriptors(data));
+      return withData({ id: ids.content }, data);
     },
   };
 }

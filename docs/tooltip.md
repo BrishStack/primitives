@@ -23,44 +23,13 @@ export default () => (
 
 The classes are only an example: the parts have no styles of their own.
 
-## Parts
-
-| Part | Renders | What it does |
-| --- | --- | --- |
-| `Tooltip.Provider` | nothing | Optional. Shares delays between its tooltips, so that after one closes the next opens at once. |
-| `Tooltip.Root` | nothing | Owns the state. |
-| `Tooltip.Trigger` | `button` | The element described. |
-| `Tooltip.Content` | `div` | The text, in the page body, with `role="tooltip"`. |
-
-`Trigger` and `Content` accept `as` and `render`. The trigger keeps its own `aria-describedby` and adds the tooltip's while it is open. The accessible name of an icon button still needs its own `aria-label`: a tooltip describes, it does not name.
-
-## Options
-
-| `Root` option | Default | Meaning |
-| --- | --- | --- |
-| `open`, `defaultOpen`, `onOpenChange` | | Controlled and uncontrolled state. |
-| `openDelay` | `700` | Hover time before it opens, in ms. |
-| `closeDelay` | `300` | Time before it closes after the pointer leaves, so it can be moved onto. |
-| `placement` | `'top'` | As in [Popover](popover.md). |
-| `offset` | `0` | The gap to the trigger. |
-| `disabled` | `false` | It never opens. |
-| `dir` | the trigger's | |
-
-`Provider` takes `openDelay`, `closeDelay` and `skipDelay` (`300`).
-
 ## Behaviour
 
+- It describes, it does not name: an icon button still needs its own `aria-label`.
 - Opens at once on keyboard focus; a mouse click does not open it.
 - Closes on pointer leave, blur, Escape, and a press on the trigger (and stays closed until the pointer leaves).
 - Hovering the content keeps it open (WCAG 1.4.13: the content can be hovered and dismissed).
 - Escape closes the tooltip first, not a dialog underneath. It does not block presses outside.
-
-## Attributes it sets
-
-| Part | Attributes |
-| --- | --- |
-| Trigger | `aria-describedby` (while open), `data-state` |
-| Content | `role="tooltip"`, `id`, `data-state`, `data-placement`, and its position as inline style |
 
 ## Keys
 
@@ -68,3 +37,54 @@ The classes are only an example: the parts have no styles of their own.
 | --- | --- |
 | Tab to the trigger | shows it |
 | Escape | hides it |
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `Tooltip.Provider` | nothing | You can leave it out. Its tooltips share their delays: after one closes, the next opens at once. |
+| `Tooltip.Root` | nothing | Opens and closes it, after a moment. |
+| `Tooltip.Trigger` | `button` | What the text is about. |
+| `Tooltip.Content` | `div` | The text, at the end of the page. |
+
+## Options
+
+### Tooltip.Provider
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `openDelay` | `number` | `700` | As on `Root`, for all inside. |
+| `closeDelay` | `number` | `300` | As on `Root`, for all inside. |
+| `skipDelay` | `number` | `300` | After one closes, the next opens at once within this time, in milliseconds. |
+
+### Tooltip.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `open` | `boolean` |  | Whether it is open, when you keep that. |
+| `defaultOpen` | `boolean` | `false` | Whether it is open at first. |
+| `onOpenChange` | `(open) => void` |  | Runs each time it should open or close. |
+| `openDelay` | `number` | `700` | How long the mouse must rest on it before it opens, in milliseconds. |
+| `closeDelay` | `number` | `300` | How long it stays after the mouse has left, in milliseconds. |
+| `placement` | `top`, `right`, `bottom`, `left`, each also with `-start` or `-end` | `'top'` | Where it stands, seen from the trigger. |
+| `offset` | `number` | `0` | The gap to the trigger, in pixels. |
+| `disabled` | `boolean` | `false` | It never opens. |
+| `dir` | `'ltr'`, `'rtl'` | that of the page around it | The direction of the text: `start` and `end` follow it. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+Either the component keeps its state, or you do: [who keeps the state](state.md).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `Tooltip.Trigger` | `data-state` (`open`, `closed`) | `aria-describedby` |
+| `Tooltip.Content` | `data-state` (`open`, `closed`), `data-placement`, `--anchor-width` | `role="tooltip"` |
+
+- `data-placement`: where it really stands, also when it had to go to the other side.
+- `--anchor-width`: the width of what it stands next to.

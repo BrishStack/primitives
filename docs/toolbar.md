@@ -43,3 +43,34 @@ Arrows, Home and End move between controls. Set `orientation="vertical"` for a c
 | Tab | moves on; the set is one stop |
 
 Left and Right swap in right-to-left.
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `Toolbar.Root` | `div` | The row. Give it a name with `aria-label`. |
+| `Toolbar.Button` | `button` | A button in the row. |
+| `Toolbar.Link` | `a` | A link in the row. |
+| `Toolbar.Separator` | `div` | A line between groups: it runs across the toolbar. |
+
+## Options
+
+### Toolbar.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | Which way it runs. The arrow keys follow. |
+| `loop` | `boolean` | `true` | After the last one, an arrow key goes to the first. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `Toolbar.Root` |  | `role="toolbar"`, `aria-orientation` (`horizontal`, `vertical`) |
+| `Toolbar.Separator` | `data-orientation` (`horizontal`, `vertical`) | `role` (`none`, `separator`), `aria-orientation="vertical"` |

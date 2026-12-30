@@ -34,3 +34,26 @@ The classes are only an example: the button has no styles of its own.
 | Key | Does |
 | --- | --- |
 | Enter, Space | presses or releases |
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Options
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `pressed` | `boolean` |  | Whether it is pressed, when you keep that. |
+| `defaultPressed` | `boolean` | `false` | Whether it is pressed at first. |
+| `onPressedChange` | `(pressed) => void` |  | Runs with the new state. |
+| `disabled` | `boolean` | `false` | It cannot be used. |
+
+It draws `button`, and takes all that this element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+Either the component keeps its state, or you do: [who keeps the state](state.md).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `Toggle` | `data-state` (`on`, `off`), `data-disabled` | `aria-pressed` |

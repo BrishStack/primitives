@@ -1,5 +1,6 @@
 import { untrack } from '@brishstack/js';
 import { createControllable } from '../internal/controllable.js';
+import { withData } from '../internal/with-data.js';
 
 export type CheckedState = boolean | 'indeterminate';
 
@@ -35,7 +36,7 @@ export function createCheckbox(options: CheckboxOptions = {}) {
     setChecked: (value: CheckedState) => setChecked(value),
     state,
     getProps() {
-      return Object.defineProperties(
+      return withData(
         {
           role: 'checkbox' as const,
           get 'aria-checked'() {
@@ -54,7 +55,7 @@ export function createCheckbox(options: CheckboxOptions = {}) {
             if (event.key === 'Enter') event.preventDefault();
           },
         },
-        Object.getOwnPropertyDescriptors(data),
+        data,
       );
     },
     getIndicatorProps() {

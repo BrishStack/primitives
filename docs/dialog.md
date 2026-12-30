@@ -34,53 +34,7 @@ export default () => {
 };
 ```
 
-The classes are only an example: the parts have no styles of their own. Style them with the attributes they set (below).
-
-## Parts
-
-| Part | Renders | What it does |
-| --- | --- | --- |
-| `Dialog.Root` | nothing | Owns the open state and the options. |
-| `Dialog.Trigger` | `button` | Opens the dialog. |
-| `Dialog.Overlay` | `div` | The backdrop, in the page body. Only rendered when the dialog is modal. |
-| `Dialog.Content` | `div` | The dialog itself, in the page body, with `role="dialog"`. |
-| `Dialog.Title` | `h2` | Names the dialog. Required: a dialog without one warns in development. |
-| `Dialog.Description` | `p` | Describes it. Optional. |
-| `Dialog.Close` | `button` | Closes the dialog. |
-
-Every part accepts `as` (a tag name or a component) and `render` (a function that receives the part's props), and passes every other prop to its element.
-
-```tsx
-import { Dialog } from '@brishstack/primitives/dialog';
-
-export const AsLink = () => (
-  <Dialog.Trigger as="a" {...{ href: '#edit' }}>
-    Edit
-  </Dialog.Trigger>
-);
-
-export const AsButton = () => (
-  <Dialog.Trigger render={(props) => <button {...props} class="btn btn-primary" />}>
-    Edit
-  </Dialog.Trigger>
-);
-```
-
-## Options (on `Dialog.Root`)
-
-| Option | Default | Meaning |
-| --- | --- | --- |
-| `open` | | The open state, when you own it (controlled). |
-| `defaultOpen` | `false` | The starting state, when the dialog owns it. |
-| `onOpenChange` | | Called with each requested change. When you own `open`, the dialog changes only when you change it. |
-| `modal` | `true` | Trap focus, lock scroll and hide the page behind. `false` makes it a non-modal dialog: focus can leave, and moving focus outside closes it. |
-| `closeOnEscape` | `true` | |
-| `closeOnOutsidePress` | `true` | |
-| `labels` | | `{ close }`: the accessible name of a `Dialog.Close` that has no text. |
-| `onOpenAutoFocus` | | Called before focus moves in. `event.preventDefault()` leaves focus where it is. |
-| `onCloseAutoFocus` | | Called before focus returns to the trigger. `event.preventDefault()` leaves focus where it is. |
-| `onEscapeKeyDown` | | `event.preventDefault()` keeps the dialog open. |
-| `onPointerDownOutside` | | `event.preventDefault()` keeps the dialog open. |
+The classes are only an example: the parts have no styles of their own. Style them with [the attributes they set](#attributes).
 
 ## Controlled and uncontrolled
 
@@ -106,6 +60,58 @@ export const Saved = () => {
 ```
 
 If you own the state and your handler refuses a change, the dialog stays as it is.
+
+## Close on Escape, or ask first
+
+Escape and a press outside close a dialog. `closeOnEscape={false}` and `closeOnOutsidePress={false}` turn that off. To stop it only sometimes, such as while something is not saved, look at each request in `onOpenChange`:
+
+```tsx
+import { signal } from '@brishstack/js';
+import { Dialog } from '@brishstack/primitives/dialog';
+
+export const Note = () => {
+  const [open, setOpen] = signal(false);
+  const [text, setText] = signal('');
+  const change = (next: boolean) => {
+    if (!next && text() && !confirm('Throw your note away?')) return;
+    setOpen(next);
+  };
+
+  return (
+    <Dialog.Root open={open()} onOpenChange={change}>
+      <Dialog.Trigger>Write a note</Dialog.Trigger>
+      <Dialog.Content>
+        <Dialog.Title>A note</Dialog.Title>
+        <textarea
+          aria-label="Note"
+          value={text()}
+          onInput={(event) => setText(event.currentTarget.value)}
+        />
+      </Dialog.Content>
+    </Dialog.Root>
+  );
+};
+```
+
+## Another element
+
+Each part draws an element of its own. `as` names another tag, or a component of yours. `render` is a function that gets the attributes, and you draw:
+
+```tsx
+import { Dialog } from '@brishstack/primitives/dialog';
+
+export const AsLink = () => (
+  <Dialog.Trigger as="a" {...{ href: '#edit' }}>
+    Edit
+  </Dialog.Trigger>
+);
+
+export const AsButton = () => (
+  <Dialog.Trigger render={(props) => <button {...props} class="btn btn-primary" />}>
+    Edit
+  </Dialog.Trigger>
+);
+```
 
 ## Animating
 
@@ -163,21 +169,59 @@ Focus, the layer, scroll locking and hiding the page work as soon as the element
 | Escape | dialog open | Closes it, unless `closeOnEscape` is off or the handler prevents it. |
 | Enter, Space | on `Dialog.Close` | Closes it. |
 
-## Attributes it sets
-
-| Part | Attributes |
-| --- | --- |
-| Trigger | `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls`, `data-state` |
-| Content | `role="dialog"`, `aria-modal="true"` (modal only), `aria-labelledby` (when a `Title` is mounted), `aria-describedby` (when a `Description` is mounted), `tabindex="-1"`, `data-state` |
-| Overlay | `data-state` |
-| Close | `aria-label` from `labels.close`, only when it has no text |
-| the page | While a modal dialog is open, the page's other top-level elements get `aria-hidden="true"` and `inert`, and the page's `overflow` is `hidden`. All of it is undone on close. Live regions (`aria-live`) are left alone. |
-
-The ids of the content, title and description are generated; an id you set on those parts is replaced, because ARIA attributes point to them. An id on the trigger, overlay or close button is kept.
-
 ## Accessibility notes
 
+- While a dialog is open, the rest of the page has `inert` and `aria-hidden="true"`, and does not scroll. Regions with `aria-live` are left alone. All of it is undone when it closes.
+- The ids of the content, the title and the description are made for you. An id of yours on those three is replaced, because the `aria-` attributes point to them.
 - Follows the [WAI-ARIA Authoring Practices dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
 - Give every dialog a `Dialog.Title`. In development a missing one warns.
 - A `Dialog.Close` with only an icon needs `labels.close`.
 - In Safari on macOS, Tab skips buttons unless the user holds Option, as for the rest of the page. The focus trap still keeps focus inside.
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `Dialog.Root` | nothing | Holds the state. |
+| `Dialog.Trigger` | `button` | Opens the window. |
+| `Dialog.Overlay` | `div` | What lies between the page and the window. It is there only while the page behind cannot be used. |
+| `Dialog.Content` | `div` | The window, at the end of the page. |
+| `Dialog.Title` | `h2` | The name of the window. It needs one. |
+| `Dialog.Description` | `p` | More about it, read out after the title. |
+| `Dialog.Close` | `button` | Closes it. With only an icon in it, it needs a name. |
+
+## Options
+
+### Dialog.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `open` | `boolean` |  | Whether it is open, when you keep that. |
+| `defaultOpen` | `boolean` | `false` | Whether it is open at first. |
+| `onOpenChange` | `(open) => void` |  | Runs each time it should open or close. |
+| `modal` | `boolean` | `true` | The page behind cannot be used: the focus stays inside, and the page does not scroll. With `false`, moving the focus out closes the dialog. |
+| `closeOnEscape` | `boolean` | `true` | Escape closes it. |
+| `closeOnOutsidePress` | `boolean` | `true` | A press outside closes it. |
+| `labels` | `{ close }` |  | `close` is the name of a `Dialog.Close` without text. |
+| `onOpenAutoFocus` | `(event) => void` |  | Runs before the focus moves in. `event.preventDefault()` leaves it where it is. |
+| `onCloseAutoFocus` | `(event) => void` |  | Runs before the focus goes back. `event.preventDefault()` leaves it where it is. |
+| `onEscapeKeyDown` | `(event) => void` |  | Runs when Escape is pressed. `event.preventDefault()` keeps it open. |
+| `onPointerDownOutside` | `(event) => void` |  | Runs on a press outside. `event.preventDefault()` keeps it open. |
+| `requireTitle` | `boolean` | `true` | Warns while you develop when there is no `Title`. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+Either the component keeps its state, or you do: [who keeps the state](state.md).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `Dialog.Trigger` | `data-state` (`open`, `closed`) | `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls` |
+| `Dialog.Overlay` | `data-state` (`open`, `closed`) |  |
+| `Dialog.Content` | `data-state` (`open`, `closed`) | `role="dialog"`, `aria-modal`, `aria-labelledby`, `aria-describedby` |
+| `Dialog.Close` |  | `aria-label` |

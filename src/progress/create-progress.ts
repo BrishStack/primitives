@@ -1,3 +1,5 @@
+import { withData } from '../internal/with-data.js';
+
 export interface ProgressOptions {
   /** How far along, from 0 to `max`. `undefined` or `null` means it is not known. */
   value?: (() => number | null | undefined) | undefined;
@@ -36,7 +38,7 @@ export function createProgress(options: ProgressOptions = {}) {
     max,
     state,
     getRootProps() {
-      return Object.defineProperties(
+      return withData(
         {
           role: 'progressbar' as const,
           'aria-valuemin': 0,
@@ -52,7 +54,7 @@ export function createProgress(options: ProgressOptions = {}) {
             return options.getValueLabel?.(v, max()) ?? `${Math.round((v / max()) * 100)}%`;
           },
         },
-        Object.getOwnPropertyDescriptors(data),
+        data,
       );
     },
     getIndicatorProps() {

@@ -67,3 +67,39 @@ The classes are only an example: the parts have no styles of their own.
 | --- | --- |
 | Space | checks or unchecks |
 | Enter | nothing, as for a native checkbox |
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `Checkbox.Root` | `button` | Holds the state. |
+| `Checkbox.Indicator` | `span` | Rendered only while the checkbox is checked or mixed: put the tick or the dash here. |
+
+## Options
+
+### Checkbox.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `string` | `'on'` | What a form gets when it is ticked. |
+| `checked` | `'indeterminate'` or `false` or `true` |  | `true`, `false` or `indeterminate`, when you keep it. |
+| `defaultChecked` | `'indeterminate'` or `false` or `true` | `false` | Whether it is on at first. |
+| `onCheckedChange` | `(checked) => void` |  | Runs with the new state. |
+| `name` | `string` |  | Its name in a form. Without one, a form does not get it. |
+| `disabled` | `boolean` | `false` | It cannot be used. |
+| `required` | `boolean` | `false` | A form is not sent while it is not ticked. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+Either the component keeps its state, or you do: [who keeps the state](state.md).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `Checkbox.Root` | `data-state` (`checked`, `indeterminate`, `unchecked`), `data-disabled` | `role="checkbox"`, `aria-checked`, `aria-required` |
+| `Checkbox.Indicator` | `data-state` (`checked`, `indeterminate`, `unchecked`), `data-disabled` |  |

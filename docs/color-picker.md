@@ -45,3 +45,46 @@ The value is `#rrggbb`; there is no opacity yet. With `name` it submits with a f
 | Home, End | the ends of saturation or hue |
 
 Left and Right swap in right-to-left.
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `ColorPicker.Root` | `div` | Holds the state. |
+| `ColorPicker.Area` | `div` | The square of saturation (across) and brightness (up). Size and paint it with CSS; `--bs-color-hue`, `--bs-color-x` and `--bs-color-y` carry the hue and the thumb's place. Name it with `aria-label`. |
+| `ColorPicker.Hue` | `div` | The strip of hues. `--bs-color-x` carries the thumb's place. Name it with `aria-label`. |
+| `ColorPicker.Input` | `input` | The hex value, editable. Name it with `aria-label`. |
+| `ColorPicker.Swatch` | `span` | A patch of the chosen colour. |
+
+## Options
+
+### ColorPicker.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `string` |  | The colour, such as `#0f766e`, when you keep it. |
+| `defaultValue` | `string` | `'#000000'` | The colour at first. |
+| `onValueChange` | `(value) => void` |  | Runs with the new value, each time it should change. |
+| `name` | `string` |  | Its name in a form. Without one, a form does not get it. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+Either the component keeps its state, or you do: [who keeps the state](state.md).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `ColorPicker.Area` | `--bs-color-hue`, `--bs-color-x`, `--bs-color-y` | `role="slider"`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext` |
+| `ColorPicker.Hue` | `--bs-color-x` | `role="slider"`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow` |
+| `ColorPicker.Input` | `data-value` |  |
+| `ColorPicker.Swatch` | `data-value` |  |
+
+- `data-value`: its value.
+- `--bs-color-hue`: the hue, from `0` to `360`.
+- `--bs-color-x`: where the thumb is, across.
+- `--bs-color-y`: where the thumb is, down.

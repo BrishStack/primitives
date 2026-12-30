@@ -39,3 +39,40 @@ A panel whose content does not fit scrolls, and only then Tab stops at it, so th
 | Enter | takes the first panel to `min`, and back |
 
 Left and Right swap in right-to-left.
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `Splitter.Root` | `div` | Holds the state. |
+| `Splitter.Panel` | `div` | The first panel takes its share; the second takes the rest. While one scrolls, Tab stops at it. |
+| `Splitter.Handle` | `div` | The divider. Name it with `aria-label`. |
+
+## Options
+
+### Splitter.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `size` | `number` |  | The share of the first panel, in percent, when you keep it. |
+| `defaultSize` | `number` | `50` | The share of the first panel at first. |
+| `onSizeChange` | `(size) => void` |  | Runs with the new share. |
+| `min` | `number` | `0` | The smallest share of the first panel. |
+| `max` | `number` | `100` | The largest share of the first panel. |
+| `step` | `number` | `1` | How much one press of an arrow changes. |
+| `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | `horizontal` puts the panels side by side. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+Either the component keeps its state, or you do: [who keeps the state](state.md).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `Splitter.Root` | `data-orientation` (`horizontal`, `vertical`) |  |
+| `Splitter.Handle` |  | `role="separator"`, `aria-orientation` (`horizontal`, `vertical`), `aria-controls`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax` |

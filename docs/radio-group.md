@@ -46,3 +46,48 @@ Arrows move and choose, as native radios do (all four arrows; left and right swa
 | Tab | moves on; the set is one stop |
 
 Left and Right swap in right-to-left.
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `RadioGroup.Root` | `div` | Holds the state. |
+| `RadioGroup.Item` | `button` | One round button. |
+| `RadioGroup.Indicator` | `span` | Rendered only in the checked item. |
+
+## Options
+
+### RadioGroup.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `string` |  | The `value` of the chosen item, when you keep it. |
+| `defaultValue` | `string` | nothing | What is chosen at first, when the component keeps it. |
+| `onValueChange` | `(value) => void` |  | Runs with the new value, each time it should change. |
+| `disabled` | `boolean` | `false` | It cannot be used. |
+| `required` | `boolean` | `false` | A form is not sent while it is empty. |
+| `orientation` | `'horizontal'`, `'vertical'` |  | Which way it runs, for screen readers and your style. All four arrows work. |
+| `loop` | `boolean` | `true` | After the last one, an arrow key goes to the first. |
+| `name` | `string` |  | Its name in a form. Without one, a form does not get it. |
+
+### RadioGroup.Item
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `string` | needed | Its own name in the set. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+Either the component keeps its state, or you do: [who keeps the state](state.md).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `RadioGroup.Root` | `data-orientation` (`horizontal`, `vertical`) | `role="radiogroup"`, `aria-orientation` (`horizontal`, `vertical`), `aria-required` |
+| `RadioGroup.Item` | `data-state` (`checked`, `unchecked`), `data-disabled` | `role="radio"`, `aria-checked` |
+| `RadioGroup.Indicator` | `data-state="checked"` |  |

@@ -22,32 +22,9 @@ export default () => (
 
 The classes are only an example: the parts have no styles of their own.
 
-## Parts
+## The arrow
 
-| Part | Renders | What it does |
-| --- | --- | --- |
-| `Popover.Root` | nothing | Owns the state and the placement. |
-| `Popover.Trigger` | `button` | Toggles it. |
-| `Popover.Anchor` | `div` | Optional: place the popover against this, not the trigger. |
-| `Popover.Content` | `div` | The panel, in the page body, with `role="dialog"`. |
-| `Popover.Arrow` | `span` | Optional pointer, placed along the edge that faces the anchor. Style it for each `data-placement`: a `left` or `right` popover can need `top` and `bottom` too. |
-| `Popover.Close` | `button` | Closes it. |
-
-Every part accepts `as` and `render`.
-
-## Options
-
-Everything [Dialog](dialog.md) takes (`open`, `defaultOpen`, `onOpenChange`, `closeOnEscape`, `closeOnOutsidePress`, the focus and dismiss callbacks, `labels`), and:
-
-| Option | Default | Meaning |
-| --- | --- | --- |
-| `modal` | `false` | `true` traps focus, locks scroll and hides the page, as a Dialog does. |
-| `placement` | `'bottom'` | `top`, `right`, `bottom`, `left`, each also `-start` or `-end`. |
-| `offset` | `0` | The gap to the anchor. |
-| `flip` | `true` | Switch to the other side when there is no room. With room at neither `left` nor `right`, it goes under or over the anchor, unless `shift` is `false`. |
-| `shift` | `0` | Keep this far from the viewport edge. `false` is off. |
-| `dir` | the anchor's | `start` and `end` swap in right-to-left. |
-| `arrowSize` | `10` | The arrow's size, to place it. |
+`Popover.Arrow` is placed along the edge that faces the button. Which edge that is changes when there is no room, so style it for each `data-placement`, as above. A panel at the `left` or `right` needs its other two edges as well.
 
 ## Accessible name
 
@@ -65,10 +42,57 @@ Opening moves focus to the first tabbable element inside. Closing with Escape or
 | Tab, Shift+Tab | Moves through the content, and out of it, which closes a non-modal popover. |
 | Escape | Closes the top layer only: a popover inside a dialog closes first. |
 
-## Attributes it sets
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
 
-| Part | Attributes |
-| --- | --- |
-| Trigger | `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls`, `data-state` |
-| Content | `role="dialog"`, `data-state`, `data-placement`, and its position as inline style, with `--anchor-width`: the width of what it is next to |
-| Arrow | `data-placement`, `aria-hidden`; its `left` or `top` as inline style. Give it `position` on the other axis in CSS. |
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `Popover.Root` | nothing | Knows whether it is open, and where it stands. |
+| `Popover.Trigger` | `button` | Opens and closes it. |
+| `Popover.Anchor` | `div` | Positions the popover against this instead of the trigger. |
+| `Popover.Content` | `div` | The panel, at the end of the page. |
+| `Popover.Arrow` | `span` | A small pointer at the anchor. It is placed along the edge facing the anchor; style that edge with `data-placement`. |
+| `Popover.Close` | `button` | Closes it. With only an icon in it, it needs a name. |
+
+## Options
+
+### Popover.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `open` | `boolean` |  | Whether it is open, when you keep that. |
+| `defaultOpen` | `boolean` | `false` | Whether it is open at first. |
+| `onOpenChange` | `(open) => void` |  | Runs each time it should open or close. |
+| `modal` | `boolean` | `false` | The page behind cannot be used, as with a Dialog. |
+| `closeOnEscape` | `boolean` | `true` | Escape closes it. |
+| `closeOnOutsidePress` | `boolean` | `true` | A press outside closes it. |
+| `labels` | `{ close }` |  | `close` is the name of a `Popover.Close` without text. |
+| `onOpenAutoFocus` | `(event) => void` |  | Runs before the focus moves in. `event.preventDefault()` leaves it where it is. |
+| `onCloseAutoFocus` | `(event) => void` |  | Runs before the focus goes back. `event.preventDefault()` leaves it where it is. |
+| `onEscapeKeyDown` | `(event) => void` |  | Runs when Escape is pressed. `event.preventDefault()` keeps it open. |
+| `onPointerDownOutside` | `(event) => void` |  | Runs on a press outside. `event.preventDefault()` keeps it open. |
+| `placement` | `top`, `right`, `bottom`, `left`, each also with `-start` or `-end` | `'bottom'` | Where it stands, seen from the button or the `Anchor`. |
+| `offset` | `number` | `0` | The gap to the button, in pixels. |
+| `flip` | `boolean` | `true` | Goes to the other side when there is no room. With no room at the left or the right, it goes under or over, unless `shift` is `false`. |
+| `shift` | `number` or `false` | `0` | Stays this far from the edge of the window. `false` turns it off. |
+| `dir` | `'ltr'`, `'rtl'` | that of the page around it | The direction of the text: `start` and `end` follow it. |
+| `arrowSize` | `number` | `10` | The size of the arrow, to place it well. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+Either the component keeps its state, or you do: [who keeps the state](state.md).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `Popover.Trigger` | `data-state` (`open`, `closed`) | `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls` |
+| `Popover.Content` | `data-state` (`open`, `closed`), `data-placement`, `--anchor-width` | `role="dialog"`, `aria-modal`, `aria-labelledby`, `aria-describedby`, `aria-label` |
+| `Popover.Arrow` | `data-placement` | `aria-hidden` |
+| `Popover.Close` |  | `aria-label` |
+
+- `data-placement`: where it really stands, also when it had to go to the other side.
+- `--anchor-width`: the width of what it stands next to.

@@ -70,3 +70,54 @@ export const PageLink = (props: { page: number }) => (
 Each button is its own tab stop.
 
 A previous or next button with nowhere to go is marked `aria-disabled` and `data-disabled` rather than `disabled`, so it keeps the focus. Style it with `[data-disabled]`.
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `Pagination.Root` | `nav` | Knows the page. Give it a name with `aria-label`. |
+| `Pagination.Items` | `span` | The page numbers to show: `children(page)` for each, and a hidden ellipsis for gaps. |
+| `Pagination.Item` | `button` | The button of one page. |
+| `Pagination.Previous` | `button` | To the page before. |
+| `Pagination.Next` | `button` | To the page after. |
+
+## Options
+
+### Pagination.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `page` | `number` |  | Which page shows, from `1`, when you keep it. |
+| `defaultPage` | `number` | `1` | Which page shows at first. |
+| `onPageChange` | `(page) => void` |  | Runs with the number of the page. |
+| `siblings` | `number` | `1` | How many pages stand on each side of the one that shows. |
+| `count` | `number` | needed | How many pages there are. |
+
+### Pagination.Items
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `children` | `(page) => elements` | needed | Draws one page. It gets the number. |
+
+### Pagination.Item
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `page` | `number` | needed | The number of the page it goes to. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+Either the component keeps its state, or you do: [who keeps the state](state.md).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `Pagination.Items` |  | `aria-hidden` |
+| `Pagination.Item` | `data-disabled`, `data-state="active"` | `aria-disabled`, `aria-current="page"` |
+| `Pagination.Previous` | `data-disabled`, `data-state="active"` | `aria-disabled`, `aria-current="page"` |
+| `Pagination.Next` | `data-disabled`, `data-state="active"` | `aria-disabled`, `aria-current="page"` |

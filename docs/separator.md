@@ -25,3 +25,22 @@ The classes are only an example: the part has no styles of its own, so nothing s
 ## Keys
 
 None: it takes no focus.
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Options
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | Which way it runs. The arrow keys follow. |
+| `decorative` | `boolean` | `false` | It is there only for the eye, and screen readers skip it. |
+
+It draws `div`, and takes all that this element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `Separator` | `data-orientation` (`horizontal`, `vertical`) | `role` (`none`, `separator`), `aria-orientation="vertical"` |

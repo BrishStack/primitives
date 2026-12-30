@@ -51,3 +51,50 @@ The classes are only an example: the parts have no size or colour of their own.
 | Home, End | the bounds, or as far as the thumb beside it |
 
 Left and Right swap in right-to-left.
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `Slider.Root` | `div` | Holds the numbers. A press anywhere on it moves the nearest thumb. |
+| `Slider.Track` | `div` | The line. |
+| `Slider.Range` | `div` | The filled part of the track, between the thumbs or from the start. |
+| `Slider.Thumb` | `span` | A handle. Name each with `aria-label`, and give range sliders `index`. |
+
+## Options
+
+### Slider.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `number[]` |  | One number for each thumb, when you keep them. |
+| `defaultValue` | `number[]` | one thumb, at `min` | One number for each thumb at first. |
+| `onValueChange` | `(value) => void` |  | Runs as the value changes, also while it is dragged. |
+| `onValueCommit` | `(value) => void` |  | Runs when a drag ends, or a key has set the value. |
+| `min` | `number` | `0` | The start of the line. |
+| `max` | `number` | `100` | The end of the line. |
+| `step` | `number` | `1` | How much one press of an arrow changes. |
+| `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | Which way it runs. The arrow keys follow. |
+| `disabled` | `boolean` | `false` | It cannot be used. |
+| `name` | `string` |  | Its name in a form. Without one, a form does not get it. |
+
+### Slider.Thumb
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `index` | `number` | `0` | Which number it shows, from `0`. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+Either the component keeps its state, or you do: [who keeps the state](state.md).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `Slider.Root` | `data-orientation` (`horizontal`, `vertical`), `data-disabled` |  |
+| `Slider.Thumb` |  | `role="slider"`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-orientation` (`horizontal`, `vertical`), `aria-disabled` |

@@ -41,3 +41,45 @@ Arrows, Home and End move; Space or Enter presses. `type="single"` (default) pre
 | Tab | moves on; the set is one stop |
 
 Left and Right swap in right-to-left.
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `ToggleGroup.Root` | `div` | Knows what is pressed. Give it a name with `aria-label`. |
+| `ToggleGroup.Item` | `button` | One of them. |
+
+## Options
+
+### ToggleGroup.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `string` or `string[]` |  | What is pressed, or a list with `multiple`, when you keep it. |
+| `defaultValue` | `string` or `string[]` | nothing | What is pressed at first, or a list with `multiple`. |
+| `onValueChange` | `(value) => void` |  | Runs with what is pressed (`''` for none), or the list. |
+| `type` | `'multiple'`, `'single'` | `'single'` | Whether one can be pressed, or any number. |
+| `disabled` | `boolean` | `false` | It cannot be used. |
+| `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` | Which way it runs. The arrow keys follow. |
+| `loop` | `boolean` | `true` | After the last one, an arrow key goes to the first. |
+
+### ToggleGroup.Item
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `string` | needed | Its own name in the set. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+Either the component keeps its state, or you do: [who keeps the state](state.md).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `ToggleGroup.Root` | `data-orientation` (`horizontal`, `vertical`) | `role="group"` |
+| `ToggleGroup.Item` | `data-state` (`on`, `off`), `data-disabled` | `aria-pressed` |

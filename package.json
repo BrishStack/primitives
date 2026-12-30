@@ -241,6 +241,7 @@
     "coverage": "vitest run --coverage --project node --project dom --project \"browser (chromium)\"",
     "typecheck": "\"${TSC:-tsc}\" --noEmit",
     "build": "\"${TSC:-tsc}\" -p tsconfig.build.json && bsc src --out-dir dist",
+    "guides": "node scripts/guides.mjs",
     "size": "node scripts/size.mjs",
     "lint": "biome lint .",
     "format": "biome format --write .",

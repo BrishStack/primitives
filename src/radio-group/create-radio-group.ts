@@ -2,6 +2,7 @@ import { createTabStop } from '../internal/tab-stop.js';
 import { untrack } from '@brishstack/js';
 import { createControllable } from '../internal/controllable.js';
 import { COLLECTION, ITEM, onRovingKey } from '../internal/roving.js';
+import { withData } from '../internal/with-data.js';
 
 export interface RadioGroupOptions {
   value?: (() => string | undefined) | undefined;
@@ -55,7 +56,7 @@ export function createRadioGroup(options: RadioGroupOptions = {}) {
           return off() ? '' : undefined;
         },
       };
-      return Object.defineProperties(
+      return withData(
         {
           role: 'radio' as const,
           [ITEM]: '',
@@ -76,7 +77,7 @@ export function createRadioGroup(options: RadioGroupOptions = {}) {
             if (next) untrack(() => next.click());
           },
         },
-        Object.getOwnPropertyDescriptors(data),
+        data,
       );
     },
   };

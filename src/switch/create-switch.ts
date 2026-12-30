@@ -1,5 +1,6 @@
 import { untrack } from '@brishstack/js';
 import { createControllable } from '../internal/controllable.js';
+import { withData } from '../internal/with-data.js';
 
 export interface SwitchOptions {
   checked?: (() => boolean | undefined) | undefined;
@@ -30,7 +31,7 @@ export function createSwitch(options: SwitchOptions = {}) {
     checked,
     setChecked: (value: boolean) => setChecked(value),
     getProps() {
-      return Object.defineProperties(
+      return withData(
         {
           role: 'switch' as const,
           get 'aria-checked'() {
@@ -44,7 +45,7 @@ export function createSwitch(options: SwitchOptions = {}) {
           },
           onClick: () => setChecked(!untrack(checked)),
         },
-        Object.getOwnPropertyDescriptors(data),
+        data,
       );
     },
     getThumbProps() {

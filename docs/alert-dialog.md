@@ -46,15 +46,6 @@ The classes are only an example: the parts have no styles of their own.
 
 It is always modal. A missing Title, Description or Cancel warns in development.
 
-## Parts
-
-`Root`, `Trigger`, `Overlay`, `Content`, `Title`, `Description` are those of [Dialog](dialog.md), with the same options, except `modal` and `closeOnOutsidePress`, which are fixed.
-
-| Part | Renders | What it does |
-| --- | --- | --- |
-| `AlertDialog.Cancel` | `button` | Closes without doing anything. Focus starts here. |
-| `AlertDialog.Action` | `button` | Runs your `onClick`, then closes. Call `event.preventDefault()` to keep it open, for example while a request is running. |
-
 ## Without the components
 
 `createAlertDialog()` returns what `createDialog()` does, plus `getCancelProps()`, `getActionProps()` and `registerCancel()` for your Cancel button.
@@ -68,3 +59,47 @@ It is always modal. A missing Title, Description or Cancel warns in development.
 | Escape | Closes it, as Cancel does. |
 
 Follows the [WAI-ARIA alert dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/).
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Parts
+
+| Part | Draws | What it is |
+| --- | --- | --- |
+| `AlertDialog.Root` | nothing | Holds the state. |
+| `AlertDialog.Trigger` | `button` | Opens and closes it. |
+| `AlertDialog.Overlay` | `div` | What lies between the page and the window. It is there only while the page behind cannot be used. |
+| `AlertDialog.Content` | `div` | The window, at the end of the page. |
+| `AlertDialog.Title` | `h2` | The name of the window. It needs one. |
+| `AlertDialog.Description` | `p` | What is decided. It needs one. |
+| `AlertDialog.Cancel` | `button` | The safe way out. Focus starts here. |
+| `AlertDialog.Action` | `button` | Does the thing, then closes. Call `preventDefault()` in `onClick` to keep the dialog open. |
+
+## Options
+
+### AlertDialog.Root
+
+| Option | Takes | Default | What it does |
+| --- | --- | --- | --- |
+| `open` | `boolean` |  | Whether it is open, when you keep that. |
+| `defaultOpen` | `boolean` | `false` | Whether it is open at first. |
+| `onOpenChange` | `(open) => void` |  | Runs each time it should open or close. |
+| `closeOnEscape` | `boolean` | `true` | Escape does what `Cancel` does. |
+| `onOpenAutoFocus` | `(event) => void` |  | Runs before the focus moves in. `event.preventDefault()` leaves it where it is. |
+| `onCloseAutoFocus` | `(event) => void` |  | Runs before the focus goes back. `event.preventDefault()` leaves it where it is. |
+| `onEscapeKeyDown` | `(event) => void` |  | Runs when Escape is pressed. `event.preventDefault()` keeps it open. |
+| `onPointerDownOutside` | `(event) => void` |  | Runs on a press outside. It stays open. |
+
+A part that draws an element takes all that the element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+Either the component keeps its state, or you do: [who keeps the state](state.md).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `AlertDialog.Trigger` | `data-state` (`open`, `closed`) | `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls` |
+| `AlertDialog.Overlay` | `data-state` (`open`, `closed`) |  |
+| `AlertDialog.Content` | `data-state` (`open`, `closed`) | `role="alertdialog"`, `aria-modal`, `aria-labelledby`, `aria-describedby` |

@@ -29,3 +29,17 @@ It uses the browser's own scrollbars. With `aria-label` or `aria-labelledby` it 
 | Key | Does |
 | --- | --- |
 | arrows, PageUp, PageDown, Home, End, Space | scrolls, as the browser does |
+
+<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
+
+## Options
+
+It draws `div`, and takes all that this element takes, such as `class`, `id` and `onClick`. With `as` or `render` it draws [another element](dialog.md#another-element).
+
+## Attributes
+
+The parts set these. You style with the first, and screen readers read the second.
+
+| Part | For your styles | For screen readers |
+| --- | --- | --- |
+| `ScrollArea` |  | `role="region"` |
