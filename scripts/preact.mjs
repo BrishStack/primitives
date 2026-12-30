@@ -4,16 +4,16 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const files = [
-  ['src/react/make.ts', 'src/preact/make.ts'],
-  ['src/react/parts.ts', 'src/preact/parts.ts'],
-  ['src/react/direction.ts', 'src/preact/direction.ts'],
-  ['src/react/index.ts', 'src/preact/index.ts'],
-  ['test/any/demo.react.tsx', 'test/any/demo.preact.tsx'],
-  ['test/browser/any-react.test.ts', 'test/browser/any-preact.test.ts'],
-  ['test/browser/each-react.test.ts', 'test/browser/each-preact.test.ts'],
+  ['src/libraries/react/make.ts', 'src/libraries/preact/make.ts'],
+  ['src/libraries/react/parts.ts', 'src/libraries/preact/parts.ts'],
+  ['src/libraries/react/direction.ts', 'src/libraries/preact/direction.ts'],
+  ['src/libraries/react/index.ts', 'src/libraries/preact/index.ts'],
+  ['test/libraries/demo.react.tsx', 'test/libraries/demo.preact.tsx'],
+  ['test/browser/libraries/any-react.test.ts', 'test/browser/libraries/any-preact.test.ts'],
+  ['test/browser/libraries/each-react.test.ts', 'test/browser/libraries/each-preact.test.ts'],
   ['docs/react.md', 'docs/preact.md'],
-  ['docs/frameworks/react.tsx', 'docs/frameworks/preact.tsx'],
-  ['docs/frameworks/first/react.tsx', 'docs/frameworks/first/preact.tsx'],
+  ['docs/libraries/react.tsx', 'docs/libraries/preact.tsx'],
+  ['docs/libraries/first/react.tsx', 'docs/libraries/first/preact.tsx'],
 ];
 const changes = [
   // Preact gives out each `ref` before any effect runs, and what is in it wants to take the focus then.
@@ -29,12 +29,12 @@ const changes = [
   [/'react-dom\/client'/g, "'preact/compat/client'"],
   [/'react-dom\/server(\.browser)?'/g, "'preact-render-to-string'"],
   [/'react(-dom)?'/g, "'preact/compat'"],
-  [/src\/react\//g, 'src/preact/'],
+  [/libraries\/react\//g, 'libraries/preact/'],
   [/demo\.react/g, 'demo.preact'],
   [/reactPart/g, 'preactPart'],
   [/ReactParts/g, 'PreactParts'],
   [/primitives\/react\b/g, 'primitives/preact'],
-  [/frameworks\/((first\/)?)react\.tsx/g, 'frameworks/$1preact.tsx'],
+  [/libraries\/((first\/)?)react\.tsx/g, 'libraries/$1preact.tsx'],
   // The words of the guide.
   [/It needs React 19\./, 'It needs Preact 11. It uses `preact/compat`, which is a part of Preact.'],
   [/--template react-ts/, '--template preact-ts'],

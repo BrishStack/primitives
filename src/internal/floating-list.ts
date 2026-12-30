@@ -1,5 +1,5 @@
 import { effect, onCleanup, signal, untrack } from '@brishstack/signals';
-import { createPosition, type Placement } from '../positioning/index.js';
+import { createPosition, type Placement } from '../components/positioning/index.js';
 import { registerLayer } from './layers.js';
 import { toFront } from './to-front.js';
 

@@ -1,9 +1,9 @@
 import { signal } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Checkbox } from '../src/checkbox/index.js';
-import { Switch } from '../src/switch/index.js';
-import { Toggle } from '../src/toggle/index.js';
+import { Checkbox } from '../src/libraries/brishstack/checkbox/index.js';
+import { Switch } from '../src/libraries/brishstack/switch/index.js';
+import { Toggle } from '../src/libraries/brishstack/toggle/index.js';
 
 let host: HTMLElement;
 let dispose: () => void;

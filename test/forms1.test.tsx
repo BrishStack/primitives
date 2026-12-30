@@ -1,9 +1,9 @@
 import { signal } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Field } from '../src/field/index.js';
-import { RadioGroup } from '../src/radio-group/index.js';
-import { Slider } from '../src/slider/index.js';
+import { Field } from '../src/libraries/brishstack/field/index.js';
+import { RadioGroup } from '../src/libraries/brishstack/radio-group/index.js';
+import { Slider } from '../src/libraries/brishstack/slider/index.js';
 
 let host: HTMLElement;
 let dispose: () => void;

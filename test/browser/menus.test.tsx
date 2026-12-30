@@ -2,9 +2,9 @@ import { render } from '@brishstack/web';
 import axe from 'axe-core';
 import { afterEach, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { ContextMenu } from '../../src/context-menu/index.js';
-import { DropdownMenu } from '../../src/dropdown-menu/index.js';
-import { Menubar } from '../../src/menubar/index.js';
+import { ContextMenu } from '../../src/libraries/brishstack/context-menu/index.js';
+import { DropdownMenu } from '../../src/libraries/brishstack/dropdown-menu/index.js';
+import { Menubar } from '../../src/libraries/brishstack/menubar/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

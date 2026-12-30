@@ -1,10 +1,10 @@
 import { signal } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test } from 'vitest';
-import { Label } from '../src/label/index.js';
-import { Progress } from '../src/progress/index.js';
-import { Separator } from '../src/separator/index.js';
-import { VisuallyHidden } from '../src/visually-hidden/index.js';
+import { Label } from '../src/libraries/brishstack/label/index.js';
+import { Progress } from '../src/libraries/brishstack/progress/index.js';
+import { Separator } from '../src/libraries/brishstack/separator/index.js';
+import { VisuallyHidden } from '../src/libraries/brishstack/visually-hidden/index.js';
 
 let host: HTMLElement;
 let dispose: () => void;

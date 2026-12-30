@@ -2,7 +2,7 @@ import { createRoot, onCleanup } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { FocusScope } from '../../src/focus-scope/index.js';
+import { FocusScope } from '../../src/libraries/brishstack/focus-scope/index.js';
 import { createFocusScope } from '../../src/internal/focus.js';
 
 const cleanups: (() => void)[] = [];

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { computePosition, type Rect } from '../../src/positioning/compute.js';
+import { computePosition, type Rect } from '../../src/components/positioning/compute.js';
 
 const boundary: Rect = { x: 0, y: 0, width: 1000, height: 1000 };
 const anchor: Rect = { x: 100, y: 100, width: 50, height: 20 };

@@ -1,9 +1,9 @@
 import { signal } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
-import { ContextMenu } from '../src/context-menu/index.js';
-import { DropdownMenu } from '../src/dropdown-menu/index.js';
-import { Menubar } from '../src/menubar/index.js';
+import { ContextMenu } from '../src/libraries/brishstack/context-menu/index.js';
+import { DropdownMenu } from '../src/libraries/brishstack/dropdown-menu/index.js';
+import { Menubar } from '../src/libraries/brishstack/menubar/index.js';
 
 let host: HTMLElement;
 let dispose: (() => void) | undefined;

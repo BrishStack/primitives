@@ -13,10 +13,9 @@ const FLAGS = 1 | (2 ** 28);
 /** What a style or a screen reader sees. `data-bs-` is between the parts. */
 const SEEN = /^(?:data-(?!bs-)|aria-|role$)/;
 
-/** Shared code, and an adapter for each other library. */
-const OTHER = new Set('core internal menu positioning angular preact react solid svelte vue'.split(' '));
-export const folders = readdirSync(`${root}src`, { withFileTypes: true })
-  .filter((each) => each.isDirectory() && !OTHER.has(each.name))
+const OURS = `${root}src/libraries/brishstack`;
+export const folders = readdirSync(OURS, { withFileTypes: true })
+  .filter((each) => each.isDirectory() && each.name !== 'internal')
   .map(({ name }) => name);
 
 export function readFacts() {
@@ -25,7 +24,7 @@ export function readFacts() {
   const { checker, program } = api.createSnapshot({ openProjects: [config] }).getConfiguredProject(config);
   const line = (text) => text.replace(/\s+/g, ' ').trim();
   const isOurs = (symbol) => symbol.declarations.some(({ path }) => path.includes('/primitives/src/'));
-  const isOfMenus = (symbol) => !!symbol.declarations?.some(({ path }) => path.includes('/src/menu/'));
+  const isOfMenus = (symbol) => !!symbol.declarations?.some(({ path }) => path.includes('/src/components/menu/'));
   const typeText = (type) => {
     const text = checker.typeToString(checker.getNonNullableType(type), undefined, FLAGS);
     // A name of ours for a list of words says nothing to the reader.
@@ -74,7 +73,7 @@ export function readFacts() {
 
   /** `dialogParts` for `Dialog`: a part of it, or its `Root`. */
   const described = (folder, component, name) => {
-    const path = `${root}src/${folder}/describe.ts`;
+    const path = `${root}src/components/${folder}/describe.ts`;
     if (!existsSync(path)) return { elements: [], draws: [] };
     const all = checker
       .getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(path)))
@@ -122,7 +121,7 @@ export function readFacts() {
     const parts = [];
     const others = [];
     for (const symbol of checker.getExportsOfModule(
-      checker.getSymbolAtLocation(program.getSourceFile(`${root}src/${name}/index.ts`)),
+      checker.getSymbolAtLocation(program.getSourceFile(`${OURS}/${name}/index.ts`)),
     )) {
       const own = real(symbol);
       if (!own.valueDeclaration) continue;

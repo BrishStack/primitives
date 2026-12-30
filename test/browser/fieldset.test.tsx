@@ -1,19 +1,19 @@
 import { For } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import { expect, test } from 'vitest';
-import { Checkbox } from '../../src/checkbox/index.js';
-import { ColorPicker } from '../../src/color-picker/index.js';
-import { Combobox } from '../../src/combobox/index.js';
-import { DatePicker } from '../../src/date-picker/index.js';
-import { Listbox } from '../../src/listbox/index.js';
-import { NumberInput } from '../../src/number-input/index.js';
-import { PinInput } from '../../src/pin-input/index.js';
-import { RadioGroup } from '../../src/radio-group/index.js';
-import { Select } from '../../src/select/index.js';
-import { Slider } from '../../src/slider/index.js';
-import { Switch } from '../../src/switch/index.js';
-import { TagsInput } from '../../src/tags-input/index.js';
-import { ToggleGroup } from '../../src/toggle-group/index.js';
+import { Checkbox } from '../../src/libraries/brishstack/checkbox/index.js';
+import { ColorPicker } from '../../src/libraries/brishstack/color-picker/index.js';
+import { Combobox } from '../../src/libraries/brishstack/combobox/index.js';
+import { DatePicker } from '../../src/libraries/brishstack/date-picker/index.js';
+import { Listbox } from '../../src/libraries/brishstack/listbox/index.js';
+import { NumberInput } from '../../src/libraries/brishstack/number-input/index.js';
+import { PinInput } from '../../src/libraries/brishstack/pin-input/index.js';
+import { RadioGroup } from '../../src/libraries/brishstack/radio-group/index.js';
+import { Select } from '../../src/libraries/brishstack/select/index.js';
+import { Slider } from '../../src/libraries/brishstack/slider/index.js';
+import { Switch } from '../../src/libraries/brishstack/switch/index.js';
+import { TagsInput } from '../../src/libraries/brishstack/tags-input/index.js';
+import { ToggleGroup } from '../../src/libraries/brishstack/toggle-group/index.js';
 
 // What the guide "Forms" says about `<fieldset disabled>`, and about words that name a group.
 test('a disabled fieldset stops what is inside, apart from the parts that the guide names', () => {

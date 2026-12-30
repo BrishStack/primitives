@@ -1,10 +1,10 @@
 import { signal } from '@brishstack/signals';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Carousel } from '../src/carousel/index.js';
-import { ColorPicker, hexToHsv, hsvToHex } from '../src/color-picker/index.js';
-import { Command } from '../src/command/index.js';
-import { createVirtualizer, VirtualList } from '../src/virtual-list/index.js';
+import { Carousel } from '../src/libraries/brishstack/carousel/index.js';
+import { ColorPicker, hexToHsv, hsvToHex } from '../src/libraries/brishstack/color-picker/index.js';
+import { Command } from '../src/libraries/brishstack/command/index.js';
+import { createVirtualizer, VirtualList } from '../src/libraries/brishstack/virtual-list/index.js';
 
 let host: HTMLElement;
 let dispose: (() => void) | undefined;

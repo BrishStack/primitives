@@ -1,8 +1,8 @@
 import { render } from '@brishstack/web';
 import { afterEach, expect, test } from 'vitest';
-import { Dialog } from '../src/dialog/index.js';
-import { DirectionProvider, useDirection } from '../src/direction/index.js';
-import { Popover } from '../src/popover/index.js';
+import { Dialog } from '../src/libraries/brishstack/dialog/index.js';
+import { DirectionProvider, useDirection } from '../src/libraries/brishstack/direction/index.js';
+import { Popover } from '../src/libraries/brishstack/popover/index.js';
 
 let host: HTMLElement;
 let dispose: (() => void) | undefined;

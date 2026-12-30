@@ -1,6 +1,6 @@
 import { render } from '@brishstack/web';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { Tooltip } from '../src/tooltip/index.js';
+import { Tooltip } from '../src/libraries/brishstack/tooltip/index.js';
 
 let host: HTMLElement;
 let dispose: () => void;

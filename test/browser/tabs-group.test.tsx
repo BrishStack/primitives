@@ -2,8 +2,8 @@ import { render } from '@brishstack/web';
 import axe from 'axe-core';
 import { afterEach, expect, test } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { Tabs } from '../../src/tabs/index.js';
-import { ToggleGroup } from '../../src/toggle-group/index.js';
+import { Tabs } from '../../src/libraries/brishstack/tabs/index.js';
+import { ToggleGroup } from '../../src/libraries/brishstack/toggle-group/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

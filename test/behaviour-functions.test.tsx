@@ -1,16 +1,16 @@
 import { createRoot, signal } from '@brishstack/signals';
 import { expect, test, vi } from 'vitest';
-import { createAvatar } from '../src/avatar/index.js';
-import { createCombobox } from '../src/combobox/index.js';
-import { createContextMenu } from '../src/context-menu/index.js';
-import { createDropdownMenu } from '../src/dropdown-menu/index.js';
-import { createField } from '../src/field/index.js';
-import { createHoverCard } from '../src/hover-card/index.js';
-import { createListbox } from '../src/listbox/index.js';
-import { createMenubar } from '../src/menubar/index.js';
-import { createPinInput } from '../src/pin-input/index.js';
-import { createSelect } from '../src/select/index.js';
-import { createTagsInput } from '../src/tags-input/index.js';
+import { createAvatar } from '../src/libraries/brishstack/avatar/index.js';
+import { createCombobox } from '../src/libraries/brishstack/combobox/index.js';
+import { createContextMenu } from '../src/libraries/brishstack/context-menu/index.js';
+import { createDropdownMenu } from '../src/libraries/brishstack/dropdown-menu/index.js';
+import { createField } from '../src/libraries/brishstack/field/index.js';
+import { createHoverCard } from '../src/libraries/brishstack/hover-card/index.js';
+import { createListbox } from '../src/libraries/brishstack/listbox/index.js';
+import { createMenubar } from '../src/libraries/brishstack/menubar/index.js';
+import { createPinInput } from '../src/libraries/brishstack/pin-input/index.js';
+import { createSelect } from '../src/libraries/brishstack/select/index.js';
+import { createTagsInput } from '../src/libraries/brishstack/tags-input/index.js';
 
 const run = (body: () => void) =>
   createRoot((dispose) => {

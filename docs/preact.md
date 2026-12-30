@@ -28,7 +28,7 @@ It needs Preact 11. It uses `preact/compat`, which is a part of Preact. No proje
 
 Copy these two files, and press the button:
 
-```tsx tab=App.tsx src/App.tsx from=frameworks/first/preact.tsx check=no
+```tsx tab=App.tsx src/App.tsx from=libraries/first/preact.tsx check=no
 import { Dialog } from '@brishstack/primitives/preact';
 
 export const App = () => (
@@ -82,7 +82,7 @@ Each part is one element of yours. What you give it goes on that element: `class
 
 Often your code must open or close something. Here the dialog closes when the form is sent:
 
-```tsx tab=App.tsx src/App.tsx from=frameworks/preact.tsx mark=5,18 check=no
+```tsx tab=App.tsx src/App.tsx from=libraries/preact.tsx mark=5,18 check=no
 import { Dialog, Select, Switch } from '@brishstack/primitives/preact';
 import { type FormEvent, useState } from 'preact/compat';
 

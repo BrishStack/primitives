@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { createDateField, type DateFieldOptions } from '../src/date-field/create-date-field.js';
+import { createDateField, type DateFieldOptions } from '../src/components/date-field/create-date-field.js';
 import type { CalendarDate } from '../src/internal/date.js';
 import type { Segment } from '../src/internal/segments.js';
 

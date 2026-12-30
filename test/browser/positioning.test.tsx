@@ -1,8 +1,8 @@
 import { createRoot, effect, signal } from '@brishstack/js';
 import { afterEach, expect, test } from 'vitest';
-import { autoUpdate } from '../../src/positioning/auto-update.js';
-import type { Placement } from '../../src/positioning/compute.js';
-import { createPosition, type PositionOptions } from '../../src/positioning/create-position.js';
+import { autoUpdate } from '../../src/components/positioning/auto-update.js';
+import type { Placement } from '../../src/components/positioning/compute.js';
+import { createPosition, type PositionOptions } from '../../src/components/positioning/create-position.js';
 
 const cleanups: (() => void)[] = [];
 afterEach(() => {

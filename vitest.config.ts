@@ -33,8 +33,12 @@ const alias = Object.entries({
 // With its compiler, for the templates in the tests.
 alias.push(
   {
-    find: /^@brishstack\/primitives\/(core|react|preact|vue|solid|svelte|angular)$/,
-    replacement: fileURLToPath(new URL('src/$1/index.ts', import.meta.url)),
+    find: /^@brishstack\/primitives\/core$/,
+    replacement: fileURLToPath(new URL('src/core/index.ts', import.meta.url)),
+  },
+  {
+    find: /^@brishstack\/primitives\/(react|preact|vue|solid|svelte|angular)$/,
+    replacement: fileURLToPath(new URL('src/libraries/$1/index.ts', import.meta.url)),
   },
   { find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' },
 );
@@ -50,7 +54,7 @@ const ours = {
       : compile.transform(code, id, options)) as typeof compile.transform,
 };
 
-const OF_ANGULAR = /\/primitives\/((?:src\/angular\/[\w-]+|docs\/frameworks\/(?:first\/)?angular)\.ts)$/;
+const OF_ANGULAR = /\/primitives\/((?:src\/libraries\/angular\/[\w-]+|docs\/libraries\/(?:first\/)?angular)\.ts)$/;
 let made: Promise<unknown> | undefined;
 /** The adapter for Angular as its own compiler makes it: nothing else knows its `input()`. */
 const readAngular = async (path: string) => {
@@ -91,7 +95,7 @@ const server: Plugin = {
   async load(id) {
     if (!id.startsWith('\0server:')) return;
     const { outputFiles } = await build({
-      entryPoints: [fileURLToPath(new URL(`test/any/server.${id.slice(8)}.ts`, import.meta.url))],
+      entryPoints: [fileURLToPath(new URL(`test/libraries/server.${id.slice(8)}.ts`, import.meta.url))],
       bundle: true,
       write: false,
       format: 'esm',

@@ -2,7 +2,7 @@ import { render } from '@brishstack/web';
 import axe from 'axe-core';
 import { afterEach, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { AlertDialog } from '../../src/alert-dialog/index.js';
+import { AlertDialog } from '../../src/libraries/brishstack/alert-dialog/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

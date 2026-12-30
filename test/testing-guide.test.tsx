@@ -2,8 +2,8 @@
 import type { Renderable } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
-import { AlertDialog } from '../src/alert-dialog/index.js';
-import { Select } from '../src/select/index.js';
+import { AlertDialog } from '../src/libraries/brishstack/alert-dialog/index.js';
+import { Select } from '../src/libraries/brishstack/select/index.js';
 
 let clean = () => {};
 const show = (what: () => Renderable) => {

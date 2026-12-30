@@ -1,15 +1,15 @@
 import { createRoot, signal } from '@brishstack/signals';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Calendar, createCalendar } from '../src/calendar/index.js';
-import { Carousel, createCarousel } from '../src/carousel/index.js';
-import { ColorPicker, createColorPicker, hexToHsv } from '../src/color-picker/index.js';
-import { Command } from '../src/command/index.js';
-import { createDateField, DateField } from '../src/date-field/index.js';
-import { createDatePicker, DatePicker } from '../src/date-picker/index.js';
+import { Calendar, createCalendar } from '../src/libraries/brishstack/calendar/index.js';
+import { Carousel, createCarousel } from '../src/libraries/brishstack/carousel/index.js';
+import { ColorPicker, createColorPicker, hexToHsv } from '../src/libraries/brishstack/color-picker/index.js';
+import { Command } from '../src/libraries/brishstack/command/index.js';
+import { createDateField, DateField } from '../src/libraries/brishstack/date-field/index.js';
+import { createDatePicker, DatePicker } from '../src/libraries/brishstack/date-picker/index.js';
 import { firstDayOfWeek, today, weekendDays } from '../src/internal/date.js';
-import { createTimeField, TimeField } from '../src/time-field/index.js';
-import { VirtualList } from '../src/virtual-list/index.js';
+import { createTimeField, TimeField } from '../src/libraries/brishstack/time-field/index.js';
+import { VirtualList } from '../src/libraries/brishstack/virtual-list/index.js';
 
 let host: HTMLElement;
 let dispose: (() => void) | undefined;

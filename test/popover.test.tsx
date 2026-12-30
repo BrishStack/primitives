@@ -1,6 +1,6 @@
 import { render } from '@brishstack/web';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { Popover } from '../src/popover/index.js';
+import { Popover } from '../src/libraries/brishstack/popover/index.js';
 
 let host: HTMLElement;
 let dispose: () => void;

@@ -4,7 +4,14 @@
     "rootDir": ".",
     "noEmit": true,
     "types": ["node"],
-    "paths": { "server:*": ["./test/any/server.*.ts"], "@brishstack/primitives/*": ["./src/*/index.ts"] }
+    "paths": {
+      "server:*": ["./test/libraries/server.*.ts"],
+      "@brishstack/primitives/*": [
+        "./src/*/index.ts",
+        "./src/libraries/*/index.ts",
+        "./src/libraries/brishstack/*/index.ts"
+      ]
+    }
   },
-  "include": ["src", "test", "docs/frameworks"]
+  "include": ["src", "test", "docs/libraries"]
 }

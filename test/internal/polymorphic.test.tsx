@@ -1,7 +1,7 @@
 import { type Component, signal } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test } from 'vitest';
-import { Polymorphic } from '../../src/internal/polymorphic.js';
+import { Polymorphic } from '../../src/libraries/brishstack/internal/polymorphic.js';
 
 let host: HTMLElement;
 let dispose: () => void;

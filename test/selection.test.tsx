@@ -1,10 +1,10 @@
 import { For, signal } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Combobox } from '../src/combobox/index.js';
+import { Combobox } from '../src/libraries/brishstack/combobox/index.js';
 import { createTypeahead } from '../src/internal/typeahead.js';
-import { Listbox } from '../src/listbox/index.js';
-import { Select } from '../src/select/index.js';
+import { Listbox } from '../src/libraries/brishstack/listbox/index.js';
+import { Select } from '../src/libraries/brishstack/select/index.js';
 
 let host: HTMLElement;
 let dispose: (() => void) | undefined;

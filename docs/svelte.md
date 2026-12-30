@@ -28,7 +28,7 @@ It needs Svelte 5.29 or later. No project yet? `npm create vite@latest my-app --
 
 Copy these two files, and press the button:
 
-```svelte tab=App.svelte src/App.svelte from=frameworks/svelte/first/App.svelte check=no
+```svelte tab=App.svelte src/App.svelte from=libraries/svelte/first/App.svelte check=no
 <script lang="ts">
 import { Dialog } from '@brishstack/primitives/svelte';
 </script>
@@ -82,7 +82,7 @@ Each part is one element of yours. What you give it goes on that element: `class
 
 Often your code must open or close something. Here the dialog closes when the form is sent:
 
-```svelte tab=App.svelte src/App.svelte from=frameworks/svelte/App.svelte mark=4,17,23,30 check=no
+```svelte tab=App.svelte src/App.svelte from=libraries/svelte/App.svelte mark=4,17,23,30 check=no
 <script lang="ts">
 import { Dialog, Select, Switch } from '@brishstack/primitives/svelte';
 

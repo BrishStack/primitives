@@ -1,9 +1,9 @@
 import { render } from '@brishstack/web';
 import { afterEach, expect, test } from 'vitest';
-import { DateField } from '../src/date-field/index.js';
-import { PinInput } from '../src/pin-input/index.js';
-import { TagsInput } from '../src/tags-input/index.js';
-import { TimeField } from '../src/time-field/index.js';
+import { DateField } from '../src/libraries/brishstack/date-field/index.js';
+import { PinInput } from '../src/libraries/brishstack/pin-input/index.js';
+import { TagsInput } from '../src/libraries/brishstack/tags-input/index.js';
+import { TimeField } from '../src/libraries/brishstack/time-field/index.js';
 
 let dispose: () => void;
 afterEach(() => {

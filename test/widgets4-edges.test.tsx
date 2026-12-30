@@ -1,15 +1,15 @@
 import { signal } from '@brishstack/signals';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Avatar } from '../src/avatar/index.js';
-import { HoverCard } from '../src/hover-card/index.js';
-import { NavigationMenu } from '../src/navigation-menu/index.js';
-import { Pagination } from '../src/pagination/index.js';
-import { ScrollArea } from '../src/scroll-area/index.js';
-import { Splitter } from '../src/splitter/index.js';
-import { createToaster, Toast } from '../src/toast/index.js';
-import { Toolbar } from '../src/toolbar/index.js';
-import { TreeView } from '../src/tree-view/index.js';
+import { Avatar } from '../src/libraries/brishstack/avatar/index.js';
+import { HoverCard } from '../src/libraries/brishstack/hover-card/index.js';
+import { NavigationMenu } from '../src/libraries/brishstack/navigation-menu/index.js';
+import { Pagination } from '../src/libraries/brishstack/pagination/index.js';
+import { ScrollArea } from '../src/libraries/brishstack/scroll-area/index.js';
+import { Splitter } from '../src/libraries/brishstack/splitter/index.js';
+import { createToaster, Toast } from '../src/libraries/brishstack/toast/index.js';
+import { Toolbar } from '../src/libraries/brishstack/toolbar/index.js';
+import { TreeView } from '../src/libraries/brishstack/tree-view/index.js';
 
 let host: HTMLElement;
 let dispose: (() => void) | undefined;

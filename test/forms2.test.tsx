@@ -1,9 +1,9 @@
 import { signal } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
-import { createNumberInput, NumberInput } from '../src/number-input/index.js';
-import { PinInput } from '../src/pin-input/index.js';
-import { TagsInput } from '../src/tags-input/index.js';
+import { createNumberInput, NumberInput } from '../src/libraries/brishstack/number-input/index.js';
+import { PinInput } from '../src/libraries/brishstack/pin-input/index.js';
+import { TagsInput } from '../src/libraries/brishstack/tags-input/index.js';
 
 let host: HTMLElement;
 let dispose: (() => void) | undefined;

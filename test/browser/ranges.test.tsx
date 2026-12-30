@@ -2,8 +2,8 @@ import { render } from '@brishstack/web';
 import axe from 'axe-core';
 import { afterEach, expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { Calendar } from '../../src/calendar/index.js';
-import { Carousel } from '../../src/carousel/index.js';
+import { Calendar } from '../../src/libraries/brishstack/calendar/index.js';
+import { Carousel } from '../../src/libraries/brishstack/carousel/index.js';
 
 let dispose: () => void;
 afterEach(() => {

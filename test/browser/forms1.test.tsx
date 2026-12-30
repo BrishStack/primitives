@@ -2,9 +2,9 @@ import { render } from '@brishstack/web';
 import axe from 'axe-core';
 import { afterEach, expect, test } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { Field } from '../../src/field/index.js';
-import { RadioGroup } from '../../src/radio-group/index.js';
-import { Slider } from '../../src/slider/index.js';
+import { Field } from '../../src/libraries/brishstack/field/index.js';
+import { RadioGroup } from '../../src/libraries/brishstack/radio-group/index.js';
+import { Slider } from '../../src/libraries/brishstack/slider/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

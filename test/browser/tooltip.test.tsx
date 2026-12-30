@@ -2,8 +2,8 @@ import { render } from '@brishstack/web';
 import axe from 'axe-core';
 import { afterEach, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { Dialog } from '../../src/dialog/index.js';
-import { Tooltip } from '../../src/tooltip/index.js';
+import { Dialog } from '../../src/libraries/brishstack/dialog/index.js';
+import { Tooltip } from '../../src/libraries/brishstack/tooltip/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

@@ -28,7 +28,7 @@ It needs Solid 2, with `@solidjs/web`. No project yet? `npm create vite@latest m
 
 Copy these two files, and press the button:
 
-```tsx tab=App.tsx src/App.tsx from=frameworks/first/solid.tsx check=no
+```tsx tab=App.tsx src/App.tsx from=libraries/first/solid.tsx check=no
 import { Dialog } from '@brishstack/primitives/solid';
 
 export const App = () => (
@@ -82,7 +82,7 @@ Each part is one element of yours. What you give it goes on that element: `class
 
 Often your code must open or close something. Here the dialog closes when the form is sent:
 
-```tsx tab=App.tsx src/App.tsx from=frameworks/solid.tsx mark=5,18 check=no
+```tsx tab=App.tsx src/App.tsx from=libraries/solid.tsx mark=5,18 check=no
 import { Dialog, Select, Switch } from '@brishstack/primitives/solid';
 import { createSignal } from 'solid-js';
 

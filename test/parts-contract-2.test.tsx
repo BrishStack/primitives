@@ -1,6 +1,15 @@
 import { render } from '@brishstack/web';
 import { afterEach, expect, test } from 'vitest';
-import { Accordion, Checkbox, Collapsible, Progress, Switch, Tabs, Toggle, ToggleGroup } from '../src/index.js';
+import {
+  Accordion,
+  Checkbox,
+  Collapsible,
+  Progress,
+  Switch,
+  Tabs,
+  Toggle,
+  ToggleGroup,
+} from '../src/libraries/brishstack/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

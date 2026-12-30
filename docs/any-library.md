@@ -25,7 +25,7 @@ npm install @brishstack/primitives @brishstack/signals
 
 A text that opens and closes, with nothing but the browser:
 
-```ts live height=180 from=frameworks/core.ts
+```ts live height=180 from=libraries/core.ts
 import { createCollapsible } from '@brishstack/primitives/core';
 import { createRoot, effect } from '@brishstack/signals';
 
@@ -95,4 +95,4 @@ Two things make it fit:
 - `createRoot((stop) => …)` from `@brishstack/signals` holds all that a component starts. Call `stop` when your component goes.
 - An `effect` that reads `getTriggerProps()` tells you when to draw again.
 
-[`src/solid/make.ts`](https://github.com/BrishStack/primitives/blob/main/src/solid/make.ts), [`src/react/make.ts`](https://github.com/BrishStack/primitives/blob/main/src/react/make.ts) and [`src/vue/make.ts`](https://github.com/BrishStack/primitives/blob/main/src/vue/make.ts) are one file each, and good to read first.
+[`src/libraries/solid/make.ts`](https://github.com/BrishStack/primitives/blob/main/src/libraries/solid/make.ts), [`src/libraries/react/make.ts`](https://github.com/BrishStack/primitives/blob/main/src/libraries/react/make.ts) and [`src/libraries/vue/make.ts`](https://github.com/BrishStack/primitives/blob/main/src/libraries/vue/make.ts) are one file each, and good to read first.

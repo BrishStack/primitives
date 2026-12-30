@@ -2,12 +2,12 @@ import { signal } from '@brishstack/signals';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { Combobox } from '../../src/combobox/index.js';
-import { ContextMenu } from '../../src/context-menu/index.js';
-import { Dialog } from '../../src/dialog/index.js';
-import { Popover } from '../../src/popover/index.js';
-import { Select } from '../../src/select/index.js';
-import { createToaster, Toast } from '../../src/toast/index.js';
+import { Combobox } from '../../src/libraries/brishstack/combobox/index.js';
+import { ContextMenu } from '../../src/libraries/brishstack/context-menu/index.js';
+import { Dialog } from '../../src/libraries/brishstack/dialog/index.js';
+import { Popover } from '../../src/libraries/brishstack/popover/index.js';
+import { Select } from '../../src/libraries/brishstack/select/index.js';
+import { createToaster, Toast } from '../../src/libraries/brishstack/toast/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

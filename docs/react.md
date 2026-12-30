@@ -28,7 +28,7 @@ It needs React 19. No project yet? `npm create vite@latest my-app -- --template 
 
 Copy these two files, and press the button:
 
-```tsx tab=App.tsx src/App.tsx from=frameworks/first/react.tsx check=no
+```tsx tab=App.tsx src/App.tsx from=libraries/first/react.tsx check=no
 import { Dialog } from '@brishstack/primitives/react';
 
 export const App = () => (
@@ -82,7 +82,7 @@ Each part is one element of yours. What you give it goes on that element: `class
 
 Often your code must open or close something. Here the dialog closes when the form is sent:
 
-```tsx tab=App.tsx src/App.tsx from=frameworks/react.tsx mark=5,18 check=no
+```tsx tab=App.tsx src/App.tsx from=libraries/react.tsx mark=5,18 check=no
 import { Dialog, Select, Switch } from '@brishstack/primitives/react';
 import { type FormEvent, useState } from 'react';
 

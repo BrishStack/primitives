@@ -2,10 +2,10 @@ import { render } from '@brishstack/web';
 import axe from 'axe-core';
 import { afterEach, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { Calendar } from '../../src/calendar/index.js';
-import { DateField } from '../../src/date-field/index.js';
-import { DatePicker } from '../../src/date-picker/index.js';
-import { TimeField } from '../../src/time-field/index.js';
+import { Calendar } from '../../src/libraries/brishstack/calendar/index.js';
+import { DateField } from '../../src/libraries/brishstack/date-field/index.js';
+import { DatePicker } from '../../src/libraries/brishstack/date-picker/index.js';
+import { TimeField } from '../../src/libraries/brishstack/time-field/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

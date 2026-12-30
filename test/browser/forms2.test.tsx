@@ -2,9 +2,9 @@ import { render } from '@brishstack/web';
 import axe from 'axe-core';
 import { afterEach, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { NumberInput } from '../../src/number-input/index.js';
-import { PinInput } from '../../src/pin-input/index.js';
-import { TagsInput } from '../../src/tags-input/index.js';
+import { NumberInput } from '../../src/libraries/brishstack/number-input/index.js';
+import { PinInput } from '../../src/libraries/brishstack/pin-input/index.js';
+import { TagsInput } from '../../src/libraries/brishstack/tags-input/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

@@ -1,7 +1,7 @@
 import { Show, signal } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test } from 'vitest';
-import { FocusScope } from '../src/focus-scope/index.js';
+import { FocusScope } from '../src/libraries/brishstack/focus-scope/index.js';
 
 let host: HTMLElement;
 let dispose: () => void;

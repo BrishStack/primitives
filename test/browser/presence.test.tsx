@@ -1,7 +1,7 @@
 import { signal } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Presence } from '../../src/presence/index.js';
+import { Presence } from '../../src/libraries/brishstack/presence/index.js';
 
 let dispose: (() => void) | undefined;
 afterEach(() => {

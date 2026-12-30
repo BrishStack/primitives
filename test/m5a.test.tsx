@@ -1,9 +1,9 @@
 import { createRoot, signal } from '@brishstack/signals';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Calendar } from '../src/calendar/index.js';
-import { createDateField, DateField } from '../src/date-field/index.js';
-import { createDatePicker, DatePicker } from '../src/date-picker/index.js';
+import { Calendar } from '../src/libraries/brishstack/calendar/index.js';
+import { createDateField, DateField } from '../src/libraries/brishstack/date-field/index.js';
+import { createDatePicker, DatePicker } from '../src/libraries/brishstack/date-picker/index.js';
 import { calendarSystem, shiftMonths } from '../src/internal/calendar-system.js';
 import {
   addDays,
@@ -14,7 +14,7 @@ import {
   parseDate,
   toISODate,
 } from '../src/internal/date.js';
-import { createTimeField, TimeField, type TimeValue } from '../src/time-field/index.js';
+import { createTimeField, TimeField, type TimeValue } from '../src/libraries/brishstack/time-field/index.js';
 
 let host: HTMLElement;
 let dispose: (() => void) | undefined;

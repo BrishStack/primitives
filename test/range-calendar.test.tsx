@@ -1,7 +1,7 @@
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Calendar, type DateRange } from '../src/calendar/index.js';
-import { Carousel } from '../src/carousel/index.js';
+import { Calendar, type DateRange } from '../src/libraries/brishstack/calendar/index.js';
+import { Carousel } from '../src/libraries/brishstack/carousel/index.js';
 
 let dispose: () => void;
 afterEach(() => {

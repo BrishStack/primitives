@@ -2,7 +2,7 @@ import { render } from '@brishstack/web';
 import axe from 'axe-core';
 import { afterEach, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { Accordion } from '../../src/accordion/index.js';
+import { Accordion } from '../../src/libraries/brishstack/accordion/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

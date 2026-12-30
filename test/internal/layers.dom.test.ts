@@ -1,6 +1,6 @@
 import { createRoot, signal } from '@brishstack/js';
 import { afterEach, expect, test, vi } from 'vitest';
-import { createDismissableLayer } from '../../src/internal/dismissable.js';
+import { createDismissableLayer } from '../../src/libraries/brishstack/internal/dismissable.js';
 import { isTopLayer, type Layer, registerLayer } from '../../src/internal/layers.js';
 
 const cleanups: (() => void)[] = [];

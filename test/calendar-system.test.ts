@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { createCalendar } from '../src/calendar/create-calendar.js';
+import { createCalendar } from '../src/components/calendar/create-calendar.js';
 import { type CalendarDate, parseDate, toISODate } from '../src/internal/date.js';
 
 const on = (calendar: string, iso: string, locale = 'en-US') =>

@@ -2,10 +2,10 @@ import { render } from '@brishstack/web';
 import axe from 'axe-core';
 import { afterEach, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { Carousel } from '../../src/carousel/index.js';
-import { ColorPicker } from '../../src/color-picker/index.js';
-import { Command } from '../../src/command/index.js';
-import { VirtualList } from '../../src/virtual-list/index.js';
+import { Carousel } from '../../src/libraries/brishstack/carousel/index.js';
+import { ColorPicker } from '../../src/libraries/brishstack/color-picker/index.js';
+import { Command } from '../../src/libraries/brishstack/command/index.js';
+import { VirtualList } from '../../src/libraries/brishstack/virtual-list/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

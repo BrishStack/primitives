@@ -16,12 +16,12 @@ const facts = readFacts();
 const camel = (name) => name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase());
 
 /** The descriptions themselves, for what no type says. */
-const source = readFileSync(join(root, 'src/react/parts.ts'), 'utf8');
-const folders = [...source.matchAll(/from '\.\.\/(.*?)\/describe\.js'/g)].map(([, folder]) => folder);
+const source = readFileSync(join(root, 'src/libraries/react/parts.ts'), 'utf8');
+const folders = [...source.matchAll(/from '\.\.\/\.\.\/components\/(.*?)\/describe\.js'/g)].map(([, folder]) => folder);
 await build({
   stdin: {
     contents: folders
-      .map((folder) => `export { ${camel(folder)}Parts } from './src/${folder}/describe.ts';`)
+      .map((folder) => `export { ${camel(folder)}Parts } from './src/components/${folder}/describe.ts';`)
       .join('\n'),
     resolveDir: root,
   },
@@ -123,9 +123,9 @@ ${lines.join('\n')}
     ]);
   }
   const about = new RegExp(`\\n(/\\*\\* [^\\n]* \\*/)\\nexport const ${name} = `).exec(source);
-  files[`src/angular/${folder}.ts`] = `// Written by \`npm run angular\`, from \`src/${folder}\`.
+  files[`src/libraries/angular/${folder}.ts`] = `// Written by \`npm run angular\`, from \`src/components/${folder}\`.
 import { ${[...used].sort().join(', ')} } from '@angular/core';
-import { ${own} } from '../${folder}/describe.js';
+import { ${own} } from '../../components/${folder}/describe.js';
 import { ${[...make]
     .sort()
     .map((each) => (['Digits', 'Flag', 'Option', 'Told'].includes(each) ? `type ${each}` : each))
@@ -137,7 +137,7 @@ ${about ? `${about[1]}\n` : ''}export const ${name} = [${classes.map(([each]) =>
 `;
   exported.push(`export * from './${folder}.js';`);
 }
-files['src/angular/parts.ts'] = `// Written by \`npm run angular\`.\n${exported.join('\n')}\n`;
+files['src/libraries/angular/parts.ts'] = `// Written by \`npm run angular\`.\n${exported.join('\n')}\n`;
 
 const old = [];
 const biome = join(root, 'node_modules/.bin/biome');

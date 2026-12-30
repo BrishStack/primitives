@@ -2,8 +2,8 @@ import { render } from '@solidjs/web';
 import { createComponent } from 'solid-js';
 import { mount, unmount } from 'svelte';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Names as Solid } from '../any/names.solid.js';
-import Svelte from '../any/svelte/Names.svelte';
+import { Names as Solid } from '../libraries/names.solid.js';
+import Svelte from '../libraries/svelte/Names.svelte';
 
 // The tests of React, Vue and Angular have this too, in their own words.
 const $ = (selector: string) => document.querySelector<HTMLElement>(selector)!;

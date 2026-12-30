@@ -3,10 +3,10 @@ import { render } from '@brishstack/web';
 import axe from 'axe-core';
 import { afterEach, expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { Combobox } from '../../src/combobox/index.js';
-import { Field } from '../../src/field/index.js';
-import { Listbox } from '../../src/listbox/index.js';
-import { Select } from '../../src/select/index.js';
+import { Combobox } from '../../src/libraries/brishstack/combobox/index.js';
+import { Field } from '../../src/libraries/brishstack/field/index.js';
+import { Listbox } from '../../src/libraries/brishstack/listbox/index.js';
+import { Select } from '../../src/libraries/brishstack/select/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

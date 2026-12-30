@@ -1,7 +1,7 @@
 import { signal } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { createDialog, Dialog } from '../src/dialog/index.js';
+import { createDialog, Dialog } from '../src/libraries/brishstack/dialog/index.js';
 
 let host: HTMLElement;
 let dispose: () => void;

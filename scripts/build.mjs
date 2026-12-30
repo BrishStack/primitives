@@ -5,19 +5,17 @@ import { fileURLToPath } from 'node:url';
 import { runCli } from '../node_modules/@brishstack/compiler/dist/cli.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-for (const { name } of readdirSync(`${root}src`, { withFileTypes: true })) {
-  if (name === 'angular') continue;
-  const out = name.includes('.') ? 'dist' : `dist/${name}`;
-  if (await runCli([`src/${name}`, '--out-dir', out], { cwd: root })) process.exit(1);
-}
+const libraries = readdirSync(`${root}src/libraries`).filter((name) => name !== 'angular');
+for (const folder of ['components', 'core', 'internal', ...libraries.map((name) => `libraries/${name}`)])
+  if (await runCli([`src/${folder}`, '--out-dir', `dist/${folder}`], { cwd: root })) process.exit(1);
 
-for (const name of readdirSync(`${root}src/svelte`).filter((each) => each.endsWith('.svelte')))
-  copyFileSync(`${root}src/svelte/${name}`, `${root}dist/svelte/${name}`);
+for (const name of readdirSync(`${root}src/libraries/svelte`).filter((each) => each.endsWith('.svelte')))
+  copyFileSync(`${root}src/libraries/svelte/${name}`, `${root}dist/libraries/svelte/${name}`);
 
 await import('./ngc.mjs');
-const dist = `${root}dist/angular`;
+const dist = `${root}dist/libraries/angular`;
 rmSync(dist, { recursive: true, force: true });
-cpSync(`${root}tools/angular/out/src/angular`, dist, { recursive: true });
+cpSync(`${root}tools/angular/out/src/libraries/angular`, dist, { recursive: true });
 for (const file of readdirSync(dist)) {
   if (!file.endsWith('.map')) {
     // It leaves the `.js` out where it writes an import by itself, and Node and webpack want it.
@@ -26,6 +24,6 @@ for (const file of readdirSync(dist)) {
     continue;
   }
   const map = JSON.parse(readFileSync(`${dist}/${file}`, 'utf8'));
-  map.sources = [`../../src/angular/${file.replace(/(\.d\.ts|\.js)\.map$/, '.ts')}`];
+  map.sources = [`../../../src/libraries/angular/${file.replace(/(\.d\.ts|\.js)\.map$/, '.ts')}`];
   writeFileSync(`${dist}/${file}`, JSON.stringify(map));
 }

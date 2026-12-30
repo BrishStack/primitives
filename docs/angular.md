@@ -28,7 +28,7 @@ It needs Angular 22 or later. No project yet? `npx @angular/cli new my-app` make
 
 Copy these two files, and press the button:
 
-```ts tab=app.ts src/app/app.ts from=frameworks/first/angular.ts check=no
+```ts tab=app.ts src/app/app.ts from=libraries/first/angular.ts check=no
 import { Component } from '@angular/core';
 import { Dialog } from '@brishstack/primitives/angular';
 
@@ -88,7 +88,7 @@ You write the elements, and the `bs…` attribute makes each one a part. A star 
 
 Often your code must open or close something. Here the dialog closes when the form is sent:
 
-```ts tab=app.ts src/app/app.ts from=frameworks/angular.ts mark=9,15,22 check=no
+```ts tab=app.ts src/app/app.ts from=libraries/angular.ts mark=9,15,22 check=no
 import { Component, signal } from '@angular/core';
 import { Dialog, Select, Switch } from '@brishstack/primitives/angular';
 

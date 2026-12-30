@@ -1,11 +1,11 @@
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { Combobox } from '../../src/combobox/index.js';
-import { Dialog } from '../../src/dialog/index.js';
-import { DropdownMenu } from '../../src/dropdown-menu/index.js';
-import { Popover } from '../../src/popover/index.js';
-import { Select } from '../../src/select/index.js';
+import { Combobox } from '../../src/libraries/brishstack/combobox/index.js';
+import { Dialog } from '../../src/libraries/brishstack/dialog/index.js';
+import { DropdownMenu } from '../../src/libraries/brishstack/dropdown-menu/index.js';
+import { Popover } from '../../src/libraries/brishstack/popover/index.js';
+import { Select } from '../../src/libraries/brishstack/select/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

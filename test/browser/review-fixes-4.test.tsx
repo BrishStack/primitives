@@ -2,12 +2,12 @@ import { signal } from '@brishstack/signals';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { AspectRatio } from '../../src/aspect-ratio/index.js';
-import { Command } from '../../src/command/index.js';
-import { Menubar } from '../../src/menubar/index.js';
-import { PinInput } from '../../src/pin-input/index.js';
-import { Splitter } from '../../src/splitter/index.js';
-import { TagsInput } from '../../src/tags-input/index.js';
+import { AspectRatio } from '../../src/libraries/brishstack/aspect-ratio/index.js';
+import { Command } from '../../src/libraries/brishstack/command/index.js';
+import { Menubar } from '../../src/libraries/brishstack/menubar/index.js';
+import { PinInput } from '../../src/libraries/brishstack/pin-input/index.js';
+import { Splitter } from '../../src/libraries/brishstack/splitter/index.js';
+import { TagsInput } from '../../src/libraries/brishstack/tags-input/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

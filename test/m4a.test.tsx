@@ -1,10 +1,10 @@
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
-import { AspectRatio } from '../src/aspect-ratio/index.js';
-import { Avatar } from '../src/avatar/index.js';
-import { HoverCard } from '../src/hover-card/index.js';
-import { createPagination, Pagination } from '../src/pagination/index.js';
-import { Toolbar } from '../src/toolbar/index.js';
+import { AspectRatio } from '../src/libraries/brishstack/aspect-ratio/index.js';
+import { Avatar } from '../src/libraries/brishstack/avatar/index.js';
+import { HoverCard } from '../src/libraries/brishstack/hover-card/index.js';
+import { createPagination, Pagination } from '../src/libraries/brishstack/pagination/index.js';
+import { Toolbar } from '../src/libraries/brishstack/toolbar/index.js';
 
 let host: HTMLElement;
 let dispose: (() => void) | undefined;

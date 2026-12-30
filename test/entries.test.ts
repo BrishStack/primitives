@@ -6,12 +6,10 @@ import { expect, test } from 'vitest';
 
 const root = new URL('..', import.meta.url);
 const { exports } = JSON.parse(readFileSync(new URL('package.json', root), 'utf8')) as {
-  exports: Record<string, unknown>;
+  exports: Record<string, { default: string }>;
 };
-const source = (key: string) => {
-  const path = key === '.' ? 'index' : `${key.slice(2)}/index`;
-  return new URL(`src/${path}.ts`, root);
-};
+/** `dist` is laid out as `src`. */
+const source = (key: string) => new URL(exports[key]!.default.replace('./dist/', 'src/').replace(/\.js$/, '.ts'), root);
 const entries = Object.keys(exports).filter((key) => key !== './package.json');
 
 test('every exports entry has a source file that exports something', async () => {
@@ -24,7 +22,7 @@ test('every exports entry has a source file that exports something', async () =>
 }, 60_000);
 
 test('the root entry exports exactly the public names', async () => {
-  const module = (await import('../src/index.js')) as object;
+  const module = (await import('../src/libraries/brishstack/index.js')) as object;
   expect(Object.keys(module).sort()).toEqual([
     'Accordion',
     'AlertDialog',

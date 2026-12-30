@@ -17,7 +17,7 @@ import {
   Select,
   Slider,
   TagsInput,
-} from '../src/index.js';
+} from '../src/libraries/brishstack/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

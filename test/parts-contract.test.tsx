@@ -1,6 +1,6 @@
 import { render } from '@brishstack/web';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { AlertDialog, Dialog, Popover, Tooltip } from '../src/index.js';
+import { AlertDialog, Dialog, Popover, Tooltip } from '../src/libraries/brishstack/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

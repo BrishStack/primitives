@@ -28,7 +28,7 @@ It needs Vue 3.5. No project yet? `npm create vite@latest my-app -- --template v
 
 Copy these two files, and press the button:
 
-```vue tab=App.vue src/App.vue from=frameworks/vue/first/App.vue check=no
+```vue tab=App.vue src/App.vue from=libraries/vue/first/App.vue check=no
 <script setup lang="ts">
 import { Dialog } from '@brishstack/primitives/vue';
 </script>
@@ -84,7 +84,7 @@ Each part is one element of yours. What you give it goes on that element: `class
 
 Often your code must open or close something. Here the dialog closes when the form is sent:
 
-```vue tab=App.vue src/App.vue from=frameworks/vue/App.vue mark=5,18,24,31 check=no
+```vue tab=App.vue src/App.vue from=libraries/vue/App.vue mark=5,18,24,31 check=no
 <script setup lang="ts">
 import { Dialog, Select, Switch } from '@brishstack/primitives/vue';
 import { ref } from 'vue';

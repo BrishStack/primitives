@@ -2,9 +2,9 @@ import { render } from '@brishstack/web';
 import axe from 'axe-core';
 import { afterEach, expect, test } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { Checkbox } from '../../src/checkbox/index.js';
-import { Switch } from '../../src/switch/index.js';
-import { Toggle } from '../../src/toggle/index.js';
+import { Checkbox } from '../../src/libraries/brishstack/checkbox/index.js';
+import { Switch } from '../../src/libraries/brishstack/switch/index.js';
+import { Toggle } from '../../src/libraries/brishstack/toggle/index.js';
 
 let host: HTMLElement | undefined;
 let dispose: (() => void) | undefined;

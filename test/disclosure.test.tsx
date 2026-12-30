@@ -1,8 +1,8 @@
 import { signal } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Accordion } from '../src/accordion/index.js';
-import { Collapsible } from '../src/collapsible/index.js';
+import { Accordion } from '../src/libraries/brishstack/accordion/index.js';
+import { Collapsible } from '../src/libraries/brishstack/collapsible/index.js';
 
 let host: HTMLElement;
 let dispose: () => void;

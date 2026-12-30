@@ -1,11 +1,11 @@
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
 import { createRoot } from '@brishstack/signals';
-import { createNavigationMenu, NavigationMenu } from '../src/navigation-menu/index.js';
-import { ScrollArea } from '../src/scroll-area/index.js';
-import { createSplitter, Splitter } from '../src/splitter/index.js';
-import { createToaster, Toast } from '../src/toast/index.js';
-import { createTreeView, TreeView } from '../src/tree-view/index.js';
+import { createNavigationMenu, NavigationMenu } from '../src/libraries/brishstack/navigation-menu/index.js';
+import { ScrollArea } from '../src/libraries/brishstack/scroll-area/index.js';
+import { createSplitter, Splitter } from '../src/libraries/brishstack/splitter/index.js';
+import { createToaster, Toast } from '../src/libraries/brishstack/toast/index.js';
+import { createTreeView, TreeView } from '../src/libraries/brishstack/tree-view/index.js';
 
 let host: HTMLElement;
 let dispose: (() => void) | undefined;
