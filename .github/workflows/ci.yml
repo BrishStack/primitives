@@ -89,7 +89,7 @@ jobs:
       - name: Check out BrishStack/js and install it
         run: |
           git clone --depth 1 --branch main https://github.com/BrishStack/js.git ../js
-          cd ../js && npm ci
+          cd ../js && npm ci && npm run build
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npx vitest run --project "browser (${{ matrix.browser }})"
@@ -122,7 +122,7 @@ jobs:
       - name: Check out BrishStack/js and install it
         run: |
           git clone --depth 1 --branch main https://github.com/BrishStack/js.git ../js
-          cd ../js && npm ci
+          cd ../js && npm ci && npm run build
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run coverage
