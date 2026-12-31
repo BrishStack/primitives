@@ -142,7 +142,7 @@ test('the trigger is removed while the dialog is open: closing does not throw (R
 
 test('an exit animation keeps the content until it ends, marked closed', async () => {
   css(
-    '@keyframes out { to { opacity: 0 } } [role="dialog"][data-state="closed"] { animation: out 120ms linear forwards }',
+    '@keyframes out { to { opacity: 0 } } [role="dialog"][data-state="closed"] { animation: out 600ms linear forwards }',
   );
   mount(() => <Form />);
   await userEvent.click($('#open'));

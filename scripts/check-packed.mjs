@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Installs the packed package into an empty project, beside the sibling `js` packages it needs as
-// peers, and checks what a user gets.
+// Installs the packed package into an empty project, beside the packages it needs as peers, and checks what a user gets.
 //
 //   npm run build && npm run check:packed
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -10,7 +9,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const js = join(root, '../js/packages');
 const { name, exports, devDependencies } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const temp = mkdtempSync(join(tmpdir(), 'brishstack-primitives-packed-'));
 const app = join(temp, 'app');
@@ -26,14 +24,14 @@ try {
   execFileSync('npm', ['pack', '--pack-destination', temp], { cwd: root, stdio: 'pipe' });
   const tarball = readdirSync(temp).find((file) => file.endsWith('.tgz'));
   writeFileSync(join(app, 'package.json'), JSON.stringify({ name: 'app', private: true, type: 'module' }));
-  const peers = ['signals', 'core', 'web'].map((folder) => join(js, folder));
   const theirs = 'react react-dom preact preact-render-to-string solid-js @solidjs/web svelte vue vite'.split(' ');
   const ofAngular = ['core', 'common', 'compiler', 'platform-browser', 'platform-server'];
+  theirs.push('@brishstack/signals', '@brishstack/js', '@brishstack/web');
   theirs.push('@sveltejs/vite-plugin-svelte', 'rxjs', ...ofAngular.map((each) => `@angular/${each}`));
   execFileSync(
     'npm',
     [
-      ...['install', '--no-audit', '--no-fund', join(temp, tarball), ...peers],
+      ...['install', '--no-audit', '--no-fund', join(temp, tarball)],
       ...theirs.map((each) => `${each}@${devDependencies[each]}`),
     ],
     { cwd: app, stdio: 'pipe' },

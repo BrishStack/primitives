@@ -10,28 +10,10 @@ import { promisify } from 'node:util';
 import type { Plugin } from 'vite';
 import { compile as compileSvelte } from 'svelte/compiler';
 import { defineConfig } from 'vitest/config';
-import brishstack from '../js/packages/compiler/src/vite.ts';
+import brishstack from '@brishstack/compiler/vite';
 
-// BrishStack's own packages come from the sibling `../js` checkout until they are on npm. Tests run
-// against their sources, so `js` needs `npm ci` but no build. Exact matches: a plain string alias
-// would also catch the subpaths.
-const source = (path: string) => fileURLToPath(new URL(`../js/packages/${path}`, import.meta.url));
-const alias = Object.entries({
-  '@brishstack/signals': 'signals/src/index.ts',
-  // Tests run with the development warnings on.
-  '@brishstack/signals/internal': 'signals/src/internal.dev.ts',
-  '@brishstack/js': 'core/src/index.ts',
-  '@brishstack/js/internal': 'core/src/internal.ts',
-  '@brishstack/js/async': 'core/src/async/index.ts',
-  '@brishstack/js/jsx-runtime': 'core/src/jsx-runtime.ts',
-  '@brishstack/js/jsx-dev-runtime': 'core/src/jsx-dev-runtime.ts',
-  '@brishstack/web': 'web/src/index.ts',
-  '@brishstack/web/html': 'web/src/html/index.ts',
-  '@brishstack/web/server': 'web/src/server/index.ts',
-  '@brishstack/web/hydrate': 'web/src/hydrate.ts',
-}).map(([name, path]) => ({ find: new RegExp(`^${name}$`), replacement: source(path) }));
 // With its compiler, for the templates in the tests.
-alias.push(
+const alias = [
   {
     find: /^@brishstack\/primitives\/core$/,
     replacement: fileURLToPath(new URL('src/core/index.ts', import.meta.url)),
@@ -41,7 +23,7 @@ alias.push(
     replacement: fileURLToPath(new URL('src/libraries/$1/index.ts', import.meta.url)),
   },
   { find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' },
-);
+];
 
 const SOLID = /[./]solid\.tsx$/;
 // Tests of another library have it in their name, and its own JSX.
@@ -101,12 +83,8 @@ const server: Plugin = {
       format: 'esm',
       platform: 'neutral',
       plugins: [compiled],
-      conditions: ['worker'],
+      conditions: ['worker', 'development'],
       mainFields: ['module', 'main'],
-      alias: {
-        '@brishstack/signals/internal': source('signals/src/internal.dev.ts'),
-        '@brishstack/signals': source('signals/src/index.ts'),
-      },
     });
     return outputFiles[0]!.text;
   },
