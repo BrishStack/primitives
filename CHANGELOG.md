@@ -1,5 +1,11 @@
 # @brishstack/primitives
 
+## 0.1.2
+
+### Patch Changes
+
+- ff35e3e: A shorter README, with the guides at https://primitives.brishstack.com.
+
 ## 0.1.1
 
 ### Patch Changes

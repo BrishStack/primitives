@@ -1,6 +1,6 @@
 {
   "name": "@brishstack/primitives",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Unstyled, accessible component behaviour: focus, keyboard, ARIA, positioning and dismissal.",
   "keywords": [
     "brishstack",
