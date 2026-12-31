@@ -1,73 +1,20 @@
+<img src="https://raw.githubusercontent.com/BrishStack/primitives/main/logo/primitives.svg" alt="" width="72" height="72">
+
 # @brishstack/primitives
 
-Unstyled, accessible component behaviour for BrishStack, React, Preact, Vue, Solid, Svelte and Angular, or any page: focus, keyboard, ARIA, positioning and dismissal. No styles.
+Accessible components without a look: the behaviour is done, the design is yours. For React, Preact, Vue, Solid, Svelte, Angular, BrishStack, or any page.
 
-## Status
+[![npm version](https://img.shields.io/npm/v/@brishstack/primitives)](https://www.npmjs.com/package/@brishstack/primitives)
+[![Checks](https://github.com/BrishStack/primitives/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BrishStack/primitives/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/npm/l/@brishstack/primitives)](https://github.com/BrishStack/primitives/blob/main/LICENSE)
 
-The first release is `0.1.0`, with all components below. Until `1.0.0`, a minor release may change the API. Screen readers and real touch devices have not been tried yet.
+[Documentation](https://primitives.brishstack.com) · [Get started](https://primitives.brishstack.com/docs/start) · [All components](https://primitives.brishstack.com/docs/components)
 
-| For | Import from | Guide |
-| --- | --- | --- |
-| BrishStack | the entry of each component, below | [docs](docs) |
-| React 19 | `@brishstack/primitives/react` | [docs/react.md](docs/react.md) |
-| Preact 11 | `@brishstack/primitives/preact` | [docs/preact.md](docs/preact.md) |
-| Vue 3.5 | `@brishstack/primitives/vue` | [docs/vue.md](docs/vue.md) |
-| Solid 2 | `@brishstack/primitives/solid` | [docs/solid.md](docs/solid.md) |
-| Svelte 5.29 | `@brishstack/primitives/svelte` | [docs/svelte.md](docs/svelte.md) |
-| Angular 22 | `@brishstack/primitives/angular` | [docs/angular.md](docs/angular.md) |
-| anything else | `@brishstack/primitives/core` | [docs/any-library.md](docs/any-library.md) |
-
-All of them have every component:
-
-| Component | Entry | Guide |
-| --- | --- | --- |
-| Dialog | `@brishstack/primitives/dialog` | [docs/dialog.md](docs/dialog.md) |
-| AlertDialog | `@brishstack/primitives/alert-dialog` | [docs/alert-dialog.md](docs/alert-dialog.md) |
-| Popover | `@brishstack/primitives/popover` | [docs/popover.md](docs/popover.md) |
-| Tooltip | `@brishstack/primitives/tooltip` | [docs/tooltip.md](docs/tooltip.md) |
-| VisuallyHidden | `@brishstack/primitives/visually-hidden` | [docs/visually-hidden.md](docs/visually-hidden.md) |
-| Separator | `@brishstack/primitives/separator` | [docs/separator.md](docs/separator.md) |
-| Label | `@brishstack/primitives/label` | [docs/label.md](docs/label.md) |
-| Progress | `@brishstack/primitives/progress` | [docs/progress.md](docs/progress.md) |
-| Toggle | `@brishstack/primitives/toggle` | [docs/toggle.md](docs/toggle.md) |
-| Switch | `@brishstack/primitives/switch` | [docs/switch.md](docs/switch.md) |
-| Checkbox | `@brishstack/primitives/checkbox` | [docs/checkbox.md](docs/checkbox.md) |
-| Collapsible | `@brishstack/primitives/collapsible` | [docs/collapsible.md](docs/collapsible.md) |
-| Accordion | `@brishstack/primitives/accordion` | [docs/accordion.md](docs/accordion.md) |
-| Tabs | `@brishstack/primitives/tabs` | [docs/tabs.md](docs/tabs.md) |
-| ToggleGroup | `@brishstack/primitives/toggle-group` | [docs/toggle-group.md](docs/toggle-group.md) |
-| RadioGroup | `@brishstack/primitives/radio-group` | [docs/radio-group.md](docs/radio-group.md) |
-| Slider | `@brishstack/primitives/slider` | [docs/slider.md](docs/slider.md) |
-| Field | `@brishstack/primitives/field` | [docs/field.md](docs/field.md) |
-| NumberInput | `@brishstack/primitives/number-input` | [docs/number-input.md](docs/number-input.md) |
-| PinInput | `@brishstack/primitives/pin-input` | [docs/pin-input.md](docs/pin-input.md) |
-| TagsInput | `@brishstack/primitives/tags-input` | [docs/tags-input.md](docs/tags-input.md) |
-| Listbox | `@brishstack/primitives/listbox` | [docs/listbox.md](docs/listbox.md) |
-| Select | `@brishstack/primitives/select` | [docs/select.md](docs/select.md) |
-| Combobox | `@brishstack/primitives/combobox` | [docs/combobox.md](docs/combobox.md) |
-| DropdownMenu | `@brishstack/primitives/dropdown-menu` | [docs/dropdown-menu.md](docs/dropdown-menu.md) |
-| ContextMenu | `@brishstack/primitives/context-menu` | [docs/context-menu.md](docs/context-menu.md) |
-| Menubar | `@brishstack/primitives/menubar` | [docs/menubar.md](docs/menubar.md) |
-| Avatar | `@brishstack/primitives/avatar` | [docs/avatar.md](docs/avatar.md) |
-| AspectRatio | `@brishstack/primitives/aspect-ratio` | [docs/aspect-ratio.md](docs/aspect-ratio.md) |
-| Pagination | `@brishstack/primitives/pagination` | [docs/pagination.md](docs/pagination.md) |
-| Toolbar | `@brishstack/primitives/toolbar` | [docs/toolbar.md](docs/toolbar.md) |
-| HoverCard | `@brishstack/primitives/hover-card` | [docs/hover-card.md](docs/hover-card.md) |
-| Toast | `@brishstack/primitives/toast` | [docs/toast.md](docs/toast.md) |
-| NavigationMenu | `@brishstack/primitives/navigation-menu` | [docs/navigation-menu.md](docs/navigation-menu.md) |
-| TreeView | `@brishstack/primitives/tree-view` | [docs/tree-view.md](docs/tree-view.md) |
-| ScrollArea | `@brishstack/primitives/scroll-area` | [docs/scroll-area.md](docs/scroll-area.md) |
-| Splitter | `@brishstack/primitives/splitter` | [docs/splitter.md](docs/splitter.md) |
-| Calendar | `@brishstack/primitives/calendar` | [docs/calendar.md](docs/calendar.md) |
-| DateField | `@brishstack/primitives/date-field` | [docs/date-field.md](docs/date-field.md) |
-| TimeField | `@brishstack/primitives/time-field` | [docs/time-field.md](docs/time-field.md) |
-| DatePicker | `@brishstack/primitives/date-picker` | [docs/date-picker.md](docs/date-picker.md) |
-| ColorPicker | `@brishstack/primitives/color-picker` | [docs/color-picker.md](docs/color-picker.md) |
-| Command | `@brishstack/primitives/command` | [docs/command.md](docs/command.md) |
-| VirtualList | `@brishstack/primitives/virtual-list` | [docs/virtual-list.md](docs/virtual-list.md) |
-| Carousel | `@brishstack/primitives/carousel` | [docs/carousel.md](docs/carousel.md) |
-
-Public utilities: [`FocusScope`](docs/focus-scope.md) (`/focus-scope`), [`Presence`](docs/presence.md) (`/presence`), [`Portal`](docs/portal.md) (`/portal`), and [`DirectionProvider`](docs/direction.md) (`/direction`). `/internal` holds the shared building blocks and is **not** public API.
+- **45 components**, from a switch to a date picker, a combobox and a virtual list.
+- **The hard parts are done:** focus, keyboard, ARIA, positions, dismissal and right-to-left.
+- **The same in six frameworks**, and a core for all others.
+- **No styles.** Every part tells its state in `data-*` attributes, for your own CSS or any class library.
+- **Forms.** Values are sent with a normal form, and a field ties label, help and error together.
 
 ## Install
 
@@ -75,19 +22,58 @@ Public utilities: [`FocusScope`](docs/focus-scope.md) (`/focus-scope`), [`Presen
 npm install @brishstack/primitives
 ```
 
-That is all, whatever your framework is. For BrishStack: it brings `@brishstack/js`, `@brishstack/signals` and `@brishstack/web` along. pnpm and Yarn want those named that your own code imports. The components use JSX internally and are published compiled; your own JSX needs `@brishstack/compiler`.
+| Your app | Import from | Guide |
+| --- | --- | --- |
+| React 19 | `@brishstack/primitives/react` | [React](https://primitives.brishstack.com/docs/react) |
+| Preact 11 | `@brishstack/primitives/preact` | [Preact](https://primitives.brishstack.com/docs/preact) |
+| Vue 3.5 | `@brishstack/primitives/vue` | [Vue](https://primitives.brishstack.com/docs/vue) |
+| Solid 2 | `@brishstack/primitives/solid` | [Solid](https://primitives.brishstack.com/docs/solid) |
+| Svelte 5.29 | `@brishstack/primitives/svelte` | [Svelte](https://primitives.brishstack.com/docs/svelte) |
+| Angular 22 | `@brishstack/primitives/angular` | [Angular](https://primitives.brishstack.com/docs/angular) |
+| BrishStack | the entry of the component, such as `@brishstack/primitives/dialog` | [Start](https://primitives.brishstack.com/docs/start) |
+| anything else | `@brishstack/primitives/core` | [Any library](https://primitives.brishstack.com/docs/any-library) |
 
-## How the parts work
+## Use
 
-Each component comes as parts you compose (`Dialog.Root`, `Dialog.Trigger`, ...), and each one with state also as a function (`createDialog()`, `createSelect()`, ...) for your own markup. The function gives the state, and the props for each part. Separator, Label, VisuallyHidden, AspectRatio and ScrollArea have no state and no function. Every part accepts `as` (another tag or component) and `render` (a function that receives the props). Your handlers run first; `event.preventDefault()` skips the built-in behaviour. Style with the `data-*` attributes each part sets.
+In a BrishStack app:
 
-## Help and versions
+```tsx
+import { Dialog } from '@brishstack/primitives/dialog';
 
-- [Help and feedback](https://github.com/BrishStack/.github/blob/main/SUPPORT.md): tell us how it went, also when nothing broke
-- [Versions](https://github.com/BrishStack/.github/blob/main/VERSIONING.md), [compatibility](https://github.com/BrishStack/.github/blob/main/COMPATIBILITY.md) and the [roadmap](https://github.com/BrishStack/.github/blob/main/ROADMAP.md)
-- [Security](https://github.com/BrishStack/.github/blob/main/SECURITY.md): report a problem in private
-- [Contributing](https://github.com/BrishStack/.github/blob/main/CONTRIBUTING.md) and [who decides](https://github.com/BrishStack/.github/blob/main/GOVERNANCE.md)
+export const Profile = () => (
+  <Dialog.Root>
+    <Dialog.Trigger>Edit profile</Dialog.Trigger>
+    <Dialog.Overlay class="overlay" />
+    <Dialog.Content class="window">
+      <Dialog.Title>Edit profile</Dialog.Title>
+      <Dialog.Description>Changes show on your public page.</Dialog.Description>
+      <Dialog.Close>Done</Dialog.Close>
+    </Dialog.Content>
+  </Dialog.Root>
+);
+```
 
-## Licence
+The guide of each framework has the same example for it.
 
-[MIT](LICENSE)
+## Guides
+
+- [Styling](https://primitives.brishstack.com/docs/styling), [movement](https://primitives.brishstack.com/docs/movement) and [state](https://primitives.brishstack.com/docs/state)
+- [Forms](https://primitives.brishstack.com/docs/forms), [languages](https://primitives.brishstack.com/docs/languages) and [every key](https://primitives.brishstack.com/docs/keyboard)
+- [Functions for your own markup](https://primitives.brishstack.com/docs/functions), [on a server](https://primitives.brishstack.com/docs/server) and [testing](https://primitives.brishstack.com/docs/testing)
+- [When something does not work](https://primitives.brishstack.com/docs/not-working)
+
+Do you want finished components? [`@brishstack/ui`](https://ui.brishstack.com) is made with these.
+
+## Status
+
+Version `0.x`: the API can still change in a minor release, and the [changelog](https://github.com/BrishStack/primitives/blob/main/CHANGELOG.md) says how. Every change is tested in Chromium, Firefox and WebKit. Screen readers and real touch devices have not been tried by hand yet. See [versions](https://github.com/BrishStack/.github/blob/main/VERSIONING.md) and [compatibility](https://github.com/BrishStack/.github/blob/main/COMPATIBILITY.md).
+
+## Help and contributing
+
+- Questions, problems and ideas: [how to get help](https://github.com/BrishStack/.github/blob/main/SUPPORT.md)
+- Security problems: [report them in private](https://github.com/BrishStack/.github/blob/main/SECURITY.md)
+- Changes: [how to contribute](https://github.com/BrishStack/.github/blob/main/CONTRIBUTING.md)
+
+## License
+
+[MIT](https://github.com/BrishStack/primitives/blob/main/LICENSE)
