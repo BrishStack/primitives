@@ -4,7 +4,7 @@ Unstyled, accessible component behaviour for BrishStack, React, Preact, Vue, Sol
 
 ## Status
 
-**Not released** yet. All components below are done. Screen readers and real touch devices have not been tried yet.
+The first release is `0.1.0`, with all components below. Until `1.0.0`, a minor release may change the API. Screen readers and real touch devices have not been tried yet.
 
 | For | Import from | Guide |
 | --- | --- | --- |

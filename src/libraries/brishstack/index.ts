@@ -61,4 +61,4 @@ export { DirectionProvider, useDirection } from './direction/index.js';
 export type { Direction } from './direction/index.js';
 
 /** The package version, kept in step with `package.json` by `npm run version-packages`. */
-export const version = '0.0.0';
+export const version = '0.1.0';
