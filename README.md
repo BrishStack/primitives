@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/BrishStack/primitives/main/logo/primitives.svg" alt="" width="72" height="72">
+<img src="https://raw.githubusercontent.com/BrishStack/primitives/main/logo/primitives-icon.svg" alt="" width="72" height="72">
 
 # @brishstack/primitives
 

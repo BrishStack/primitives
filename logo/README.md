@@ -5,6 +5,7 @@ Each logo is there as `.svg` and, to edit it in Illustrator, as `.ai`.
 | File | Use it for |
 | --- | --- |
 | `primitives` | Most places, on light and dark |
+| `primitives-icon` | On a tile, for lists of packages, READMEs and pictures of links |
 | `primitives-mono` | One colour. Inside a page, the SVG takes the colour of the text |
 | `primitives-stroke` | Lines, on a light background, from 48 px |
 | `primitives-stroke-dark` | Lines, on a dark background, from 48 px |
